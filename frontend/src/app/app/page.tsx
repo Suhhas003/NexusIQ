@@ -16,7 +16,7 @@ const PIPELINE = [
 ];
 
 // Milestone the codebase has completed. Updated with each milestone report (docs/PROGRESS.md).
-const COMPLETED_PHASE = 1;
+const COMPLETED_PHASE = 2;
 
 export default function OverviewPage() {
   const { api, currentOrg } = useAuth();

@@ -79,7 +79,15 @@ export function Spinner({ label = "Loading…" }: { label?: string }) {
   );
 }
 
-export function Badge({ children, tone = "slate" }: { children: ReactNode; tone?: "slate" | "brand" | "amber" }) {
-  const c = { slate: "bg-slate-100 text-slate-700", brand: "bg-brand-50 text-brand-700", amber: "bg-amber-100 text-amber-800" }[tone];
+export type Tone = "slate" | "brand" | "amber" | "red" | "green";
+
+export function Badge({ children, tone = "slate" }: { children: ReactNode; tone?: Tone }) {
+  const c = {
+    slate: "bg-slate-100 text-slate-700",
+    brand: "bg-brand-50 text-brand-700",
+    amber: "bg-amber-100 text-amber-800",
+    red: "bg-red-100 text-red-800",
+    green: "bg-emerald-100 text-emerald-800",
+  }[tone];
   return <span className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${c}`}>{children}</span>;
 }

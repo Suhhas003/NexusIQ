@@ -69,3 +69,33 @@ describe("navigation", () => {
     expect(new Set(NAV.map((n) => n.slug)).size).toBe(NAV.length);
   });
 });
+
+describe("data hub client", () => {
+  it("uploads as multipart without forcing a JSON content type", async () => {
+    const f = mockFetch(201, { version: { id: "v1" } });
+    const api = createClient(() => ({ token: "t", orgId: "o" }), f as unknown as typeof fetch);
+    await api.upload({ file: new Blob(["sku,name\n"]), filename: "p.csv", kind: "products", datasetName: "Products" });
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toMatch(/\/api\/v1\/datasets\/upload$/);
+    expect(init.method).toBe("POST");
+    expect(init.body).toBeInstanceOf(FormData);
+    const form = init.body as FormData;
+    expect(form.get("kind")).toBe("products");
+    expect(form.get("dataset_name")).toBe("Products");
+    expect(form.has("dataset_id")).toBe(false);
+    const h = init.headers as Record<string, string>;
+    expect(h["Content-Type"]).toBeUndefined(); // browser sets the multipart boundary
+    expect(h["X-Org-Id"]).toBe("o");
+  });
+
+  it("returns template CSV as text and builds filtered query strings", async () => {
+    const f = vi.fn(async () => new Response("sku,name\n", { status: 200 }));
+    const api = createClient(() => ({ token: "t", orgId: "o" }), f as unknown as typeof fetch);
+    expect(await api.templateCsv("products")).toBe("sku,name\n");
+    await api.versionRows("v1", { status: "rejected", limit: 25 });
+    await api.versionIssues("v1", { severity: undefined, offset: 0 });
+    const urls = f.mock.calls.map((c) => (c as unknown as [string])[0]);
+    expect(urls[1]).toMatch(/\/versions\/v1\/rows\?status=rejected&limit=25$/);
+    expect(urls[2]).toMatch(/\/versions\/v1\/issues\?offset=0$/);
+  });
+});
