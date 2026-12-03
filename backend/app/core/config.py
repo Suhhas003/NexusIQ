@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     # PostgreSQL in CI/deployment, e.g. postgresql+psycopg://user:pass@host:5432/nexusiq
     # SQLite is accepted for local development only.
     database_url: str = "sqlite:///./nexusiq_dev.db"
+    # Separate database used only by pytest (tables are wiped between tests).
+    test_database_url: str | None = None
 
     jwt_secret: str = _DEV_SECRET
     jwt_algorithm: str = "HS256"

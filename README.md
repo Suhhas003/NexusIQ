@@ -25,7 +25,7 @@ docs/       Implementation plan and progress checklist
 
 ## Local setup
 
-Prerequisites: Python 3.12, Node 20+.
+Prerequisites: Python 3.12, Node 20+, PostgreSQL 16 (create a `nexusiq` role plus `nexusiq` and `nexusiq_test` databases, and put both URLs in `backend/.env`; SQLite works as a fallback).
 
 ### Backend
 
@@ -33,14 +33,14 @@ Prerequisites: Python 3.12, Node 20+.
 cd backend
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-copy ..\.env.example .env        # then set JWT_SECRET; DATABASE_URL defaults to local SQLite
+copy ..\.env.example .env        # then set JWT_SECRET, DATABASE_URL and TEST_DATABASE_URL
 .\.venv\Scripts\python.exe -m alembic upgrade head
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
 API docs: http://localhost:8000/docs · Health: http://localhost:8000/health
 
-Tests (`TEST_DATABASE_URL` selects PostgreSQL; otherwise a temporary SQLite file):
+Tests use `TEST_DATABASE_URL` (env var or `backend/.env`; must differ from `DATABASE_URL` because rows are wiped), otherwise a temporary SQLite file:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest

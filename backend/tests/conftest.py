@@ -16,6 +16,7 @@ from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 
+from app.core.config import get_settings
 from app.db.base import Base
 from app.db.session import get_db, make_engine
 from app.main import app
@@ -24,8 +25,10 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 
 
 def _test_url() -> str:
-    url = os.environ.get("TEST_DATABASE_URL")
+    url = os.environ.get("TEST_DATABASE_URL") or get_settings().test_database_url
     if url:
+        if url == get_settings().database_url:
+            raise RuntimeError("TEST_DATABASE_URL must differ from DATABASE_URL: tests delete all rows")
         return url
     path = Path(tempfile.mkdtemp(prefix="nexusiq_test_")) / "test.db"
     return f"sqlite:///{path.as_posix()}"
