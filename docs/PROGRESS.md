@@ -76,6 +76,8 @@ Status is recorded only after code, persistence and tests exist and were run. La
 - That test dataset (*Browser test - products*) was left **uncommitted** so the demo company's records stay clean.
 - The page had no horizontal overflow at the pane width.
 
+**CI.** GitHub Actions run 47096455985 on commit 9b6c676: backend ✅ (PostgreSQL 16, migrations up/down/up), frontend ✅ (lint, tests, `next build`, typecheck).
+
 **Bugs found and fixed during M2 testing:**
 - Unique-constraint names collided across tables on PostgreSQL. They are now table-prefixed.
 - With `autoflush=False`, raw rows were not visible to validation on upload.
