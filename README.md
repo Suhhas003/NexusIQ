@@ -1,0 +1,84 @@
+# NexusIQ
+
+**Predict. Simulate. Decide. Verify.**
+
+An evidence-aware, causally informed and execution-robust business decision orchestration platform for SME retail and wholesale operations (Procure-to-Pay and Order-to-Cash). Bachelor of Engineering major project.
+
+NexusIQ is built around five research contributions that run as one pipeline:
+
+1. **Financially Reconciled Business Process Graph** — operational events linked to balanced ledger postings, inventory and cash roll-forwards.
+2. **Decision-Specific Evidence & Information Acquisition** — readiness gates, value of information, proceed / request information / conservative alternatives / abstain.
+3. **Causal Spillover-Aware Intervention Portfolio** — one bounded intervention (promotional price cut with substitute and complement effects), evaluated against synthetic ground truth.
+4. **Liquidity-Constrained, Execution-Robust Planner** — OR-Tools CP-SAT action sequences, SimPy disruption tests, replanning.
+5. **Decision Provenance & Outcome Verification** — Decision Assurance Records with approvals, execution and outcome evaluation.
+
+> **Status:** Milestone 1 (foundation) is complete. See [docs/PROGRESS.md](docs/PROGRESS.md) for exactly what works and what does not yet. The plan and traceability matrix are in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+
+## Repository layout
+
+```
+backend/    FastAPI + SQLAlchemy + Alembic (Python 3.12)
+frontend/   Next.js 15 + React 19 + TypeScript + Tailwind CSS + ECharts
+docs/       Implementation plan and progress checklist
+.github/    CI (backend tests on PostgreSQL 16; frontend lint, tests, build)
+```
+
+## Local setup
+
+Prerequisites: Python 3.12, Node 20+.
+
+### Backend
+
+```powershell
+cd backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+copy ..\.env.example .env        # then set JWT_SECRET; DATABASE_URL defaults to local SQLite
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
+
+API docs: http://localhost:8000/docs · Health: http://localhost:8000/health
+
+Tests (`TEST_DATABASE_URL` selects PostgreSQL; otherwise a temporary SQLite file):
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+```
+
+### Frontend
+
+```powershell
+cd frontend
+npm install
+npm run dev        # http://localhost:3000
+npm test           # Vitest
+npm run build
+```
+
+Set `NEXT_PUBLIC_API_BASE_URL` in `frontend/.env.local` if the API is not on `http://localhost:8000`.
+
+## API (implemented so far)
+
+| Method | Route | Permission |
+|---|---|---|
+| GET | `/health` | public |
+| POST | `/api/v1/auth/register`, `/api/v1/auth/login` | public |
+| GET | `/api/v1/auth/me` | authenticated |
+| POST/GET | `/api/v1/organizations` | authenticated |
+| GET/PATCH | `/api/v1/organizations/{id}` | `org:read` / `settings:manage` |
+| GET/POST | `/api/v1/organizations/{id}/members` | `org:read` / `org:manage_members` |
+| PATCH/DELETE | `/api/v1/organizations/{id}/members/{user_id}` | `org:manage_members` |
+| GET | `/api/v1/audit-logs` | `audit:read` |
+
+Organization-scoped routes require `Authorization: Bearer <token>` and `X-Org-Id: <organization id>`; membership is checked in the database on every request.
+
+## Roles
+
+Owner/CEO, Admin, Finance Manager, Operations Manager, Analyst — permission matrix in [backend/app/core/rbac.py](backend/app/core/rbac.py). Admin manages the workspace but is not a decision-approval authority.
+
+## Principles
+
+* All numbers come from deterministic backend services; the LLM copilot only explains verified outputs.
+* Predictive, causal and simulated estimates are labelled separately. Synthetic data is always flagged.
+* No automatic execution of real purchases, payments or journal postings.
