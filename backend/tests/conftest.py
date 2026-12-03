@@ -18,7 +18,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app.core.config import get_settings
 from app.db.base import Base
-from app.db.session import get_db, make_engine
+from app.db.session import get_db, get_session_factory, make_engine
 from app.main import app
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -77,6 +77,7 @@ def client(db_session_factory):
             db.close()
 
     app.dependency_overrides[get_db] = _get_db
+    app.dependency_overrides[get_session_factory] = lambda: db_session_factory
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()

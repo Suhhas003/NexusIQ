@@ -23,6 +23,11 @@ engine = make_engine(get_settings().database_url)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
+def get_session_factory() -> sessionmaker:
+    """Session factory for background jobs (overridden in tests)."""
+    return SessionLocal
+
+
 def get_db() -> Iterator[Session]:
     db = SessionLocal()
     try:

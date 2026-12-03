@@ -69,6 +69,150 @@ export interface Health {
   time: string;
 }
 
+// ---------- Phase 2: Business Data Hub ----------
+
+export interface FieldSpec {
+  name: string;
+  type: string;
+  required: boolean;
+  description: string;
+  min: number | null;
+  max: number | null;
+  choices: string[];
+}
+
+export interface Template {
+  kind: string;
+  label: string;
+  process: string;
+  description: string;
+  key: string[];
+  references: { field: string; entity: string; entity_field: string }[];
+  fields: FieldSpec[];
+}
+
+export type VersionStatus = "uploaded" | "validated" | "committing" | "committed" | "failed";
+
+export interface DatasetVersion {
+  id: string;
+  dataset_id: string;
+  version_no: number;
+  status: VersionStatus;
+  source_filename: string;
+  file_sha256: string;
+  file_size_bytes: number;
+  source_columns: string[];
+  mapping: Record<string, string>;
+  row_count: number;
+  accepted_rows: number;
+  rejected_rows: number;
+  warning_count: number;
+  uploaded_by: string | null;
+  created_at: string;
+  validated_at: string | null;
+  committed_at: string | null;
+  error: string | null;
+}
+
+export interface Dataset {
+  id: string;
+  name: string;
+  kind: string;
+  description: string | null;
+  is_synthetic: boolean;
+  created_at: string;
+  latest_version: DatasetVersion | null;
+  version_count: number;
+}
+
+export interface DatasetDetail extends Dataset {
+  versions: DatasetVersion[];
+}
+
+export interface RowIssue {
+  field: string | null;
+  code: string;
+  severity: "error" | "warning";
+  message: string;
+}
+
+export interface RawRow {
+  row_number: number;
+  status: "accepted" | "rejected" | "pending";
+  data: Record<string, string | null>;
+  normalized: Record<string, unknown> | null;
+  errors: RowIssue[];
+}
+
+export interface FieldProfile {
+  present: number;
+  missing: number;
+  missing_pct: number;
+  distinct: number;
+  min?: string | number | null;
+  max?: string | number | null;
+  sum?: string | null;
+}
+
+export interface Profile {
+  fields?: Record<string, FieldProfile>;
+  issue_counts?: Record<string, number>;
+  freshness?: Record<string, unknown>;
+  [k: string]: unknown;
+}
+
+export interface LineageStep {
+  step: string;
+  details: Record<string, unknown>;
+  at: string;
+}
+
+export interface VersionDetail {
+  version: DatasetVersion;
+  dataset: Dataset;
+  suggested_mapping: Record<string, string>;
+  mapping_problems: string[];
+  profile: Profile;
+  lineage: LineageStep[];
+  preview: RawRow[];
+}
+
+export interface Issue {
+  id: string;
+  row_number: number | null;
+  field: string | null;
+  code: string;
+  severity: "error" | "warning";
+  message: string;
+}
+
+export interface Job {
+  id: string;
+  kind: string;
+  status: "queued" | "running" | "succeeded" | "failed";
+  progress: number;
+  params: Record<string, unknown>;
+  result: Record<string, unknown> | null;
+  error: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface UploadInput {
+  file: File | Blob;
+  filename: string;
+  kind: string;
+  datasetId?: string;
+  datasetName?: string;
+  description?: string;
+}
+
+const qs = (params: Record<string, string | number | undefined>) => {
+  const e = Object.entries(params).filter(([, v]) => v !== undefined && v !== "");
+  return e.length ? "?" + e.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join("&") : "";
+};
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -90,10 +234,11 @@ export interface Session {
 type Fetch = typeof fetch;
 
 export function createClient(getSession: () => Session, fetchImpl: Fetch = (...a) => fetch(...a)) {
-  async function request<T>(method: string, path: string, body?: unknown, orgScoped = true): Promise<T> {
+  async function request<T>(method: string, path: string, body?: unknown, orgScoped = true, raw = false): Promise<T> {
     const { token, orgId } = getSession();
-    const headers: Record<string, string> = { Accept: "application/json" };
-    if (body !== undefined) headers["Content-Type"] = "application/json";
+    const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+    const headers: Record<string, string> = { Accept: raw ? "*/*" : "application/json" };
+    if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
     if (token) headers["Authorization"] = `Bearer ${token}`;
     if (orgScoped && orgId) headers["X-Org-Id"] = orgId;
 
@@ -102,13 +247,14 @@ export function createClient(getSession: () => Session, fetchImpl: Fetch = (...a
       res = await fetchImpl(`${API_BASE}${path}`, {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
       });
     } catch {
       throw new ApiError(0, "network_error", `Cannot reach the NexusIQ API at ${API_BASE}. Is the backend running?`);
     }
     if (res.status === 204) return undefined as T;
     const text = await res.text();
+    if (raw && res.ok) return text as T;
     let data: unknown = null;
     try {
       data = text ? JSON.parse(text) : null;
@@ -149,6 +295,35 @@ export function createClient(getSession: () => Session, fetchImpl: Fetch = (...a
       request<void>("DELETE", `/api/v1/organizations/${orgId}/members/${userId}`),
     auditLogs: (limit = 50, offset = 0) =>
       request<Page<AuditLog>>("GET", `/api/v1/audit-logs?limit=${limit}&offset=${offset}`),
+
+    // Business Data Hub
+    templates: () => request<Template[]>("GET", "/api/v1/datasets/templates"),
+    templateCsv: (kind: string) =>
+      request<string>("GET", `/api/v1/datasets/templates/${encodeURIComponent(kind)}.csv`, undefined, true, true),
+    upload: (u: UploadInput) => {
+      const f = new FormData();
+      f.append("file", u.file, u.filename);
+      f.append("kind", u.kind);
+      if (u.datasetId) f.append("dataset_id", u.datasetId);
+      if (u.datasetName) f.append("dataset_name", u.datasetName);
+      if (u.description) f.append("description", u.description);
+      return request<VersionDetail>("POST", "/api/v1/datasets/upload", f);
+    },
+    datasets: (limit = 50, offset = 0) => request<Page<Dataset>>("GET", `/api/v1/datasets${qs({ limit, offset })}`),
+    dataset: (id: string) => request<DatasetDetail>("GET", `/api/v1/datasets/${id}`),
+    version: (id: string) => request<VersionDetail>("GET", `/api/v1/datasets/versions/${id}`),
+    setMapping: (id: string, mapping: Record<string, string>) =>
+      request<VersionDetail>("PUT", `/api/v1/datasets/versions/${id}/mapping`, { mapping }),
+    versionRows: (id: string, p: { status?: string; limit?: number; offset?: number } = {}) =>
+      request<Page<RawRow>>("GET", `/api/v1/datasets/versions/${id}/rows${qs(p)}`),
+    versionIssues: (id: string, p: { severity?: string; code?: string; limit?: number; offset?: number } = {}) =>
+      request<Page<Issue>>("GET", `/api/v1/datasets/versions/${id}/issues${qs(p)}`),
+    commitVersion: (id: string) => request<Job>("POST", `/api/v1/datasets/versions/${id}/commit`),
+    job: (id: string) => request<Job>("GET", `/api/v1/jobs/${id}`),
+    loadDemo: (seed?: number) => request<Job>("POST", `/api/v1/demo/abc-retail${qs({ seed })}`),
+    entityCounts: () => request<Record<string, number>>("GET", "/api/v1/entities"),
+    entityRows: (entity: string, limit = 50, offset = 0) =>
+      request<Page<Record<string, unknown>>>("GET", `/api/v1/entities/${encodeURIComponent(entity)}${qs({ limit, offset })}`),
   };
 }
 

@@ -12,14 +12,14 @@ NexusIQ is built around five research contributions that run as one pipeline:
 4. **Liquidity-Constrained, Execution-Robust Planner** — OR-Tools CP-SAT action sequences, SimPy disruption tests, replanning.
 5. **Decision Provenance & Outcome Verification** — Decision Assurance Records with approvals, execution and outcome evaluation.
 
-> **Status:** Milestone 1 (foundation) is complete. See [docs/PROGRESS.md](docs/PROGRESS.md) for exactly what works and what does not yet. The plan and traceability matrix are in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+> **Status:** Milestones 1 (foundation) and 2 (Business Data Hub: CSV/XLSX ingestion, validation, versioning, P2P/O2C records, synthetic ABC Retail demo) are complete. See [docs/PROGRESS.md](docs/PROGRESS.md) for exactly what works and what does not yet. The plan and traceability matrix are in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 ## Repository layout
 
 ```
 backend/    FastAPI + SQLAlchemy + Alembic (Python 3.12)
 frontend/   Next.js 15 + React 19 + TypeScript + Tailwind CSS + ECharts
-docs/       Implementation plan and progress checklist
+docs/       Implementation plan, progress checklist, data templates and validation rules
 .github/    CI (backend tests on PostgreSQL 16; frontend lint, tests, build)
 ```
 
@@ -39,6 +39,8 @@ copy ..\.env.example .env        # then set JWT_SECRET, DATABASE_URL and TEST_DA
 ```
 
 API docs: http://localhost:8000/docs · Health: http://localhost:8000/health
+
+To try the app with data, create an INR organization and click **Load ABC Retail demo** in the Business Data Hub (or `POST /api/v1/demo/abc-retail`). This loads a **synthetic** company through the real ingestion pipeline.
 
 Tests use `TEST_DATABASE_URL` (env var or `backend/.env`; must differ from `DATABASE_URL` because rows are wiped), otherwise a temporary SQLite file:
 
@@ -70,6 +72,17 @@ Set `NEXT_PUBLIC_API_BASE_URL` in `frontend/.env.local` if the API is not on `ht
 | GET/POST | `/api/v1/organizations/{id}/members` | `org:read` / `org:manage_members` |
 | PATCH/DELETE | `/api/v1/organizations/{id}/members/{user_id}` | `org:manage_members` |
 | GET | `/api/v1/audit-logs` | `audit:read` |
+| GET | `/api/v1/datasets/templates`, `/api/v1/datasets/templates/{kind}.csv` | `data:read` |
+| POST | `/api/v1/datasets/upload` (multipart: `file`, `kind`, optional `dataset_id` / `dataset_name` / `description`) | `data:upload` |
+| GET | `/api/v1/datasets`, `/api/v1/datasets/{id}` | `data:read` |
+| GET | `/api/v1/datasets/versions/{id}`, `…/rows?status=`, `…/issues?severity=&code=` | `data:read` |
+| PUT | `/api/v1/datasets/versions/{id}/mapping` | `data:upload` |
+| POST | `/api/v1/datasets/versions/{id}/commit` → 202 job | `data:upload` |
+| GET | `/api/v1/jobs/{id}` | `data:read` |
+| GET | `/api/v1/entities`, `/api/v1/entities/{entity}` | `data:read` |
+| POST | `/api/v1/demo/abc-retail?seed=` → 202 job (synthetic) | `data:upload` |
+
+Templates, value rules and issue codes: [docs/DATA_TEMPLATES.md](docs/DATA_TEMPLATES.md).
 
 Organization-scoped routes require `Authorization: Bearer <token>` and `X-Org-Id: <organization id>`; membership is checked in the database on every request.
 
