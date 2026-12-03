@@ -42,7 +42,8 @@ Status is recorded only after code, persistence and tests exist and were run. La
 * `backend: pytest` → **13 passed** (SQLite; schema created by running Alembic migrations, including a test that migrations match ORM models).
 * `frontend: vitest run` → **11 passed**; `eslint` clean; `tsc --noEmit` clean; `next build` succeeded.
 * Manual browser check against running servers: register → login → create organization → app shell → Settings (members, audit trail) → placeholder screen; no horizontal scroll at 375 px.
-* CI workflow runs backend tests against **PostgreSQL 16** and checks upgrade/downgrade/upgrade of migrations. *Not yet run on GitHub at the time of writing.*
+* CI workflow runs backend tests against **PostgreSQL 16** and checks upgrade/downgrade/upgrade of migrations. **GitHub Actions run 47089168037: backend ✅, frontend ✅** (first run failed because the `alembic` console script could not import `app`; fixed with `prepend_sys_path`).
+* Local PostgreSQL 16 installed (Windows service `postgresql-x64-16`). Dev database `nexusiq` migrated; `pytest` against `nexusiq_test` → **13 passed**. `/health` reports `postgresql`.
 
 ## Still simulated / not implemented
 
@@ -51,8 +52,8 @@ Status is recorded only after code, persistence and tests exist and were run. La
 
 ## Known limitations and technical debt
 
-* **Smart App Control (Windows)** on the development machine blocks several native Python/Node binaries (pandas ≥2.3, PM4Py, OR-Tools, DoWhy dependencies, Rollup). Workarounds: pandas 2.2.3 loads; Rollup replaced by `@rollup/wasm-node` via npm `overrides`. OR-Tools/PM4Py/DoWhy may need Smart App Control turned off by the user, or will be verified in CI only. To be resolved before M3.
+* Smart App Control was turned off on the development machine (2026-12-03); pandas, PM4Py, OR-Tools and DoWhy now import locally. Rollup is still pinned to `@rollup/wasm-node` via npm `overrides` (harmless; can be removed later).
 * Access token stored in `localStorage` (prototype). Hardening: httpOnly cookie session + CSRF protection.
 * No login rate limiting / account lockout yet.
 * No invitation flow: members must register before an Owner/Admin adds them by email.
-* Local development uses SQLite; PostgreSQL is exercised in CI only until a Neon/Supabase URL is provided.
+* Deployment database (Neon/Supabase) not yet provisioned; local and CI use PostgreSQL 16. SQLite remains supported only as a fallback for quick local runs.

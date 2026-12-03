@@ -20,7 +20,6 @@ jobs:
           --health-cmd "pg_isready -U nexusiq" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       TEST_DATABASE_URL: postgresql+psycopg://nexusiq:nexusiq_ci_only@localhost:5432/nexusiq_test
-      DATABASE_URL: postgresql+psycopg://nexusiq:nexusiq_ci_only@localhost:5432/nexusiq_test
       ENVIRONMENT: test
     defaults:
       run:
@@ -34,6 +33,8 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - run: pip install -r requirements.txt
       - name: Migrations apply cleanly (upgrade, downgrade, upgrade)
+        env:
+          DATABASE_URL: postgresql+psycopg://nexusiq:nexusiq_ci_only@localhost:5432/nexusiq_test
         run: |
           alembic upgrade head
           alembic downgrade base
