@@ -35,6 +35,9 @@ stress results, and `SYNTHETIC` data where it applies.
   entry's hash (empty for the first).
 * The tables `approvals` and `execution_events` are **append-only**. ORM `before_update` and `before_delete`
   listeners raise `AppendOnlyError`.
+* Each decision row **anchors** both chains: `approval_head` / `approval_count` and `execution_head` /
+  `execution_count` hold the newest entry's hash and the chain length, updated on every append. Migration
+  `0008_c5_chain_anchors` backfilled existing decisions from their trails as they stood (trust on first use).
 
 ### Verification
 
@@ -44,10 +47,12 @@ stress results, and `SYNTHETIC` data where it applies.
 |---|---|
 | `record_hash` | The hash of the stored record |
 | `artifacts` | Each cited artifact's hash from the live row: plan `{problem, result}`, evidence snapshot content, other results |
-| `approval_chain` | Every approval entry hash, in sequence |
-| `execution_chain` | Every execution event hash, in sequence |
+| `approval_chain` | Every approval entry hash, in sequence, and that the chain ends at the decision's anchor |
+| `execution_chain` | Every execution event hash, in sequence, and that the chain ends at the decision's anchor |
 
-Any edit to the record, to a cited artifact or to a chain entry, or a deleted chain entry, fails verification.
+Any edit to the record, to a cited artifact or to a chain entry, or a deleted chain entry (including the newest),
+fails verification. The response also returns the `anchors`, and the exported DAR report prints them. A kept copy of
+an export therefore shows a trail that was later cut even if the anchor in the database was moved back as well.
 **Data currency** is reported separately. If the organization's data changed after the plan, the record is
 *intact but stale*. That is information, not tampering.
 
@@ -241,7 +246,7 @@ These are the results of the tests and the browser check. Counts are in [PROGRES
 
 | Area | Result |
 |---|---|
-| Tamper detection | Editing the record, a cited plan or a snapshot fails verification. Deleting an execution event breaks the chain. |
+| Tamper detection | Editing the record, a cited plan or a snapshot fails verification. Deleting any trail entry, including the newest, fails verification. |
 | Gates | Stale data blocks approval. Four-eyes is enforced when a second approver exists. Warnings need acknowledgement. |
 | Simulated outcome | Reproducible by seed |
 | Observed outcome | Waterfall parts sum to the observed value. Products not imported are excluded from unit totals. |
@@ -258,9 +263,11 @@ These are the results of the tests and the browser check. Counts are in [PROGRES
   raises a warning.
 * **No language model.** The copilot does no language-model phrasing. Questions outside the keyword rules are
   refused, not interpreted.
-* **Chain tail.** The hash chains have no anchored head, so deleting the *newest* approval or execution event
-  leaves a chain that still verifies. This was found in M8 experiment E6 (0 of 20 tail deletions detected; every
-  other edit was detected). Anchoring each chain's head outside the trail tables would close it.
+* **Anchor inside the database.** M8 experiment E6 first found that deleting the *newest* approval or execution
+  event went undetected (0 of 20), because the chains had no anchored head. The anchor on the decision row closes
+  that: tail deletions are now detected 20 of 20. An attacker who can also rewrite the decision row and move the
+  anchor back is still not caught inside the database (0 of 10 in E6). Only an anchor copy held elsewhere, such as an
+  exported DAR, shows it. Nothing anchors the heads automatically outside the database (no external timestamping).
 * **Runtime in hashes.** Since M8, outcome hashes cover the deterministic result only, so an identical replay
   request gives an identical hash. Plan, stress-run and C3 hashes still include the runtime in seconds. Changing
   them would invalidate records that are already stored, so the content is reproducible but the hash of a re-run

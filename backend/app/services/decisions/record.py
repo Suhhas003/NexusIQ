@@ -12,8 +12,9 @@ and by the SHA-256 hash that artifact stored when it was made:
 
 1. The record still hashes to its stored hash.
 2. Every cited artifact still exists, and its stored content still hashes to the hash the record cites.
-3. The approval and execution chains are unbroken: each entry's hash covers its content and the previous entry's
-   hash.
+3. The approval and execution chains are unbroken and end at the decision's anchors: each entry's hash covers its
+   content and the previous entry's hash, and the anchor (head hash and length, kept on the decision row) shows
+   whether entries were removed from the end.
 4. Whether the organization's data has changed since the decision. This is informational: it makes the record
    *stale* but not *broken*.
 """
@@ -227,22 +228,37 @@ def _artifact_check(db: Session, a: dict) -> dict:
             "detail": "Stored content matches the cited hash" if ok else "Content or hash differs from the record"}
 
 
-def verify_chain(entries: list, content_fn) -> dict:
+def verify_chain(entries: list, content_fn, head: str | None = None, count: int | None = None) -> dict:
+    """Check every link of a chain, then that the chain ends at its anchor (``head`` hash after ``count`` entries).
+
+    Without the anchor a truncated tail still forms a valid chain. ``count=None`` skips the anchor check.
+    """
     prev = None
     for e in entries:
         if e.prev_hash != prev or entry_hash(prev, content_fn(e)) != e.entry_hash:
             return {"passed": False, "entries": len(entries), "broken_at": e.seq,
                     "detail": f"Entry {e.seq} does not match its hash or the previous entry"}
         prev = e.entry_hash
+    if count is not None and (len(entries) != count or prev != head):
+        return {"passed": False, "entries": len(entries), "broken_at": min(len(entries), count) + 1, "head": prev,
+                "detail": f"The chain has {len(entries)} entr{'y' if len(entries) == 1 else 'ies'} but its anchor "
+                          f"records {count}: entries were removed from the end or the anchor was changed"}
     return {"passed": True, "entries": len(entries), "broken_at": None, "head": prev,
-            "detail": f"{len(entries)} entr{'y' if len(entries) == 1 else 'ies'}, chain intact"}
+            "detail": f"{len(entries)} entr{'y' if len(entries) == 1 else 'ies'}, chain intact"
+                      + (" and ends at its anchor" if count is not None else "")}
+
+
+def anchor(d, chain: str, entry) -> None:
+    """Move a decision's anchor for ``chain`` ("approval" or "execution") to a newly appended entry."""
+    setattr(d, f"{chain}_head", entry.entry_hash)
+    setattr(d, f"{chain}_count", entry.seq)
 
 
 def verify(db: Session, d: Decision) -> dict:
     rec_ok = canonical_hash(d.record) == d.record_hash
     arts = [_artifact_check(db, a) for a in d.record.get("artifacts", [])]
-    appr = verify_chain(list(d.approvals), approval_content)
-    exe = verify_chain(list(d.execution_events), execution_content)
+    appr = verify_chain(list(d.approvals), approval_content, d.approval_head, d.approval_count)
+    exe = verify_chain(list(d.execution_events), execution_content, d.execution_head, d.execution_count)
     fp = current_fingerprint(db, d.organization_id)
     current = d.data_fingerprint == fp
     checks = [
@@ -254,6 +270,8 @@ def verify(db: Session, d: Decision) -> dict:
         {"check": "execution_chain", "passed": exe["passed"], "detail": exe["detail"]},
     ]
     return {"intact": all(c["passed"] for c in checks), "record_hash": d.record_hash, "checks": checks,
+            "anchors": {"approval": {"head": d.approval_head, "count": d.approval_count},
+                        "execution": {"head": d.execution_head, "count": d.execution_count}},
             "artifacts": arts, "data_current": current,
             "data_note": "Data unchanged since the plan" if current else
             "The organization's data changed after the plan was made: the record is intact but stale",

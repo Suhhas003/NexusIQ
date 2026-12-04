@@ -37,7 +37,7 @@ Generated 2026-12-04T11:24:29+00:00 at scale `full`. Raw results (every case, ev
 
 **E5 Execution disruption and replanning.** Across all 48 world-scenario cells, replanning changed utility by 19,043 [976, 37,110] (wins/losses/ties 30/12/6). Cells with no reserve breach in any run: 27/48 as planned, 26/48 with replanning. Replanning lowered utility in 12 cell(s): combined, demand_surge, late_collection, random_mix, supplier_delay.
 
-**E6 Outcome verification.** The C5 20-run interval covered the 400-run difference in 139/150 estimates. Tampering detected in 100/100 edits of the record, cited artifacts or trail entries. Deleting the newest trail entry was detected in 0/20 trials: a hash chain without an anchored head cannot see a truncated tail. Anchoring the chain head (for example in the record or an external log) would close this gap.
+**E6 Outcome verification.** The C5 20-run interval covered the 400-run difference in 139/150 estimates. Tampering detected in 100/100 edits of the record, cited artifacts or trail entries. Deleting the newest trail entry was detected in 20/20 trials, through the chain anchor (head hash and length) kept on the decision row. Before the anchor was added (first M8 run) this was 0/20. Deleting the newest entry and also moving the anchor back to match was detected in 0/10 trials: an attacker who can rewrite both tables consistently is not caught inside the database. Only a copy of the anchor held outside it (for example an exported DAR) would show it.
 
 
 ## E1 — Data-missingness stress
@@ -351,7 +351,7 @@ Generated 2026-12-04T11:24:29+00:00 at scale `full`. Raw results (every case, ev
 
 *Question:* Does the decision ledger record and assess outcomes accurately?
 
-*Runtime:* 13.1 s. *Parameters:* `{"part_a": {"seeds": [61, 62, 63, 64, 65], "replications": 10, "scenarios": ["base", "combined", "random_mix"], "runs_per_estimate": 20, "truth_runs": 400, "decision": "NexusIQ recommended plan", "baseline": "B2 reorder point"}, "part_b": {"record_value_trials": 40, "database": "temporary SQLite; tampering by direct SQL"}}`
+*Runtime:* 14.0 s. *Parameters:* `{"part_a": {"seeds": [61, 62, 63, 64, 65], "replications": 10, "scenarios": ["base", "combined", "random_mix"], "runs_per_estimate": 20, "truth_runs": 400, "decision": "NexusIQ recommended plan", "baseline": "B2 reorder point"}, "part_b": {"record_value_trials": 40, "database": "temporary SQLite; tampering by direct SQL"}}`
 
 **Policy-value estimate (decision − baseline profit) from 20-run C5 evaluations**
 
@@ -377,10 +377,11 @@ Generated 2026-12-04T11:24:29+00:00 at scale `full`. Raw results (every case, ev
 |---|---|---|---|
 | approval_actor_role | 10 | 100 % [72 %, 100 %] | approval_chain |
 | approval_comment | 10 | 100 % [72 %, 100 %] | approval_chain |
-| approval_delete_last | 10 | 0 % [0 %, 28 %] | — |
+| approval_delete_last | 10 | 100 % [72 %, 100 %] | approval_chain |
 | cited_plan | 10 | 100 % [72 %, 100 %] | artifacts |
 | cited_stress_run | 10 | 100 % [72 %, 100 %] | artifacts |
-| execution_delete_last | 10 | 0 % [0 %, 28 %] | — |
+| execution_delete_last | 10 | 100 % [72 %, 100 %] | execution_chain |
+| execution_delete_last_and_reanchor | 10 | 0 % [0 %, 28 %] | — |
 | execution_delete_middle | 10 | 100 % [72 %, 100 %] | execution_chain |
 | execution_quantity | 10 | 100 % [72 %, 100 %] | execution_chain |
 | record_value | 40 | 100 % [91 %, 100 %] | record_hash |
@@ -405,7 +406,8 @@ Generated 2026-12-04T11:24:29+00:00 at scale `full`. Raw results (every case, ev
 
 * The C5 20-run interval covered the 400-run difference in 139/150 estimates.
 * Tampering detected in 100/100 edits of the record, cited artifacts or trail entries.
-* Deleting the newest trail entry was detected in 0/20 trials: a hash chain without an anchored head cannot see a truncated tail. Anchoring the chain head (for example in the record or an external log) would close this gap.
+* Deleting the newest trail entry was detected in 20/20 trials, through the chain anchor (head hash and length) kept on the decision row. Before the anchor was added (first M8 run) this was 0/20.
+* Deleting the newest entry and also moving the anchor back to match was detected in 0/10 trials: an attacker who can rewrite both tables consistently is not caught inside the database. Only a copy of the anchor held outside it (for example an exported DAR) would show it.
 
 *Limitations:*
 

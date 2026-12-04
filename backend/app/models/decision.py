@@ -12,7 +12,8 @@ It also copies the parts a reviewer needs: actions, constraint checks, labels, a
 itself is hashed.
 
 *Approvals* and *execution events* are append-only. Each entry stores the hash of the previous entry, forming a hash
-chain, so an edited or deleted row is detectable. The ORM refuses UPDATE and DELETE on them, see `_append_only`.
+chain, so an edited or deleted row is detectable. The decision row anchors each chain's head (hash and length),
+so deleting the newest entries is detectable too. The ORM refuses UPDATE and DELETE on them, see `_append_only`.
 
 A modification never edits a decision. It creates a new revision, and the earlier one is marked superseded.
 
@@ -61,6 +62,12 @@ class Decision(IdMixin, Base):
     is_synthetic: Mapped[bool] = mapped_column(default=False, nullable=False)
     record: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     record_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    # Chain anchors: the newest entry's hash and the entry count of each trail, updated on every append. Verification
+    # requires each chain to end exactly here, so deleting the newest entries is detected (M8 experiment E6).
+    approval_head: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    approval_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    execution_head: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    execution_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     created_by: Mapped[uuid.UUID | None] = _user_fk()
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

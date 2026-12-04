@@ -125,8 +125,8 @@
     [
      "approval_delete_last",
      10,
-     "0 % [0 %, 28 %]",
-     "\u2014"
+     "100 % [72 %, 100 %]",
+     "approval_chain"
     ],
     [
      "cited_plan",
@@ -142,6 +142,12 @@
     ],
     [
      "execution_delete_last",
+     10,
+     "100 % [72 %, 100 %]",
+     "execution_chain"
+    ],
+    [
+     "execution_delete_last_and_reanchor",
      10,
      "0 % [0 %, 28 %]",
      "\u2014"
@@ -217,7 +223,8 @@
  "findings": [
   "The C5 20-run interval covered the 400-run difference in 139/150 estimates.",
   "Tampering detected in 100/100 edits of the record, cited artifacts or trail entries.",
-  "Deleting the newest trail entry was detected in 0/20 trials: a hash chain without an anchored head cannot see a truncated tail. Anchoring the chain head (for example in the record or an external log) would close this gap."
+  "Deleting the newest trail entry was detected in 20/20 trials, through the chain anchor (head hash and length) kept on the decision row. Before the anchor was added (first M8 run) this was 0/20.",
+  "Deleting the newest entry and also moving the anchor back to match was detected in 0/10 trials: an attacker who can rewrite both tables consistently is not caught inside the database. Only a copy of the anchor held outside it (for example an exported DAR) would show it."
  ],
  "limitations": [
   "Outcomes are simulated on synthetic worlds; observed outcomes on real data cannot be scored against a known truth.",
@@ -3265,11 +3272,20 @@
     },
     {
      "tamper": "execution_delete_last",
-     "detected": false,
-     "failed_checks": []
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
     },
     {
      "tamper": "approval_delete_last",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last_and_reanchor",
      "detected": false,
      "failed_checks": []
     },
@@ -3317,11 +3333,20 @@
     },
     {
      "tamper": "execution_delete_last",
-     "detected": false,
-     "failed_checks": []
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
     },
     {
      "tamper": "approval_delete_last",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last_and_reanchor",
      "detected": false,
      "failed_checks": []
     },
@@ -3369,11 +3394,20 @@
     },
     {
      "tamper": "execution_delete_last",
-     "detected": false,
-     "failed_checks": []
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
     },
     {
      "tamper": "approval_delete_last",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last_and_reanchor",
      "detected": false,
      "failed_checks": []
     },
@@ -3421,11 +3455,20 @@
     },
     {
      "tamper": "execution_delete_last",
-     "detected": false,
-     "failed_checks": []
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
     },
     {
      "tamper": "approval_delete_last",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last_and_reanchor",
      "detected": false,
      "failed_checks": []
     },
@@ -3473,11 +3516,20 @@
     },
     {
      "tamper": "execution_delete_last",
-     "detected": false,
-     "failed_checks": []
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
     },
     {
      "tamper": "approval_delete_last",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last_and_reanchor",
      "detected": false,
      "failed_checks": []
     },
@@ -3525,11 +3577,20 @@
     },
     {
      "tamper": "execution_delete_last",
-     "detected": false,
-     "failed_checks": []
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
     },
     {
      "tamper": "approval_delete_last",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last_and_reanchor",
      "detected": false,
      "failed_checks": []
     },
@@ -3577,11 +3638,20 @@
     },
     {
      "tamper": "execution_delete_last",
-     "detected": false,
-     "failed_checks": []
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
     },
     {
      "tamper": "approval_delete_last",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last_and_reanchor",
      "detected": false,
      "failed_checks": []
     },
@@ -3629,11 +3699,20 @@
     },
     {
      "tamper": "execution_delete_last",
-     "detected": false,
-     "failed_checks": []
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
     },
     {
      "tamper": "approval_delete_last",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last_and_reanchor",
      "detected": false,
      "failed_checks": []
     },
@@ -3681,11 +3760,20 @@
     },
     {
      "tamper": "execution_delete_last",
-     "detected": false,
-     "failed_checks": []
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
     },
     {
      "tamper": "approval_delete_last",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last_and_reanchor",
      "detected": false,
      "failed_checks": []
     },
@@ -3733,11 +3821,20 @@
     },
     {
      "tamper": "execution_delete_last",
-     "detected": false,
-     "failed_checks": []
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
     },
     {
      "tamper": "approval_delete_last",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last_and_reanchor",
      "detected": false,
      "failed_checks": []
     }
@@ -3747,8 +3844,8 @@
    "approvals": 2
   }
  },
- "seconds": 13.1,
- "generated_at": "2026-12-04T11:38:35+00:00",
+ "seconds": 14.0,
+ "generated_at": "2026-12-04T12:09:45+00:00",
  "environment": {
   "python": "3.12.10",
   "platform": "Windows-11"

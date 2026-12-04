@@ -107,6 +107,7 @@ def _approval(db: Session, d: Decision, action: str, ctx: OrgContext, comment: s
                  record_hash=d.record_hash, prev_hash=prev, entry_hash="", created_at=datetime.now(UTC))
     a.entry_hash = dar.entry_hash(prev, dar.approval_content(a))
     d.approvals.append(a)
+    dar.anchor(d, "approval", a)
     return a
 
 
@@ -292,6 +293,7 @@ def record_execution(decision_id: uuid.UUID, body: ExecutionIn, db: DbSession, c
                        entry_hash="", created_at=datetime.now(UTC))
     e.entry_hash = dar.entry_hash(prev, dar.execution_content(e))
     d.execution_events.append(e)
+    dar.anchor(d, "execution", e)
     d.status = "executing"
     audit.record(db, action="decision.execution_recorded", organization_id=ctx.org_id, actor_user_id=ctx.user.id,
                  target_type="decision", target_id=d.id,

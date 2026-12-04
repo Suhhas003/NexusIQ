@@ -1,8 +1,10 @@
 """C5 assurance: the record and its cited artifacts are tamper-evident, trails are append-only and hash-chained,
 stale data blocks approval, and the observed-outcome decomposition adds up."""
 
+import uuid
+
 import pytest
-from sqlalchemy import update
+from sqlalchemy import delete, update
 
 from app.models import Approval, Decision, EvidenceSnapshot, ExecutionEvent, Plan
 from app.models.decision import AppendOnlyError
@@ -95,6 +97,31 @@ def test_execution_chain_detects_deleted_event():
     r = dar.verify_chain([e1, e3], dar.execution_content)
     assert not r["passed"] and r["broken_at"] == 3
     assert ExecutionEvent.__tablename__ == "execution_events"
+
+    # a truncated tail is still a valid chain; only the anchor (head hash and length) reveals it
+    assert dar.verify_chain([e1, e2], dar.execution_content)["passed"]
+    assert dar.verify_chain([e1, e2, e3], dar.execution_content, e3.entry_hash, 3)["passed"]
+    r = dar.verify_chain([e1, e2], dar.execution_content, e3.entry_hash, 3)
+    assert not r["passed"] and r["broken_at"] == 3 and "removed from the end" in r["detail"]
+    # an anchor moved to a different hash is also a failure
+    assert not dar.verify_chain([e1, e2, e3], dar.execution_content, e2.entry_hash, 3)["passed"]
+
+
+def test_deleting_newest_trail_entry_is_detected(client, db_session_factory):
+    s = setup_org(client, stress=True, second_approver=False)
+    h = s["h"]
+    d = client.post("/api/v1/decisions", json={"plan_id": s["plan_id"]}, headers=h).json()
+    with db_session_factory() as db:
+        row = db.get(Decision, uuid.UUID(d["id"]))
+        assert (row.approval_count, row.approval_head) == (1, row.approvals[-1].entry_hash)
+        assert row.execution_count == 0 and row.execution_head is None
+        # raw SQL bypasses the ORM's append-only guard and removes the only (newest) approval
+        db.execute(delete(Approval).where(Approval.decision_id == row.id))
+        db.commit()
+    v = client.get(f"/api/v1/decisions/{d['id']}/assurance", headers=h).json()["verification"]
+    chk = {c["check"]: c for c in v["checks"]}
+    assert not v["intact"] and not chk["approval_chain"]["passed"] and chk["execution_chain"]["passed"]
+    assert v["anchors"]["approval"]["count"] == 1
 
 
 def _record(p, orders, st):
