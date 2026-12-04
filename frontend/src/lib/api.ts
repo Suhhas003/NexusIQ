@@ -549,6 +549,103 @@ export interface C3Candidates {
     substitute_sku: string | null; complement_sku: string | null }[];
 }
 
+// ---- C4: liquidity-constrained planner and stress tests ----
+
+export interface C4Check { constraint: string; passed: boolean; detail: string; days?: number[] }
+
+export interface C4Metrics {
+  revenue: number; purchase_spend: number; order_lines: number; holding_cost: number; ordering_cost: number;
+  end_stock_value: number; contribution: number; shortage_penalty: number; objective: number; lowest_cash: number;
+  lowest_cash_day: number; end_cash: number; terminal_liquidity: number; cash_floor: number; breach_days: number;
+  fill_rate: number; lost_units: number; lost_sales_value: number;
+}
+
+export interface C4Action {
+  seq: number; day: number | null; date: string | null;
+  action: "place_purchase_order" | "pay_supplier" | "accept_shortfall" | "no_order";
+  sku: string; name: string; supplier: string; qty: number; amount: number; rationale: string;
+  arrival_day?: number; arrival_date?: string; payment_day?: number; payment_date?: string;
+}
+
+export interface C4Explanation {
+  reasons: { constraint: string; inherent: boolean | null; message: string; sku?: string;
+    largest_payables?: { date: string; amount: number }[] }[];
+  suggestions: string[];
+}
+
+export interface C4Alternative {
+  key: string; description: string; kind: "optimised" | "least_violation" | "baseline";
+  settings: Record<string, number | null>; feasible: boolean; recommended: boolean; fallback: boolean;
+  checks: C4Check[]; metrics: C4Metrics; fill_by_sku: Record<string, number>;
+  solver: { status: string; elastic_status?: string; seconds: number; gap: number | null; objective?: number } | null;
+  explanation: C4Explanation | null; orders: { sku: string; day: number; qty: number }[]; actions: C4Action[];
+  series: { cash: number[]; cash_floor: number; inventory: Record<string, number[]> };
+}
+
+export interface C4Product {
+  sku: string; name: string; supplier: string; lead_days: number; terms_days: number; unit_cost: number;
+  price: number; promo_price: number; on_hand: number; demand_per_day: number; days_of_cover: number | null;
+  on_order: number; sources: Record<string, string>;
+}
+
+export interface C4Inputs {
+  start: string; end: string; horizon_days: number; cash: number; min_cash: number; collect_lag_days: number;
+  known_flows_in: number; known_flows_out: number; products: C4Product[];
+  suppliers: { code: string; capacity_week: number | null; sources: Record<string, string> }[];
+  sources: Record<string, unknown> & { intervention?: { id: string; label: string; days: number; discount: number;
+    applied: string[]; content_hash: string } };
+  assumptions?: string[]; warnings?: string[]; excluded?: { sku: string; reason: string }[]; is_synthetic?: boolean;
+}
+
+export interface C4Result {
+  engine_version: string; status: "FEASIBLE" | "INFEASIBLE"; recommended: string | null; fallback: string | null;
+  explanation: C4Explanation | null; alternatives: C4Alternative[]; inputs: C4Inputs;
+  settings: Record<string, number | null>; assumptions: string[]; warnings: string[];
+  excluded: { sku: string; reason: string }[]; demand_basis: "PREDICTIVE" | "CAUSAL"; is_synthetic: boolean;
+  label: string; label_note: string; seconds?: number;
+}
+
+export interface C4Arm {
+  profit_mean: number; profit_p05: number; profit_worst: number; lowest_cash_p05: number; lowest_cash_worst: number;
+  breach_days_mean: number; runs_with_breach: number; runs_with_terminal_breach: number;
+  terminal_liquidity_worst: number; fill_rate_mean: number; fill_rate_worst: number; lost_units_mean: number;
+  replans_mean: number; runs_replanned: number; replan_success: number | null; cash_p05: number[]; cash_p50: number[];
+  example_replans: { day: number; trigger: string; failed_checks: string[]; new_plan_feasible: boolean;
+    new_orders: number }[];
+  example_events: { day: number; event: string }[];
+}
+
+export interface C4StressResult {
+  engine_version: string; alternative: string; runs: number; seed: number; replan: boolean; label: "SIMULATED";
+  cash_floor: number; method: string; worst_case: { scenario: string; profit_p05: number };
+  scenarios: { scenario: string; name: string; runs: number; params: Record<string, unknown>; as_planned: C4Arm;
+    replanned: C4Arm | null }[];
+}
+
+export interface C4ScenarioRun {
+  id: string; alternative_key: string; params: Record<string, unknown>; status: Job["status"];
+  result: C4StressResult | null; content_hash: string | null; error: string | null; seconds: number | null;
+  created_at: string; finished_at: string | null;
+}
+
+export interface C4Plan {
+  id: string; params: Record<string, unknown>; status: Job["status"]; outcome: "FEASIBLE" | "INFEASIBLE" | null;
+  recommended: string | null; fallback: string | null; intervention_id: string | null; is_synthetic: boolean;
+  content_hash: string | null; error: string | null; created_at: string; finished_at: string | null; stale: boolean;
+}
+
+export interface C4PlanDetail extends C4Plan { result: C4Result | null; scenario_runs: C4ScenarioRun[];
+  job_id: string | null }
+
+export interface C4Options { scenarios: { key: string; name: string }[]; default_scenarios: string[];
+  alternatives: Record<string, string> }
+
+export interface C4OptimizeBody {
+  horizon_days?: number; skus?: string[] | null; demand_uplift?: number; min_cash?: number | null;
+  cash_buffer?: number; service_level?: number; budget?: number | null; order_cost?: number; holding_rate?: number;
+  shortage_penalty?: number; cover_days?: number; intervention_id?: string | null;
+}
+
 export interface GraphNode {
   id: string;
   type: string;
@@ -726,6 +823,15 @@ export function createClient(getSession: () => Session, fetchImpl: Fetch = (...a
     interventions: (limit = 30, offset = 0) =>
       request<Page<Intervention>>("GET", `/api/v1/interventions${qs({ limit, offset })}`),
     intervention: (id: string) => request<InterventionDetail>("GET", `/api/v1/interventions/${id}`),
+    // C4: planner and scenario simulator
+    planOptions: () => request<C4Options>("GET", "/api/v1/plans/options"),
+    planInputs: (p: { horizon_days?: number; demand_uplift?: number; min_cash?: number | null } = {}) =>
+      request<C4Inputs>("GET", `/api/v1/plans/inputs${qs({ ...p, min_cash: p.min_cash ?? undefined })}`),
+    optimizePlan: (body: C4OptimizeBody) => request<Job>("POST", "/api/v1/plans/optimize", body),
+    simulatePlan: (id: string, body: { alternative?: string | null; scenarios?: string[]; runs?: number; seed?: number;
+      replan?: boolean }) => request<Job>("POST", `/api/v1/plans/${id}/simulate`, body),
+    plans: (limit = 30, offset = 0) => request<Page<C4Plan>>("GET", `/api/v1/plans${qs({ limit, offset })}`),
+    plan: (id: string) => request<C4PlanDetail>("GET", `/api/v1/plans/${id}`),
     // C2: decision evidence readiness and VOI
     decisionTypes: () => request<DecisionType[]>("GET", "/api/v1/decision-readiness/types"),
     readiness: (type: string, sku: string, asOf?: string) =>
