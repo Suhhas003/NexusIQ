@@ -182,6 +182,8 @@ purchase-order matching counts and a week-on-week trend.
 
 No decision requests were created in the demo organization during the check; the preview endpoint saves nothing.
 
+**CI.** GitHub Actions run 47276746419 on commit 5835f96: backend ✅ (PostgreSQL 16, migrations up/down/up), frontend ✅.
+
 ## Still simulated / not implemented
 
 * Research screens for C3–C5 show an explicit "Not implemented yet" state with no data.
