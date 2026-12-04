@@ -1,0 +1,3756 @@
+{
+ "key": "E6",
+ "title": "Outcome verification",
+ "question": "Does the decision ledger record and assess outcomes accurately?",
+ "label": "SIMULATED_ON_SYNTHETIC_DATA",
+ "params": {
+  "part_a": {
+   "seeds": [
+    61,
+    62,
+    63,
+    64,
+    65
+   ],
+   "replications": 10,
+   "scenarios": [
+    "base",
+    "combined",
+    "random_mix"
+   ],
+   "runs_per_estimate": 20,
+   "truth_runs": 400,
+   "decision": "NexusIQ recommended plan",
+   "baseline": "B2 reorder point"
+  },
+  "part_b": {
+   "record_value_trials": 40,
+   "database": "temporary SQLite; tampering by direct SQL"
+  }
+ },
+ "tables": [
+  {
+   "title": "Policy-value estimate (decision \u2212 baseline profit) from 20-run C5 evaluations",
+   "columns": [
+    "Scenario",
+    "Estimates",
+    "'True' difference (400 runs)",
+    "Abs. error",
+    "95 % CI covers truth",
+    "Sign correct",
+    "CI width"
+   ],
+   "rows": [
+    [
+     "base",
+     50,
+     "3,599 [3,532, 3,667]",
+     "37 [20, 53]",
+     "92 % [81 %, 97 %]",
+     "100 % [93 %, 100 %]",
+     "196 [129, 264]"
+    ],
+    [
+     "combined",
+     50,
+     "220 [-558, 998]",
+     "83 [55, 112]",
+     "92 % [81 %, 97 %]",
+     "100 % [93 %, 100 %]",
+     "333 [251, 416]"
+    ],
+    [
+     "random_mix",
+     50,
+     "2,935 [2,688, 3,182]",
+     "916 [688, 1,145]",
+     "94 % [84 %, 98 %]",
+     "96 % [87 %, 99 %]",
+     "4,106 [3,630, 4,582]"
+    ]
+   ],
+   "note": "The truth is itself a 400-run estimate, so coverage below 95 % can partly reflect its own noise. Where both policies serve all demand the difference is nearly deterministic and the interval is very narrow."
+  },
+  {
+   "title": "Prediction error of the plan (deterministic prediction vs 400-run mean)",
+   "columns": [
+    "Scenario",
+    "Worlds",
+    "Profit error (relative)",
+    "Fill-rate error (points)"
+   ],
+   "rows": [
+    [
+     "base",
+     5,
+     "-0.3 % [-0.5 %, -0.1 %]",
+     "-0.3 % [-0.4 %, -0.1 %]"
+    ],
+    [
+     "combined",
+     5,
+     "-12.9 % [-14.3 %, -11.5 %]",
+     "-26.6 % [-27.5 %, -25.6 %]"
+    ],
+    [
+     "random_mix",
+     5,
+     "-7.4 % [-8.3 %, -6.5 %]",
+     "-8.1 % [-8.4 %, -7.7 %]"
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "Tampering by direct SQL: detection by DAR verification",
+   "columns": [
+    "Tampering",
+    "Trials",
+    "Detected",
+    "Failing check"
+   ],
+   "rows": [
+    [
+     "approval_actor_role",
+     10,
+     "100 % [72 %, 100 %]",
+     "approval_chain"
+    ],
+    [
+     "approval_comment",
+     10,
+     "100 % [72 %, 100 %]",
+     "approval_chain"
+    ],
+    [
+     "approval_delete_last",
+     10,
+     "0 % [0 %, 28 %]",
+     "\u2014"
+    ],
+    [
+     "cited_plan",
+     10,
+     "100 % [72 %, 100 %]",
+     "artifacts"
+    ],
+    [
+     "cited_stress_run",
+     10,
+     "100 % [72 %, 100 %]",
+     "artifacts"
+    ],
+    [
+     "execution_delete_last",
+     10,
+     "0 % [0 %, 28 %]",
+     "\u2014"
+    ],
+    [
+     "execution_delete_middle",
+     10,
+     "100 % [72 %, 100 %]",
+     "execution_chain"
+    ],
+    [
+     "execution_quantity",
+     10,
+     "100 % [72 %, 100 %]",
+     "execution_chain"
+    ],
+    [
+     "record_value",
+     40,
+     "100 % [91 %, 100 %]",
+     "record_hash"
+    ]
+   ],
+   "note": "Without decision provenance (ablation) there is no hash to check, so detection is zero by construction."
+  },
+  {
+   "title": "Record completeness and replay determinism",
+   "columns": [
+    "Property",
+    "Result"
+   ],
+   "rows": [
+    [
+     "section 'plan' present",
+     "yes"
+    ],
+    [
+     "section 'evidence' present",
+     "yes"
+    ],
+    [
+     "section 'stress' present",
+     "yes"
+    ],
+    [
+     "section 'data' present",
+     "yes"
+    ],
+    [
+     "section 'artifacts' present",
+     "yes"
+    ],
+    [
+     "section 'labels' present",
+     "yes"
+    ],
+    [
+     "section 'caveats' present",
+     "yes"
+    ],
+    [
+     "identical outcome hashes for an identical replay request",
+     "1 distinct hash(es) over 2 runs"
+    ],
+    [
+     "untouched record verifies",
+     "yes"
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "findings": [
+  "The C5 20-run interval covered the 400-run difference in 139/150 estimates.",
+  "Tampering detected in 100/100 edits of the record, cited artifacts or trail entries.",
+  "Deleting the newest trail entry was detected in 0/20 trials: a hash chain without an anchored head cannot see a truncated tail. Anchoring the chain head (for example in the record or an external log) would close this gap."
+ ],
+ "limitations": [
+  "Outcomes are simulated on synthetic worlds; observed outcomes on real data cannot be scored against a known truth.",
+  "Tampering is simulated inside one database; an attacker who can also rewrite hashes consistently is out of scope without an external anchor."
+ ],
+ "raw": {
+  "part_a": [
+   {
+    "seed": 61,
+    "scenario": "base",
+    "rep": 0,
+    "true_diff": 3725.7687934246433,
+    "est_diff": 3725.7687934246496,
+    "low": 3725.7687934246414,
+    "high": 3725.768793424658,
+    "covers": true,
+    "abs_error": 6.366462912410498e-12,
+    "ci_width": 1.6370904631912708e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 189013.50041657552,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.964348857358761,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "base",
+    "rep": 1,
+    "true_diff": 3725.7687934246433,
+    "est_diff": 3725.768793424641,
+    "low": 3725.768793424633,
+    "high": 3725.768793424649,
+    "covers": true,
+    "abs_error": 2.2737367544323206e-12,
+    "ci_width": 1.6370904631912708e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 189013.50041657552,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.964348857358761,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "base",
+    "rep": 2,
+    "true_diff": 3725.7687934246433,
+    "est_diff": 3725.7687934246483,
+    "low": 3725.768793424638,
+    "high": 3725.7687934246587,
+    "covers": true,
+    "abs_error": 5.002220859751105e-12,
+    "ci_width": 2.091837814077735e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 189013.50041657552,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.964348857358761,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "base",
+    "rep": 3,
+    "true_diff": 3725.7687934246433,
+    "est_diff": 3725.768793424645,
+    "low": 3725.7687934246364,
+    "high": 3725.7687934246537,
+    "covers": true,
+    "abs_error": 1.8189894035458565e-12,
+    "ci_width": 1.7280399333685637e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 189013.50041657552,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.964348857358761,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "base",
+    "rep": 4,
+    "true_diff": 3725.7687934246433,
+    "est_diff": 3725.768793424647,
+    "low": 3725.7687934246387,
+    "high": 3725.768793424655,
+    "covers": true,
+    "abs_error": 3.637978807091713e-12,
+    "ci_width": 1.6370904631912708e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 189013.50041657552,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.964348857358761,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "base",
+    "rep": 5,
+    "true_diff": 3725.7687934246433,
+    "est_diff": 3725.7687934246524,
+    "low": 3725.7687934246424,
+    "high": 3725.7687934246624,
+    "covers": true,
+    "abs_error": 9.094947017729282e-12,
+    "ci_width": 2.000888343900442e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 189013.50041657552,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.964348857358761,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "base",
+    "rep": 6,
+    "true_diff": 3725.7687934246433,
+    "est_diff": 3725.768793424641,
+    "low": 3725.768793424633,
+    "high": 3725.768793424649,
+    "covers": true,
+    "abs_error": 2.2737367544323206e-12,
+    "ci_width": 1.6370904631912708e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 189013.50041657552,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.964348857358761,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "base",
+    "rep": 7,
+    "true_diff": 3725.7687934246433,
+    "est_diff": 3725.7687934246437,
+    "low": 3725.7687934246346,
+    "high": 3725.768793424653,
+    "covers": true,
+    "abs_error": 4.547473508864641e-13,
+    "ci_width": 1.8189894035458565e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 189013.50041657552,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.964348857358761,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "base",
+    "rep": 8,
+    "true_diff": 3725.7687934246433,
+    "est_diff": 3725.768793424645,
+    "low": 3725.7687934246364,
+    "high": 3725.7687934246537,
+    "covers": true,
+    "abs_error": 1.8189894035458565e-12,
+    "ci_width": 1.7280399333685637e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 189013.50041657552,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.964348857358761,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "base",
+    "rep": 9,
+    "true_diff": 3725.7687934246433,
+    "est_diff": 3725.7687934246496,
+    "low": 3725.7687934246414,
+    "high": 3725.768793424658,
+    "covers": true,
+    "abs_error": 6.366462912410498e-12,
+    "ci_width": 1.6370904631912708e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 189013.50041657552,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.964348857358761,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "combined",
+    "rep": 0,
+    "true_diff": 3471.0203857534298,
+    "est_diff": 3471.0203857534275,
+    "low": 3471.020385753422,
+    "high": 3471.020385753433,
+    "covers": true,
+    "abs_error": 2.2737367544323206e-12,
+    "ci_width": 1.0913936421275139e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 166375.74573336812,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.7080628768047322,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "combined",
+    "rep": 1,
+    "true_diff": 3471.0203857534298,
+    "est_diff": 3471.020385753429,
+    "low": 3471.0203857534234,
+    "high": 3471.0203857534343,
+    "covers": true,
+    "abs_error": 9.094947017729282e-13,
+    "ci_width": 1.0913936421275139e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 166375.74573336812,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.7080628768047322,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "combined",
+    "rep": 2,
+    "true_diff": 3471.0203857534298,
+    "est_diff": 3471.0203857534275,
+    "low": 3471.020385753422,
+    "high": 3471.020385753433,
+    "covers": true,
+    "abs_error": 2.2737367544323206e-12,
+    "ci_width": 1.0913936421275139e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 166375.74573336812,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.7080628768047322,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "combined",
+    "rep": 3,
+    "true_diff": 3471.0203857534298,
+    "est_diff": 3471.02038575343,
+    "low": 3471.0203857534243,
+    "high": 3471.020385753436,
+    "covers": true,
+    "abs_error": 4.547473508864641e-13,
+    "ci_width": 1.1823431123048067e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 166375.74573336812,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.7080628768047322,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "combined",
+    "rep": 4,
+    "true_diff": 3471.0203857534298,
+    "est_diff": 3471.020385753429,
+    "low": 3471.0203857534234,
+    "high": 3471.0203857534343,
+    "covers": true,
+    "abs_error": 9.094947017729282e-13,
+    "ci_width": 1.0913936421275139e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 166375.74573336812,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.7080628768047322,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "combined",
+    "rep": 5,
+    "true_diff": 3471.0203857534298,
+    "est_diff": 3471.020385753429,
+    "low": 3471.0203857534234,
+    "high": 3471.0203857534343,
+    "covers": true,
+    "abs_error": 9.094947017729282e-13,
+    "ci_width": 1.0913936421275139e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 166375.74573336812,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.7080628768047322,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "combined",
+    "rep": 6,
+    "true_diff": 3471.0203857534298,
+    "est_diff": 3471.0203857534375,
+    "low": 3471.020385753429,
+    "high": 3471.020385753446,
+    "covers": true,
+    "abs_error": 7.73070496506989e-12,
+    "ci_width": 1.7280399333685637e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 166375.74573336812,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.7080628768047322,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "combined",
+    "rep": 7,
+    "true_diff": 3471.0203857534298,
+    "est_diff": 3471.0203857534275,
+    "low": 3471.0203857534207,
+    "high": 3471.0203857534343,
+    "covers": true,
+    "abs_error": 2.2737367544323206e-12,
+    "ci_width": 1.3642420526593924e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 166375.74573336812,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.7080628768047322,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "combined",
+    "rep": 8,
+    "true_diff": 3471.0203857534298,
+    "est_diff": 3471.020385753429,
+    "low": 3471.0203857534234,
+    "high": 3471.0203857534343,
+    "covers": true,
+    "abs_error": 9.094947017729282e-13,
+    "ci_width": 1.0913936421275139e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 166375.74573336812,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.7080628768047322,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "combined",
+    "rep": 9,
+    "true_diff": 3471.0203857534298,
+    "est_diff": 3471.0203857534275,
+    "low": 3471.020385753422,
+    "high": 3471.020385753433,
+    "covers": true,
+    "abs_error": 2.2737367544323206e-12,
+    "ci_width": 1.0913936421275139e-11,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 166375.74573336812,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.7080628768047322,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "random_mix",
+    "rep": 0,
+    "true_diff": 4154.080401093758,
+    "est_diff": 3647.772598024914,
+    "low": 1842.0457017727508,
+    "high": 5453.499494277077,
+    "covers": true,
+    "abs_error": 506.30780306884435,
+    "ci_width": 3611.4537925043264,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 175481.76096422467,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.8873989837527556,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "random_mix",
+    "rep": 1,
+    "true_diff": 4154.080401093758,
+    "est_diff": 3374.5246365168687,
+    "low": 1082.5699415336312,
+    "high": 5666.479331500106,
+    "covers": true,
+    "abs_error": 779.5557645768895,
+    "ci_width": 4583.909389966475,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 175481.76096422467,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.8873989837527556,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "random_mix",
+    "rep": 2,
+    "true_diff": 4154.080401093758,
+    "est_diff": 3118.0897926843927,
+    "low": 1071.5392067444768,
+    "high": 5164.640378624308,
+    "covers": true,
+    "abs_error": 1035.9906084093654,
+    "ci_width": 4093.1011718798313,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 175481.76096422467,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.8873989837527556,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "random_mix",
+    "rep": 3,
+    "true_diff": 4154.080401093758,
+    "est_diff": 3852.190016275348,
+    "low": 1289.106948236073,
+    "high": 6415.273084314624,
+    "covers": true,
+    "abs_error": 301.89038481841,
+    "ci_width": 5126.166136078551,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 175481.76096422467,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.8873989837527556,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "random_mix",
+    "rep": 4,
+    "true_diff": 4154.080401093758,
+    "est_diff": 5597.945781377957,
+    "low": 3540.2035631878016,
+    "high": 7655.687999568113,
+    "covers": true,
+    "abs_error": 1443.865380284199,
+    "ci_width": 4115.484436380311,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 175481.76096422467,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.8873989837527556,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "random_mix",
+    "rep": 5,
+    "true_diff": 4154.080401093758,
+    "est_diff": 4320.212979384683,
+    "low": 1582.850674577126,
+    "high": 7057.57528419224,
+    "covers": true,
+    "abs_error": 166.13257829092527,
+    "ci_width": 5474.724609615114,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 175481.76096422467,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.8873989837527556,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "random_mix",
+    "rep": 6,
+    "true_diff": 4154.080401093758,
+    "est_diff": 3817.4841058265024,
+    "low": 2354.280805504576,
+    "high": 5280.687406148429,
+    "covers": true,
+    "abs_error": 336.59629526725575,
+    "ci_width": 2926.4066006438525,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 175481.76096422467,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.8873989837527556,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "random_mix",
+    "rep": 7,
+    "true_diff": 4154.080401093758,
+    "est_diff": 3235.931434230326,
+    "low": 872.3107703749856,
+    "high": 5599.552098085666,
+    "covers": true,
+    "abs_error": 918.1489668634322,
+    "ci_width": 4727.241327710681,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 175481.76096422467,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.8873989837527556,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "random_mix",
+    "rep": 8,
+    "true_diff": 4154.080401093758,
+    "est_diff": 2814.6750465012183,
+    "low": -487.21557586974177,
+    "high": 6116.565668872178,
+    "covers": true,
+    "abs_error": 1339.4053545925399,
+    "ci_width": 6603.78124474192,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 175481.76096422467,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.8873989837527556,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 61,
+    "scenario": "random_mix",
+    "rep": 9,
+    "true_diff": 4154.080401093758,
+    "est_diff": 3467.8451993373737,
+    "low": 893.8561624837916,
+    "high": 6041.834236190956,
+    "covers": true,
+    "abs_error": 686.2352017563844,
+    "ci_width": 5147.978073707165,
+    "sign_ok": "True",
+    "predicted_profit": 189472.59151406633,
+    "realised_profit": 175481.76096422467,
+    "predicted_fill": 0.9671020803096275,
+    "realised_fill": 0.8873989837527556,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 62,
+    "scenario": "base",
+    "rep": 0,
+    "true_diff": 3765.047538267943,
+    "est_diff": 3826.436494445735,
+    "low": 3727.9018218355914,
+    "high": 3924.971167055879,
+    "covers": true,
+    "abs_error": 61.38895617779235,
+    "ci_width": 197.0693452202877,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 122520.39899683376,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.9163873017597344,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "base",
+    "rep": 1,
+    "true_diff": 3765.047538267943,
+    "est_diff": 3769.1531575273957,
+    "low": 3615.9469627673316,
+    "high": 3922.35935228746,
+    "covers": true,
+    "abs_error": 4.105619259452851,
+    "ci_width": 306.4123895201283,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 122520.39899683376,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.9163873017597344,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "base",
+    "rep": 2,
+    "true_diff": 3765.047538267943,
+    "est_diff": 3739.3594528581407,
+    "low": 3606.292327464008,
+    "high": 3872.4265782522734,
+    "covers": true,
+    "abs_error": 25.68808540980217,
+    "ci_width": 266.1342507882655,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 122520.39899683376,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.9163873017597344,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "base",
+    "rep": 3,
+    "true_diff": 3765.047538267943,
+    "est_diff": 3686.229460383659,
+    "low": 3507.963626261281,
+    "high": 3864.4952945060368,
+    "covers": true,
+    "abs_error": 78.81807788428387,
+    "ci_width": 356.53166824475556,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 122520.39899683376,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.9163873017597344,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "base",
+    "rep": 4,
+    "true_diff": 3765.047538267943,
+    "est_diff": 3796.045964453514,
+    "low": 3661.241867721526,
+    "high": 3930.850061185502,
+    "covers": true,
+    "abs_error": 30.998426185571134,
+    "ci_width": 269.608193463976,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 122520.39899683376,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.9163873017597344,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "base",
+    "rep": 5,
+    "true_diff": 3765.047538267943,
+    "est_diff": 3805.876426639028,
+    "low": 3689.374541327902,
+    "high": 3922.378311950154,
+    "covers": true,
+    "abs_error": 40.82888837108521,
+    "ci_width": 233.00377062225198,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 122520.39899683376,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.9163873017597344,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "base",
+    "rep": 6,
+    "true_diff": 3765.047538267943,
+    "est_diff": 3710.0182333081307,
+    "low": 3523.16371740567,
+    "high": 3896.8727492105913,
+    "covers": true,
+    "abs_error": 55.02930495981218,
+    "ci_width": 373.7090318049213,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 122520.39899683376,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.9163873017597344,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "base",
+    "rep": 7,
+    "true_diff": 3765.047538267943,
+    "est_diff": 3721.4532679678523,
+    "low": 3483.924790239942,
+    "high": 3958.9817456957626,
+    "covers": true,
+    "abs_error": 43.59427030009056,
+    "ci_width": 475.05695545582057,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 122520.39899683376,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.9163873017597344,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "base",
+    "rep": 8,
+    "true_diff": 3765.047538267943,
+    "est_diff": 3734.5387498979494,
+    "low": 3597.8020881729212,
+    "high": 3871.2754116229776,
+    "covers": true,
+    "abs_error": 30.508788369993454,
+    "ci_width": 273.47332345005634,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 122520.39899683376,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.9163873017597344,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "base",
+    "rep": 9,
+    "true_diff": 3765.047538267943,
+    "est_diff": 3499.570306573953,
+    "low": 3290.792117465564,
+    "high": 3708.348495682342,
+    "covers": false,
+    "abs_error": 265.4772316939898,
+    "ci_width": 417.5563782167783,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 122520.39899683376,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.9163873017597344,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "combined",
+    "rep": 0,
+    "true_diff": -2249.7070011187134,
+    "est_diff": -2221.9573690795455,
+    "low": -2508.9941418901503,
+    "high": -1934.9205962689407,
+    "covers": true,
+    "abs_error": 27.749632039167864,
+    "ci_width": 574.0735456212096,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 105512.12307027243,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.6527757292471538,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "combined",
+    "rep": 1,
+    "true_diff": -2249.7070011187134,
+    "est_diff": -1899.5240806642273,
+    "low": -2256.4617763114684,
+    "high": -1542.586385016986,
+    "covers": true,
+    "abs_error": 350.18292045448607,
+    "ci_width": 713.8753912944824,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 105512.12307027243,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.6527757292471538,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "combined",
+    "rep": 2,
+    "true_diff": -2249.7070011187134,
+    "est_diff": -2037.8155741261276,
+    "low": -2304.1125728838906,
+    "high": -1771.5185753683645,
+    "covers": true,
+    "abs_error": 211.89142699258582,
+    "ci_width": 532.5939975155261,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 105512.12307027243,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.6527757292471538,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "combined",
+    "rep": 3,
+    "true_diff": -2249.7070011187134,
+    "est_diff": -2405.240042739416,
+    "low": -2668.7548088242584,
+    "high": -2141.7252766545735,
+    "covers": true,
+    "abs_error": 155.53304162070253,
+    "ci_width": 527.0295321696849,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 105512.12307027243,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.6527757292471538,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "combined",
+    "rep": 4,
+    "true_diff": -2249.7070011187134,
+    "est_diff": -2414.1271045266417,
+    "low": -2659.2840825417056,
+    "high": -2168.9701265115777,
+    "covers": true,
+    "abs_error": 164.4201034079283,
+    "ci_width": 490.3139560301279,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 105512.12307027243,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.6527757292471538,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "combined",
+    "rep": 5,
+    "true_diff": -2249.7070011187134,
+    "est_diff": -2251.379290790827,
+    "low": -2529.316912579047,
+    "high": -1973.441669002607,
+    "covers": true,
+    "abs_error": 1.672289672113493,
+    "ci_width": 555.87524357644,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 105512.12307027243,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.6527757292471538,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "combined",
+    "rep": 6,
+    "true_diff": -2249.7070011187134,
+    "est_diff": -2200.3239280072326,
+    "low": -2554.5853922078722,
+    "high": -1846.0624638065929,
+    "covers": true,
+    "abs_error": 49.383073111480826,
+    "ci_width": 708.5229284012794,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 105512.12307027243,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.6527757292471538,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "combined",
+    "rep": 7,
+    "true_diff": -2249.7070011187134,
+    "est_diff": -1995.8209897428308,
+    "low": -2188.1961853871844,
+    "high": -1803.4457940984773,
+    "covers": false,
+    "abs_error": 253.88601137588262,
+    "ci_width": 384.7503912887071,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 105512.12307027243,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.6527757292471538,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "combined",
+    "rep": 8,
+    "true_diff": -2249.7070011187134,
+    "est_diff": -2424.8898718047467,
+    "low": -2746.2196536585525,
+    "high": -2103.560089950941,
+    "covers": true,
+    "abs_error": 175.1828706860333,
+    "ci_width": 642.6595637076116,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 105512.12307027243,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.6527757292471538,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "combined",
+    "rep": 9,
+    "true_diff": -2249.7070011187134,
+    "est_diff": -2186.4862580596828,
+    "low": -2516.594277460031,
+    "high": -1856.378238659334,
+    "covers": true,
+    "abs_error": 63.22074305903061,
+    "ci_width": 660.2160388006971,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 105512.12307027243,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.6527757292471538,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "random_mix",
+    "rep": 0,
+    "true_diff": 2178.5153387077094,
+    "est_diff": 2422.5339854797726,
+    "low": 381.5885263657003,
+    "high": 4463.479444593845,
+    "covers": true,
+    "abs_error": 244.01864677206322,
+    "ci_width": 4081.890918228145,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 112938.66047513235,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.8335861979455866,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 62,
+    "scenario": "random_mix",
+    "rep": 1,
+    "true_diff": 2178.5153387077094,
+    "est_diff": 2731.993235246538,
+    "low": 1098.9653302914633,
+    "high": 4365.021140201613,
+    "covers": true,
+    "abs_error": 553.4778965388286,
+    "ci_width": 3266.05580991015,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 112938.66047513235,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.8335861979455866,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "random_mix",
+    "rep": 2,
+    "true_diff": 2178.5153387077094,
+    "est_diff": -817.9095014443017,
+    "low": -3697.277894746012,
+    "high": 2061.458891857408,
+    "covers": false,
+    "abs_error": 2996.424840152011,
+    "ci_width": 5758.73678660342,
+    "sign_ok": false,
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 112938.66047513235,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.8335861979455866,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 62,
+    "scenario": "random_mix",
+    "rep": 3,
+    "true_diff": 2178.5153387077094,
+    "est_diff": 2194.463471459083,
+    "low": -125.37891745284469,
+    "high": 4514.305860371011,
+    "covers": true,
+    "abs_error": 15.948132751373578,
+    "ci_width": 4639.684777823855,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 112938.66047513235,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.8335861979455866,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "random_mix",
+    "rep": 4,
+    "true_diff": 2178.5153387077094,
+    "est_diff": 3250.8521316385427,
+    "low": 1108.6939097422814,
+    "high": 5393.010353534804,
+    "covers": true,
+    "abs_error": 1072.3367929308333,
+    "ci_width": 4284.3164437925225,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 112938.66047513235,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.8335861979455866,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "random_mix",
+    "rep": 5,
+    "true_diff": 2178.5153387077094,
+    "est_diff": 352.70059170628156,
+    "low": -2678.086931205265,
+    "high": 3383.488114617828,
+    "covers": true,
+    "abs_error": 1825.8147470014278,
+    "ci_width": 6061.575045823093,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 112938.66047513235,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.8335861979455866,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "random_mix",
+    "rep": 6,
+    "true_diff": 2178.5153387077094,
+    "est_diff": 250.1243301566181,
+    "low": -2572.6029531113218,
+    "high": 3072.8516134245583,
+    "covers": true,
+    "abs_error": 1928.3910085510913,
+    "ci_width": 5645.45456653588,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 112938.66047513235,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.8335861979455866,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "random_mix",
+    "rep": 7,
+    "true_diff": 2178.5153387077094,
+    "est_diff": 3394.1826697538395,
+    "low": 1605.0613691388123,
+    "high": 5183.303970368866,
+    "covers": true,
+    "abs_error": 1215.6673310461301,
+    "ci_width": 3578.242601230054,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 112938.66047513235,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.8335861979455866,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 62,
+    "scenario": "random_mix",
+    "rep": 8,
+    "true_diff": 2178.5153387077094,
+    "est_diff": 2314.267266159043,
+    "low": -5.328435806817197,
+    "high": 4633.862968124904,
+    "covers": true,
+    "abs_error": 135.7519274513338,
+    "ci_width": 4639.191403931722,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 112938.66047513235,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.8335861979455866,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 62,
+    "scenario": "random_mix",
+    "rep": 9,
+    "true_diff": 2178.5153387077094,
+    "est_diff": 2580.763627900994,
+    "low": 777.5135506015374,
+    "high": 4384.01370520045,
+    "covers": true,
+    "abs_error": 402.24828919328456,
+    "ci_width": 3606.5001545989126,
+    "sign_ok": "True",
+    "predicted_profit": 122810.02380267494,
+    "realised_profit": 112938.66047513235,
+    "predicted_fill": 0.9182720373613543,
+    "realised_fill": 0.8335861979455866,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "base",
+    "rep": 0,
+    "true_diff": 3822.3983693150763,
+    "est_diff": 3822.398369315079,
+    "low": 3822.3983693150712,
+    "high": 3822.3983693150867,
+    "covers": true,
+    "abs_error": 2.7284841053187847e-12,
+    "ci_width": 1.546140993013978e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 167101.39517118008,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.9436716009437895,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "base",
+    "rep": 1,
+    "true_diff": 3822.3983693150763,
+    "est_diff": 3822.398369315085,
+    "low": 3822.3983693150763,
+    "high": 3822.3983693150935,
+    "covers": true,
+    "abs_error": 8.640199666842818e-12,
+    "ci_width": 1.7280399333685637e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 167101.39517118008,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.9436716009437895,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "base",
+    "rep": 2,
+    "true_diff": 3822.3983693150763,
+    "est_diff": 3822.398369315076,
+    "low": 3822.3983693150653,
+    "high": 3822.3983693150863,
+    "covers": true,
+    "abs_error": 4.547473508864641e-13,
+    "ci_width": 2.091837814077735e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 167101.39517118008,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.9436716009437895,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "base",
+    "rep": 3,
+    "true_diff": 3822.3983693150763,
+    "est_diff": 3822.3983693150817,
+    "low": 3822.3983693150712,
+    "high": 3822.398369315092,
+    "covers": true,
+    "abs_error": 5.4569682106375694e-12,
+    "ci_width": 2.091837814077735e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 167101.39517118008,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.9436716009437895,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "base",
+    "rep": 4,
+    "true_diff": 3822.3983693150763,
+    "est_diff": 3822.3983693150744,
+    "low": 3822.3983693150653,
+    "high": 3822.3983693150835,
+    "covers": true,
+    "abs_error": 1.8189894035458565e-12,
+    "ci_width": 1.8189894035458565e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 167101.39517118008,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.9436716009437895,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "base",
+    "rep": 5,
+    "true_diff": 3822.3983693150763,
+    "est_diff": 3822.3983693150703,
+    "low": 3822.398369315063,
+    "high": 3822.3983693150776,
+    "covers": true,
+    "abs_error": 5.9117155615240335e-12,
+    "ci_width": 1.4551915228366852e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 167101.39517118008,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.9436716009437895,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "base",
+    "rep": 6,
+    "true_diff": 3822.3983693150763,
+    "est_diff": 3822.398369315073,
+    "low": 3822.3983693150676,
+    "high": 3822.3983693150785,
+    "covers": true,
+    "abs_error": 3.183231456205249e-12,
+    "ci_width": 1.0913936421275139e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 167101.39517118008,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.9436716009437895,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "base",
+    "rep": 7,
+    "true_diff": 3822.3983693150763,
+    "est_diff": 3822.3983693150717,
+    "low": 3822.3983693150635,
+    "high": 3822.39836931508,
+    "covers": true,
+    "abs_error": 4.547473508864641e-12,
+    "ci_width": 1.6370904631912708e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 167101.39517118008,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.9436716009437895,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "base",
+    "rep": 8,
+    "true_diff": 3822.3983693150763,
+    "est_diff": 3822.3983693150776,
+    "low": 3822.3983693150685,
+    "high": 3822.3983693150867,
+    "covers": true,
+    "abs_error": 1.3642420526593924e-12,
+    "ci_width": 1.8189894035458565e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 167101.39517118008,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.9436716009437895,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "base",
+    "rep": 9,
+    "true_diff": 3822.3983693150763,
+    "est_diff": 3822.3983693150776,
+    "low": 3822.3983693150694,
+    "high": 3822.398369315086,
+    "covers": true,
+    "abs_error": 1.3642420526593924e-12,
+    "ci_width": 1.6370904631912708e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 167101.39517118008,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.9436716009437895,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "combined",
+    "rep": 0,
+    "true_diff": 3584.4367912328667,
+    "est_diff": 3584.436791232867,
+    "low": 3584.436791232859,
+    "high": 3584.4367912328753,
+    "covers": true,
+    "abs_error": 4.547473508864641e-13,
+    "ci_width": 1.6370904631912708e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 144982.3435127031,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.67339958296037,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "combined",
+    "rep": 1,
+    "true_diff": 3584.4367912328667,
+    "est_diff": 3584.436791232867,
+    "low": 3584.4367912328603,
+    "high": 3584.436791232874,
+    "covers": true,
+    "abs_error": 4.547473508864641e-13,
+    "ci_width": 1.3642420526593924e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 144982.3435127031,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.67339958296037,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "combined",
+    "rep": 2,
+    "true_diff": 3584.4367912328667,
+    "est_diff": 3584.4367912328717,
+    "low": 3584.436791232865,
+    "high": 3584.4367912328785,
+    "covers": true,
+    "abs_error": 5.002220859751105e-12,
+    "ci_width": 1.3642420526593924e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 144982.3435127031,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.67339958296037,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "combined",
+    "rep": 3,
+    "true_diff": 3584.4367912328667,
+    "est_diff": 3584.4367912328626,
+    "low": 3584.436791232856,
+    "high": 3584.436791232869,
+    "covers": true,
+    "abs_error": 4.092726157978177e-12,
+    "ci_width": 1.2732925824820995e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 144982.3435127031,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.67339958296037,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "combined",
+    "rep": 4,
+    "true_diff": 3584.4367912328667,
+    "est_diff": 3584.4367912328644,
+    "low": 3584.436791232857,
+    "high": 3584.4367912328717,
+    "covers": true,
+    "abs_error": 2.2737367544323206e-12,
+    "ci_width": 1.4551915228366852e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 144982.3435127031,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.67339958296037,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "combined",
+    "rep": 5,
+    "true_diff": 3584.4367912328667,
+    "est_diff": 3584.4367912328717,
+    "low": 3584.4367912328657,
+    "high": 3584.4367912328776,
+    "covers": true,
+    "abs_error": 5.002220859751105e-12,
+    "ci_width": 1.1823431123048067e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 144982.3435127031,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.67339958296037,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "combined",
+    "rep": 6,
+    "true_diff": 3584.4367912328667,
+    "est_diff": 3584.436791232867,
+    "low": 3584.4367912328617,
+    "high": 3584.4367912328726,
+    "covers": true,
+    "abs_error": 4.547473508864641e-13,
+    "ci_width": 1.0913936421275139e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 144982.3435127031,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.67339958296037,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "combined",
+    "rep": 7,
+    "true_diff": 3584.4367912328667,
+    "est_diff": 3584.4367912328657,
+    "low": 3584.4367912328576,
+    "high": 3584.436791232874,
+    "covers": true,
+    "abs_error": 9.094947017729282e-13,
+    "ci_width": 1.6370904631912708e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 144982.3435127031,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.67339958296037,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "combined",
+    "rep": 8,
+    "true_diff": 3584.4367912328667,
+    "est_diff": 3584.4367912328644,
+    "low": 3584.436791232858,
+    "high": 3584.4367912328707,
+    "covers": true,
+    "abs_error": 2.2737367544323206e-12,
+    "ci_width": 1.2732925824820995e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 144982.3435127031,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.67339958296037,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "combined",
+    "rep": 9,
+    "true_diff": 3584.4367912328667,
+    "est_diff": 3584.4367912328585,
+    "low": 3584.436791232852,
+    "high": 3584.436791232865,
+    "covers": false,
+    "abs_error": 8.185452315956354e-12,
+    "ci_width": 1.2732925824820995e-11,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 144982.3435127031,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.67339958296037,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "random_mix",
+    "rep": 0,
+    "true_diff": 3793.1562549360538,
+    "est_diff": 4024.500990584535,
+    "low": 3043.995534908071,
+    "high": 5005.006446260999,
+    "covers": true,
+    "abs_error": 231.34473564848122,
+    "ci_width": 1961.010911352928,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 155497.6552068535,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.8646074590595034,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "random_mix",
+    "rep": 1,
+    "true_diff": 3793.1562549360538,
+    "est_diff": 3331.8895794268756,
+    "low": 2295.0876370161445,
+    "high": 4368.691521837607,
+    "covers": true,
+    "abs_error": 461.2666755091782,
+    "ci_width": 2073.6038848214625,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 155497.6552068535,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.8646074590595034,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "random_mix",
+    "rep": 2,
+    "true_diff": 3793.1562549360538,
+    "est_diff": 3672.119802323691,
+    "low": 3153.870032651516,
+    "high": 4190.369571995867,
+    "covers": true,
+    "abs_error": 121.03645261236261,
+    "ci_width": 1036.499539344351,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 155497.6552068535,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.8646074590595034,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "random_mix",
+    "rep": 3,
+    "true_diff": 3793.1562549360538,
+    "est_diff": 3385.4410451159188,
+    "low": 2658.6613648973366,
+    "high": 4112.2207253345005,
+    "covers": true,
+    "abs_error": 407.715209820135,
+    "ci_width": 1453.5593604371638,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 155497.6552068535,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.8646074590595034,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "random_mix",
+    "rep": 4,
+    "true_diff": 3793.1562549360538,
+    "est_diff": 3526.7620729555783,
+    "low": 2953.6214171145043,
+    "high": 4099.902728796652,
+    "covers": true,
+    "abs_error": 266.3941819804754,
+    "ci_width": 1146.2813116821476,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 155497.6552068535,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.8646074590595034,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "random_mix",
+    "rep": 5,
+    "true_diff": 3793.1562549360538,
+    "est_diff": 4527.587288326942,
+    "low": 3287.3118629547503,
+    "high": 5767.8627136991345,
+    "covers": true,
+    "abs_error": 734.4310333908884,
+    "ci_width": 2480.550850744384,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 155497.6552068535,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.8646074590595034,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "random_mix",
+    "rep": 6,
+    "true_diff": 3793.1562549360538,
+    "est_diff": 3895.6364571122294,
+    "low": 2966.9674275115985,
+    "high": 4824.30548671286,
+    "covers": true,
+    "abs_error": 102.48020217617568,
+    "ci_width": 1857.3380592012618,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 155497.6552068535,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.8646074590595034,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "random_mix",
+    "rep": 7,
+    "true_diff": 3793.1562549360538,
+    "est_diff": 5277.391795655053,
+    "low": 3592.073178272506,
+    "high": 6962.7104130376,
+    "covers": true,
+    "abs_error": 1484.2355407189993,
+    "ci_width": 3370.637234765094,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 155497.6552068535,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.8646074590595034,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "random_mix",
+    "rep": 8,
+    "true_diff": 3793.1562549360538,
+    "est_diff": 4104.031580751197,
+    "low": 3540.840940124502,
+    "high": 4667.222221377891,
+    "covers": true,
+    "abs_error": 310.87532581514324,
+    "ci_width": 1126.3812812533893,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 155497.6552068535,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.8646074590595034,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 63,
+    "scenario": "random_mix",
+    "rep": 9,
+    "true_diff": 3793.1562549360538,
+    "est_diff": 4282.083925273905,
+    "low": 3315.078219706178,
+    "high": 5249.089630841632,
+    "covers": true,
+    "abs_error": 488.9276703378514,
+    "ci_width": 1934.0114111354542,
+    "sign_ok": "True",
+    "predicted_profit": 167662.3801830453,
+    "realised_profit": 155497.6552068535,
+    "predicted_fill": 0.9475635593220338,
+    "realised_fill": 0.8646074590595034,
+    "verdict": "BELOW_PREDICTION"
+   },
+   {
+    "seed": 64,
+    "scenario": "base",
+    "rep": 0,
+    "true_diff": 3177.9735540816864,
+    "est_diff": 3060.456102783616,
+    "low": 2736.9570265998314,
+    "high": 3383.955178967401,
+    "covers": true,
+    "abs_error": 117.51745129807023,
+    "ci_width": 646.9981523675697,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 86944.910824785,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.9518081731281072,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "base",
+    "rep": 1,
+    "true_diff": 3177.9735540816864,
+    "est_diff": 3011.676877483933,
+    "low": 2655.7805427719168,
+    "high": 3367.573212195949,
+    "covers": true,
+    "abs_error": 166.2966765977535,
+    "ci_width": 711.7926694240323,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 86944.910824785,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.9518081731281072,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "base",
+    "rep": 2,
+    "true_diff": 3177.9735540816864,
+    "est_diff": 3226.018003211825,
+    "low": 2954.422786359813,
+    "high": 3497.613220063837,
+    "covers": true,
+    "abs_error": 48.04444913013867,
+    "ci_width": 543.1904337040241,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 86944.910824785,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.9518081731281072,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "base",
+    "rep": 3,
+    "true_diff": 3177.9735540816864,
+    "est_diff": 2964.745382353107,
+    "low": 2615.806490404312,
+    "high": 3313.6842743019015,
+    "covers": true,
+    "abs_error": 213.22817172857958,
+    "ci_width": 697.8777838975893,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 86944.910824785,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.9518081731281072,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "base",
+    "rep": 4,
+    "true_diff": 3177.9735540816864,
+    "est_diff": 3083.1887300309486,
+    "low": 2810.617852085413,
+    "high": 3355.7596079764844,
+    "covers": true,
+    "abs_error": 94.78482405073783,
+    "ci_width": 545.1417558910716,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 86944.910824785,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.9518081731281072,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "base",
+    "rep": 5,
+    "true_diff": 3177.9735540816864,
+    "est_diff": 3081.6206794221966,
+    "low": 2841.8541514717385,
+    "high": 3321.3872073726548,
+    "covers": true,
+    "abs_error": 96.35287465948977,
+    "ci_width": 479.5330559009162,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 86944.910824785,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.9518081731281072,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "base",
+    "rep": 6,
+    "true_diff": 3177.9735540816864,
+    "est_diff": 3185.4233842709937,
+    "low": 2869.791691106315,
+    "high": 3501.0550774356725,
+    "covers": true,
+    "abs_error": 7.449830189307249,
+    "ci_width": 631.2633863293577,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 86944.910824785,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.9518081731281072,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "base",
+    "rep": 7,
+    "true_diff": 3177.9735540816864,
+    "est_diff": 3332.87106813055,
+    "low": 3060.878295520172,
+    "high": 3604.8638407409285,
+    "covers": true,
+    "abs_error": 154.89751404886374,
+    "ci_width": 543.9855452207566,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 86944.910824785,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.9518081731281072,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "base",
+    "rep": 8,
+    "true_diff": 3177.9735540816864,
+    "est_diff": 3095.816806268008,
+    "low": 2821.9123174877263,
+    "high": 3369.7212950482894,
+    "covers": true,
+    "abs_error": 82.15674781367852,
+    "ci_width": 547.8089775605631,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 86944.910824785,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.9518081731281072,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "base",
+    "rep": 9,
+    "true_diff": 3177.9735540816864,
+    "est_diff": 3208.992357061664,
+    "low": 2937.525687444242,
+    "high": 3480.4590266790856,
+    "covers": true,
+    "abs_error": 31.01880297997741,
+    "ci_width": 542.9333392348435,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 86944.910824785,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.9518081731281072,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "combined",
+    "rep": 0,
+    "true_diff": -1575.146454567461,
+    "est_diff": -1462.1309177128358,
+    "low": -1784.8930232614819,
+    "high": -1139.3688121641896,
+    "covers": true,
+    "abs_error": 113.01553685462522,
+    "ci_width": 645.5242110972922,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 75595.39050756507,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.6815761686192124,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "combined",
+    "rep": 1,
+    "true_diff": -1575.146454567461,
+    "est_diff": -1675.566372034295,
+    "low": -1971.9898541782788,
+    "high": -1379.1428898903112,
+    "covers": true,
+    "abs_error": 100.41991746683402,
+    "ci_width": 592.8469642879677,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 75595.39050756507,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.6815761686192124,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "combined",
+    "rep": 2,
+    "true_diff": -1575.146454567461,
+    "est_diff": -1548.6326724496932,
+    "low": -1804.036874759221,
+    "high": -1293.2284701401654,
+    "covers": true,
+    "abs_error": 26.513782117767732,
+    "ci_width": 510.80840461905564,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 75595.39050756507,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.6815761686192124,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "combined",
+    "rep": 3,
+    "true_diff": -1575.146454567461,
+    "est_diff": -1845.227342025438,
+    "low": -2053.9362707214696,
+    "high": -1636.5184133294067,
+    "covers": false,
+    "abs_error": 270.08088745797704,
+    "ci_width": 417.41785739206284,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 75595.39050756507,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.6815761686192124,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "combined",
+    "rep": 4,
+    "true_diff": -1575.146454567461,
+    "est_diff": -1299.0437833608644,
+    "low": -1576.9362372339378,
+    "high": -1021.1513294877909,
+    "covers": true,
+    "abs_error": 276.1026712065966,
+    "ci_width": 555.7849077461469,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 75595.39050756507,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.6815761686192124,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "combined",
+    "rep": 5,
+    "true_diff": -1575.146454567461,
+    "est_diff": -1659.7667278994027,
+    "low": -2103.4766029212997,
+    "high": -1216.0568528775057,
+    "covers": true,
+    "abs_error": 84.62027333194169,
+    "ci_width": 887.419750043794,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 75595.39050756507,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.6815761686192124,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "combined",
+    "rep": 6,
+    "true_diff": -1575.146454567461,
+    "est_diff": -1824.5796766121944,
+    "low": -2184.7025351171706,
+    "high": -1464.4568181072182,
+    "covers": true,
+    "abs_error": 249.43322204473338,
+    "ci_width": 720.2457170099524,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 75595.39050756507,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.6815761686192124,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "combined",
+    "rep": 7,
+    "true_diff": -1575.146454567461,
+    "est_diff": -1562.110880569357,
+    "low": -1846.7705171843238,
+    "high": -1277.4512439543903,
+    "covers": true,
+    "abs_error": 13.035573998103928,
+    "ci_width": 569.3192732299335,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 75595.39050756507,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.6815761686192124,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "combined",
+    "rep": 8,
+    "true_diff": -1575.146454567461,
+    "est_diff": -1690.1218378755068,
+    "low": -2017.8524964011713,
+    "high": -1362.3911793498423,
+    "covers": true,
+    "abs_error": 114.97538330804582,
+    "ci_width": 655.4613170513289,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 75595.39050756507,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.6815761686192124,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "combined",
+    "rep": 9,
+    "true_diff": -1575.146454567461,
+    "est_diff": -1662.932955424433,
+    "low": -1946.3705963518337,
+    "high": -1379.4953144970323,
+    "covers": true,
+    "abs_error": 87.786500856972,
+    "ci_width": 566.8752818548014,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 75595.39050756507,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.6815761686192124,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "random_mix",
+    "rep": 0,
+    "true_diff": 2414.0568297738664,
+    "est_diff": 1438.5587382877409,
+    "low": -355.1443542140371,
+    "high": 3232.261830789519,
+    "covers": true,
+    "abs_error": 975.4980914861255,
+    "ci_width": 3587.406185003556,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 80361.51399151814,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.8759362614477297,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "random_mix",
+    "rep": 1,
+    "true_diff": 2414.0568297738664,
+    "est_diff": 3141.042186536317,
+    "low": 1106.6732962682036,
+    "high": 5175.41107680443,
+    "covers": true,
+    "abs_error": 726.9853567624505,
+    "ci_width": 4068.7377805362266,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 80361.51399151814,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.8759362614477297,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "random_mix",
+    "rep": 2,
+    "true_diff": 2414.0568297738664,
+    "est_diff": 3096.73153834359,
+    "low": 1623.3209540957669,
+    "high": 4570.142122591413,
+    "covers": true,
+    "abs_error": 682.6747085697234,
+    "ci_width": 2946.821168495646,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 80361.51399151814,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.8759362614477297,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "random_mix",
+    "rep": 3,
+    "true_diff": 2414.0568297738664,
+    "est_diff": 623.4291657864335,
+    "low": -1417.5598537639735,
+    "high": 2664.4181853368405,
+    "covers": true,
+    "abs_error": 1790.627663987433,
+    "ci_width": 4081.978039100814,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 80361.51399151814,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.8759362614477297,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "random_mix",
+    "rep": 4,
+    "true_diff": 2414.0568297738664,
+    "est_diff": 1303.2762429847949,
+    "low": -118.05612088457974,
+    "high": 2724.6086068541695,
+    "covers": true,
+    "abs_error": 1110.7805867890715,
+    "ci_width": 2842.664727738749,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 80361.51399151814,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.8759362614477297,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "random_mix",
+    "rep": 5,
+    "true_diff": 2414.0568297738664,
+    "est_diff": 2773.6908280117686,
+    "low": 1057.5234107929118,
+    "high": 4489.8582452306255,
+    "covers": true,
+    "abs_error": 359.63399823790223,
+    "ci_width": 3432.3348344377137,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 80361.51399151814,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.8759362614477297,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "random_mix",
+    "rep": 6,
+    "true_diff": 2414.0568297738664,
+    "est_diff": 1686.3938858091228,
+    "low": -48.254795485392606,
+    "high": 3421.0425671036382,
+    "covers": true,
+    "abs_error": 727.6629439647436,
+    "ci_width": 3469.297362589031,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 80361.51399151814,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.8759362614477297,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "random_mix",
+    "rep": 7,
+    "true_diff": 2414.0568297738664,
+    "est_diff": 2777.361972974422,
+    "low": 650.997375303185,
+    "high": 4903.726570645658,
+    "covers": true,
+    "abs_error": 363.30514320055545,
+    "ci_width": 4252.729195342474,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 80361.51399151814,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.8759362614477297,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "random_mix",
+    "rep": 8,
+    "true_diff": 2414.0568297738664,
+    "est_diff": 164.68612014840073,
+    "low": -1486.4090676542157,
+    "high": 1815.7813079510172,
+    "covers": false,
+    "abs_error": 2249.3707096254657,
+    "ci_width": 3302.190375605233,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 80361.51399151814,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.8759362614477297,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 64,
+    "scenario": "random_mix",
+    "rep": 9,
+    "true_diff": 2414.0568297738664,
+    "est_diff": 2056.4324277506284,
+    "low": -675.4031196210972,
+    "high": 4788.267975122354,
+    "covers": true,
+    "abs_error": 357.62440202323796,
+    "ci_width": 5463.671094743451,
+    "sign_ok": "True",
+    "predicted_profit": 87377.64643778822,
+    "realised_profit": 80361.51399151814,
+    "predicted_fill": 0.9548440065681445,
+    "realised_fill": 0.8759362614477297,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "base",
+    "rep": 0,
+    "true_diff": 3505.982723450739,
+    "est_diff": 3485.414515295287,
+    "low": 3421.828232958992,
+    "high": 3549.000797631582,
+    "covers": true,
+    "abs_error": 20.568208155451885,
+    "ci_width": 127.17256467258994,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 155084.581576865,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.9674169815500986,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 65,
+    "scenario": "base",
+    "rep": 1,
+    "true_diff": 3505.982723450739,
+    "est_diff": 3474.296564940989,
+    "low": 3394.8137120206306,
+    "high": 3553.779417861347,
+    "covers": true,
+    "abs_error": 31.68615850974993,
+    "ci_width": 158.9657058407165,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 155084.581576865,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.9674169815500986,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 65,
+    "scenario": "base",
+    "rep": 2,
+    "true_diff": 3505.982723450739,
+    "est_diff": 3522.47434980962,
+    "low": 3507.9468946800052,
+    "high": 3537.0018049392347,
+    "covers": false,
+    "abs_error": 16.49162635888115,
+    "ci_width": 29.054910259229473,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 155084.581576865,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.9674169815500986,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 65,
+    "scenario": "base",
+    "rep": 3,
+    "true_diff": 3505.982723450739,
+    "est_diff": 3485.4145152952856,
+    "low": 3434.432068937915,
+    "high": 3536.396961652656,
+    "covers": true,
+    "abs_error": 20.56820815545325,
+    "ci_width": 101.96489271474093,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 155084.581576865,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.9674169815500986,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 65,
+    "scenario": "base",
+    "rep": 4,
+    "true_diff": 3505.982723450739,
+    "est_diff": 3507.6504160038776,
+    "low": 3464.0680506150293,
+    "high": 3551.232781392726,
+    "covers": true,
+    "abs_error": 1.6676925531387496,
+    "ci_width": 87.1647307776966,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 155084.581576865,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.9674169815500986,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 65,
+    "scenario": "base",
+    "rep": 5,
+    "true_diff": 3505.982723450739,
+    "est_diff": 3515.0623829067454,
+    "low": 3486.007472647508,
+    "high": 3544.1172931659826,
+    "covers": true,
+    "abs_error": 9.079659456006539,
+    "ci_width": 58.10982051847441,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 155084.581576865,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.9674169815500986,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 65,
+    "scenario": "base",
+    "rep": 6,
+    "true_diff": 3505.982723450739,
+    "est_diff": 3515.062382906751,
+    "low": 3486.007472647516,
+    "high": 3544.1172931659858,
+    "covers": true,
+    "abs_error": 9.079659456011996,
+    "ci_width": 58.10982051846986,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 155084.581576865,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.9674169815500986,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 65,
+    "scenario": "base",
+    "rep": 7,
+    "true_diff": 3505.982723450739,
+    "est_diff": 3529.8863167124814,
+    "low": 3529.886316712472,
+    "high": 3529.886316712491,
+    "covers": false,
+    "abs_error": 23.90359326174257,
+    "ci_width": 1.9099388737231493e-11,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 155084.581576865,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.9674169815500986,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 65,
+    "scenario": "base",
+    "rep": 8,
+    "true_diff": 3505.982723450739,
+    "est_diff": 3529.8863167124728,
+    "low": 3529.8863167124637,
+    "high": 3529.886316712482,
+    "covers": false,
+    "abs_error": 23.90359326173393,
+    "ci_width": 1.8189894035458565e-11,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 155084.581576865,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.9674169815500986,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 65,
+    "scenario": "base",
+    "rep": 9,
+    "true_diff": 3505.982723450739,
+    "est_diff": 3485.414515295287,
+    "low": 3417.6015223030236,
+    "high": 3553.2275082875503,
+    "covers": true,
+    "abs_error": 20.568208155451885,
+    "ci_width": 135.62598598452678,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 155084.581576865,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.9674169815500986,
+    "verdict": "MET_PREDICTION"
+   },
+   {
+    "seed": 65,
+    "scenario": "combined",
+    "rep": 0,
+    "true_diff": -2129.4784696447114,
+    "est_diff": -1996.0172844671397,
+    "low": -2199.6961515965636,
+    "high": -1792.3384173377158,
+    "covers": true,
+    "abs_error": 133.46118517757168,
+    "ci_width": 407.3577342588478,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 137808.08098012782,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.7107166868494376,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "combined",
+    "rep": 1,
+    "true_diff": -2129.4784696447114,
+    "est_diff": -2315.620968029456,
+    "low": -2608.753329541782,
+    "high": -2022.4886065171297,
+    "covers": true,
+    "abs_error": 186.1424983847446,
+    "ci_width": 586.2647230246523,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 137808.08098012782,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.7107166868494376,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "combined",
+    "rep": 2,
+    "true_diff": -2129.4784696447114,
+    "est_diff": -1802.0117715144254,
+    "low": -2092.8550264467513,
+    "high": -1511.1685165820995,
+    "covers": false,
+    "abs_error": 327.466698130286,
+    "ci_width": 581.6865098646517,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 137808.08098012782,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.7107166868494376,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "combined",
+    "rep": 3,
+    "true_diff": -2129.4784696447114,
+    "est_diff": -2253.4344866153697,
+    "low": -2460.7577665295585,
+    "high": -2046.1112067011807,
+    "covers": true,
+    "abs_error": 123.95601697065831,
+    "ci_width": 414.6465598283778,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 137808.08098012782,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.7107166868494376,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "combined",
+    "rep": 4,
+    "true_diff": -2129.4784696447114,
+    "est_diff": -2071.8138236327736,
+    "low": -2326.1295323176705,
+    "high": -1817.498114947877,
+    "covers": true,
+    "abs_error": 57.66464601193775,
+    "ci_width": 508.63141736979355,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 137808.08098012782,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.7107166868494376,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "combined",
+    "rep": 5,
+    "true_diff": -2129.4784696447114,
+    "est_diff": -2041.4302541035286,
+    "low": -2162.050601697644,
+    "high": -1920.809906509413,
+    "covers": true,
+    "abs_error": 88.0482155411828,
+    "ci_width": 241.24069518823126,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 137808.08098012782,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.7107166868494376,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "combined",
+    "rep": 6,
+    "true_diff": -2129.4784696447114,
+    "est_diff": -2026.7919027635157,
+    "low": -2267.2775546125545,
+    "high": -1786.306250914477,
+    "covers": true,
+    "abs_error": 102.68656688119563,
+    "ci_width": 480.97130369807746,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 137808.08098012782,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.7107166868494376,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "combined",
+    "rep": 7,
+    "true_diff": -2129.4784696447114,
+    "est_diff": -1944.9951490237959,
+    "low": -2207.7021062340614,
+    "high": -1682.2881918135304,
+    "covers": true,
+    "abs_error": 184.4833206209155,
+    "ci_width": 525.413914420531,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 137808.08098012782,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.7107166868494376,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "combined",
+    "rep": 8,
+    "true_diff": -2129.4784696447114,
+    "est_diff": -2087.4529946987923,
+    "low": -2372.2154045908146,
+    "high": -1802.69058480677,
+    "covers": true,
+    "abs_error": 42.025474945919086,
+    "ci_width": 569.5248197840447,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 137808.08098012782,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.7107166868494376,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "combined",
+    "rep": 9,
+    "true_diff": -2129.4784696447114,
+    "est_diff": -2257.491751162705,
+    "low": -2474.6460293834334,
+    "high": -2040.3374729419763,
+    "covers": true,
+    "abs_error": 128.01328151799362,
+    "ci_width": 434.3085564414571,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 137808.08098012782,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.7107166868494376,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "random_mix",
+    "rep": 0,
+    "true_diff": 2135.085517959108,
+    "est_diff": 956.6981264263457,
+    "low": -2543.1915962846024,
+    "high": 4456.587849137294,
+    "covers": true,
+    "abs_error": 1178.3873915327624,
+    "ci_width": 6999.7794454218965,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 145641.56613952643,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.890691947393797,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "random_mix",
+    "rep": 1,
+    "true_diff": 2135.085517959108,
+    "est_diff": 198.16001196765427,
+    "low": -4525.778797698459,
+    "high": 4922.098821633767,
+    "covers": true,
+    "abs_error": 1936.9255059914537,
+    "ci_width": 9447.877619332226,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 145641.56613952643,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.890691947393797,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "random_mix",
+    "rep": 2,
+    "true_diff": 2135.085517959108,
+    "est_diff": 2069.9523295729587,
+    "low": -78.15429532340886,
+    "high": 4218.058954469327,
+    "covers": true,
+    "abs_error": 65.13318838614941,
+    "ci_width": 4296.213249792736,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 145641.56613952643,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.890691947393797,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "random_mix",
+    "rep": 3,
+    "true_diff": 2135.085517959108,
+    "est_diff": 2053.7859105549587,
+    "low": -471.235932258473,
+    "high": 4578.80775336839,
+    "covers": true,
+    "abs_error": 81.29960740414936,
+    "ci_width": 5050.0436856268625,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 145641.56613952643,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.890691947393797,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "random_mix",
+    "rep": 4,
+    "true_diff": 2135.085517959108,
+    "est_diff": -1880.3827505198592,
+    "low": -5386.413872603149,
+    "high": 1625.6483715634304,
+    "covers": false,
+    "abs_error": 4015.4682684789673,
+    "ci_width": 7012.062244166579,
+    "sign_ok": false,
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 145641.56613952643,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.890691947393797,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "random_mix",
+    "rep": 5,
+    "true_diff": 2135.085517959108,
+    "est_diff": 3936.9478315074507,
+    "low": 1395.3079292073626,
+    "high": 6478.587733807539,
+    "covers": true,
+    "abs_error": 1801.8623135483426,
+    "ci_width": 5083.279804600176,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 145641.56613952643,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.890691947393797,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "random_mix",
+    "rep": 6,
+    "true_diff": 2135.085517959108,
+    "est_diff": 3758.8005548971423,
+    "low": 1655.6758392343768,
+    "high": 5861.925270559908,
+    "covers": true,
+    "abs_error": 1623.7150369380342,
+    "ci_width": 4206.249431325532,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 145641.56613952643,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.890691947393797,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "random_mix",
+    "rep": 7,
+    "true_diff": 2135.085517959108,
+    "est_diff": 1584.5298703915737,
+    "low": -579.8650839198649,
+    "high": 3748.9248247030123,
+    "covers": true,
+    "abs_error": 550.5556475675344,
+    "ci_width": 4328.789908622877,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 145641.56613952643,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.890691947393797,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "random_mix",
+    "rep": 8,
+    "true_diff": 2135.085517959108,
+    "est_diff": 3398.1030515729844,
+    "low": 931.9169127765922,
+    "high": 5864.289190369376,
+    "covers": true,
+    "abs_error": 1263.0175336138764,
+    "ci_width": 4932.372277592784,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 145641.56613952643,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.890691947393797,
+    "verdict": "CASH_RESERVE_BREACHED"
+   },
+   {
+    "seed": 65,
+    "scenario": "random_mix",
+    "rep": 9,
+    "true_diff": 2135.085517959108,
+    "est_diff": 692.0670362587604,
+    "low": -2349.8491378444905,
+    "high": 3733.983210362011,
+    "covers": true,
+    "abs_error": 1443.0184817003478,
+    "ci_width": 6083.832348206502,
+    "sign_ok": "True",
+    "predicted_profit": 155285.68990547626,
+    "realised_profit": 145641.56613952643,
+    "predicted_fill": 0.968520461699895,
+    "realised_fill": 0.890691947393797,
+    "verdict": "CASH_RESERVE_BREACHED"
+   }
+  ],
+  "part_b": {
+   "complete": {
+    "plan": true,
+    "evidence": true,
+    "stress": true,
+    "data": true,
+    "artifacts": true,
+    "labels": true,
+    "caveats": true
+   },
+   "replay_hashes": [
+    "470ca90803d44542d46df011c5e46bc507079437ca2539ca226b815b6f1e1de0",
+    "470ca90803d44542d46df011c5e46bc507079437ca2539ca226b815b6f1e1de0"
+   ],
+   "trials": [
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "record_value",
+     "detected": true,
+     "failed_checks": [
+      "record_hash"
+     ]
+    },
+    {
+     "tamper": "cited_plan",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "cited_stress_run",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "approval_comment",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "approval_actor_role",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_quantity",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_middle",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "approval_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "cited_plan",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "cited_stress_run",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "approval_comment",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "approval_actor_role",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_quantity",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_middle",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "approval_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "cited_plan",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "cited_stress_run",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "approval_comment",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "approval_actor_role",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_quantity",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_middle",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "approval_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "cited_plan",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "cited_stress_run",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "approval_comment",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "approval_actor_role",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_quantity",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_middle",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "approval_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "cited_plan",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "cited_stress_run",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "approval_comment",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "approval_actor_role",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_quantity",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_middle",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "approval_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "cited_plan",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "cited_stress_run",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "approval_comment",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "approval_actor_role",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_quantity",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_middle",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "approval_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "cited_plan",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "cited_stress_run",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "approval_comment",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "approval_actor_role",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_quantity",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_middle",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "approval_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "cited_plan",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "cited_stress_run",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "approval_comment",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "approval_actor_role",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_quantity",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_middle",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "approval_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "cited_plan",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "cited_stress_run",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "approval_comment",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "approval_actor_role",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_quantity",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_middle",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "approval_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "cited_plan",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "cited_stress_run",
+     "detected": true,
+     "failed_checks": [
+      "artifacts"
+     ]
+    },
+    {
+     "tamper": "approval_comment",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "approval_actor_role",
+     "detected": true,
+     "failed_checks": [
+      "approval_chain"
+     ]
+    },
+    {
+     "tamper": "execution_quantity",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_middle",
+     "detected": true,
+     "failed_checks": [
+      "execution_chain"
+     ]
+    },
+    {
+     "tamper": "execution_delete_last",
+     "detected": false,
+     "failed_checks": []
+    },
+    {
+     "tamper": "approval_delete_last",
+     "detected": false,
+     "failed_checks": []
+    }
+   ],
+   "control_intact": true,
+   "events": 4,
+   "approvals": 2
+  }
+ },
+ "seconds": 13.1,
+ "generated_at": "2026-12-04T11:38:35+00:00",
+ "environment": {
+  "python": "3.12.10",
+  "platform": "Windows-11"
+ }
+}
