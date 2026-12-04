@@ -184,13 +184,37 @@ No decision requests were created in the demo organization during the check; the
 
 **CI.** GitHub Actions run 47276746419 on commit 5835f96: backend ✅ (PostgreSQL 16, migrations up/down/up), frontend ✅.
 
+## Public-dataset adapters (2026-12-04, before M5)
+
+`backend/app/services/adapters/` converts four public datasets into NexusIQ template CSVs plus a `manifest.json`
+(source MD5, licence, citation, required currency and timezone, options, dropped rows by reason, assumptions, upload
+order). Run it with `python -m app.services.adapters <dataset>`. Rules and results: [DATASETS.md](DATASETS.md).
+
+- **Tests.** `tests/test_adapters.py` adds 12 tests:
+  - each mapping rule, on hand-built extracts;
+  - every emitted file validated by the ingestion validator;
+  - output splitting and the manifest;
+  - a converted Olist extract committed through the API and reconciled by C1. The ledger balances, and the only O2C
+    error is a real paid-but-never-shipped order.
+- **Full runs.** Every output file was validated with zero rejected rows and zero issues:
+  - Olist: 1,117,286 rows;
+  - Online Retail II: 1,002,470 rows;
+  - M5 (CA_1, FOODS_3, last 365 days): 167,637 rows;
+  - BPI 2019 (every 50th case): 30,693 events.
+- **Source counts** match the publishers' figures:
+  - Olist: 99,441 orders;
+  - Online Retail II: 1,067,371 lines;
+  - BPI 2019: 251,734 cases and 1,595,923 events.
+- **Not done yet.** The full converted datasets have not been committed into a database and reconciled. Loading about
+  1 M rows through the web upload is slow, and a bulk-load path may be needed in M8.
+
 ## Still simulated / not implemented
 
 * Research screens for C3–C5 show an explicit "Not implemented yet" state with no data.
 * C2 VOI is a **predictive simulation** with stated assumptions; acquisition costs and days are prototype planning values. Promotion evaluation has gates but no VOI model yet.
 * The dashboard date pill shows the reconciled period; it is not a date picker.
 * The demo company holds ample stock, so most SKUs come out READY; the request, abstain and insufficient paths are exercised by tests.
-* Public datasets (Online Retail II, BPI Challenge 2019, M5, Olist) are downloaded to the git-ignored `data/external/`; adapters and `docs/DATASETS.md` come before M5.
+* Public datasets (Olist, Online Retail II, M5, BPI Challenge 2019) are converted by adapters into template CSVs ([DATASETS.md](DATASETS.md)). Product unit costs in them are **assumed** (price × (1 − margin)); none of the sources publishes costs.
 * The ABC Retail company is **synthetic** (`is_synthetic` on every dataset and record).
   - Its promotion effects (SKU-A own +45%, substitute SKU-B −25%, complement SKU-C +30%) are set by construction as ground truth for Phase 5.
 * C1 values inventory at standard cost and assumes zero opening receivables and payables (stated in every run's assumptions).
