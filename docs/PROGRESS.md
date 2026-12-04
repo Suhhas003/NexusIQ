@@ -11,8 +11,8 @@ Status is recorded only after code, persistence and tests exist and were run. La
 | M2 | Data Hub: CSV/XLSX ingestion, mapping, validation, versioning, P2P/O2C entities, synthetic demo company | ✅ Done (see verification below) |
 | M3 | C1 Process reconstruction, ledger, reconciliation, business graph | ✅ Done (see verification below) |
 | M4 | Design system + M1–M3 restyle; C2 Evidence readiness + VOI | ✅ Done (see verification below) |
-| M5 | C3 Causal spillover intervention (synthetic ground truth, DoWhy/EconML) | ⏳ Next |
-| M6 | C4 CP-SAT planner + SimPy stress tests + replanning | ☐ |
+| M5 | C3 Causal spillover intervention (synthetic ground truth, DoWhy/EconML) | ✅ Done (see verification below) |
+| M6 | C4 CP-SAT planner + SimPy stress tests + replanning | ⏳ Next |
 | M7 | C5 Decision Assurance Records, approvals, outcomes; reports; guarded copilot | ☐ |
 | M8 | Experiments E1–E6, baselines B0–B4, ablations, E2E, deployment | ☐ |
 
@@ -29,7 +29,7 @@ Status is recorded only after code, persistence and tests exist and were run. La
 | 7 | Submit a business decision request | ✅ API + UI + tests |
 | 8 | Receive evidence-readiness results | ✅ Gates, provenance, VOI, hashed snapshots |
 | 9 | Inspect missing information / abstention reasons | ✅ Reasons, information requests, submissions |
-| 10 | Compare causally informed intervention alternatives | ☐ M5 |
+| 10 | Compare causally informed intervention alternatives | ✅ Estimates with labels, refutations, margin/stock scenario, ground-truth benchmark |
 | 11 | Generate a feasible action sequence | ☐ M6 |
 | 12 | Stress-test the plan | ☐ M6 |
 | 13 | Approve, reject or modify the plan | ☐ M7 |
@@ -184,6 +184,38 @@ No decision requests were created in the demo organization during the check; the
 
 **CI.** GitHub Actions run 47276746419 on commit 5835f96: backend ✅ (PostgreSQL 16, migrations up/down/up), frontend ✅.
 
+## M5 verification (2026-12-04, local Windows machine, PostgreSQL 16)
+
+C3 causal spillover for one bounded intervention, a promotional price cut. Design, estimators, labels and results:
+[CAUSAL.md](CAUSAL.md).
+
+**Backend tests.** `pytest` → **96 passed**: 80 from M1–M4 and the adapters, plus 16 new:
+
+- `test_causal_recovery.py` (8), on the synthetic structural causal model:
+  - true effects match the design (+45 / −25 / +30 %);
+  - DML within 10 % and backdoor within 25 % of the true ATE for all three products, with the right sign;
+  - the naive comparison is biased by the designed confounding, and unbiased (truth inside its interval) without it;
+  - refutations pass; the small-sample DML path and the overlap check work.
+- `test_spillover_sign.py` (8):
+  - daily panel: price-cut detection, carry-forward on days without a sale, adjustment variables, candidates;
+  - labels: predictive when not confirmed, causal when confirmed and checks pass, insufficient with 2 promoted days;
+  - margin impact by hand: target +500, substitute −600, complement +160, net +60; stock check;
+  - API on the demo: 9 estimates, signs (+, −, +), refutations, content hash, design reference, audit, stale flag;
+  - benchmark via API; duplicate and unknown SKUs; Admin cannot run (403); organization isolation.
+
+**Migration.** `0005_c3_interventions` adds `interventions`, `intervention_estimates` and `model_runs`; up/down/up
+verified on the dev database.
+
+**Frontend.** `vitest run` → **19 passed**; `eslint`, `tsc --noEmit` and `next build` are clean.
+
+**Browser check** (in a throwaway test organization with the synthetic demo loaded; the user's demo organization was
+not touched):
+
+- Your data: SKU-A / SKU-B / SKU-C, assumptions not confirmed → *Predictive estimate*. Backdoor +5.57 / −1.53 / +1.12
+  units per day; refutations passed; 14-day scenario net margin p50 ₹2,781 (p05 −₹1,955, p95 ₹7,543).
+- Benchmark (40 × 52, seed 7): naive mean error 80.9 %, DML 3.7 %; forest plots show estimates against the true effect.
+- Fixed during the check: wrapped interval text, smoothed lines dipping below zero, and benchmark header wording.
+
 ## Public-dataset adapters (2026-12-04, before M5)
 
 `backend/app/services/adapters/` converts four public datasets into NexusIQ template CSVs plus a `manifest.json`
@@ -211,7 +243,7 @@ order). Run it with `python -m app.services.adapters <dataset>`. Rules and resul
 
 ## Still simulated / not implemented
 
-* Research screens for C3–C5 show an explicit "Not implemented yet" state with no data.
+* Research screens for C4–C5 show an explicit "Not implemented yet" state with no data.
 * C2 VOI is a **predictive simulation** with stated assumptions; acquisition costs and days are prototype planning values. Promotion evaluation has gates but no VOI model yet.
 * The dashboard date pill shows the reconciled period; it is not a date picker.
 * The demo company holds ample stock, so most SKUs come out READY; the request, abstain and insufficient paths are exercised by tests.

@@ -10,6 +10,7 @@ from app.api.routes import (
     demo,
     entities,
     evidence,
+    interventions,
     health,
     jobs,
     organizations,
@@ -55,6 +56,7 @@ def create_app() -> FastAPI:
     app.include_router(reconciliation.router, prefix=api_prefix)
     app.include_router(processes.router, prefix=api_prefix)
     app.include_router(evidence.router, prefix=api_prefix)
+    app.include_router(interventions.router, prefix=api_prefix)
     return app
 
 
