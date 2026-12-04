@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pager, StatusBadge, Table, Td, cell } from "@/components/data";
-import { Alert, Badge, Button, Card, Field, Select, Spinner } from "@/components/ui";
+import { Database, Sparkles, Table2, Upload } from "lucide-react";
+import { Accent } from "@/components/brand";
+import { Alert, Badge, Button, Card, Field, PageHeader, Select, Spinner } from "@/components/ui";
 import { ApiError, errorMessage, type Dataset, type Job, type Page, type Template } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { waitForJob } from "@/lib/jobs";
@@ -138,18 +140,16 @@ export default function DataHubPage() {
 
   return (
     <div className="max-w-6xl space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-ink">Business Data Hub</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Import P2P and O2C records as CSV or XLSX. Every upload becomes a new dataset version: the source rows are kept
-          exactly as received, mapped to a NexusIQ template, validated row by row, and only accepted rows are committed.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow={<Badge tone="slate"><Database className="h-3 w-3" aria-hidden /> Business state</Badge>}
+        title={<>Business data <Accent>hub</Accent></>}
+        subtitle="Import P2P and O2C records as CSV or XLSX. Each upload is a new version: source rows kept as received, mapped, validated row by row, and only accepted rows committed."
+      />
 
       {error && <Alert>{error}</Alert>}
       {!canUpload && <Alert kind="info">Your role can view data but not upload or commit it.</Alert>}
 
-      <Card title="Synthetic demo company: ABC Retail">
+      <Card title="Synthetic demo company: ABC Retail" icon={Sparkles}>
         <p className="text-sm text-slate-700">
           Loads 12 generated files for a fictional Indian FMCG retailer/wholesaler (Sep–Nov 2026, INR) through the same
           upload, validation and commit pipeline as your own data. The data is <strong>synthetic</strong> and every
@@ -197,7 +197,7 @@ export default function DataHubPage() {
         )}
       </Card>
 
-      <Card title="Upload a file">
+      <Card title="Upload a file" icon={Upload}>
         {!templates ? <Spinner /> : (
           <form onSubmit={upload} className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
@@ -208,7 +208,7 @@ export default function DataHubPage() {
                 <label htmlFor="file" className="block text-sm font-medium text-slate-700">File (.csv or .xlsx)</label>
                 <input id="file" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                   onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                  className="block w-full text-sm file:mr-3 file:rounded-md file:border file:border-slate-300 file:bg-white file:px-3 file:py-1.5" />
+                  className="block w-full text-sm file:mr-3 file:rounded-xl file:border file:border-line file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-medium hover:file:bg-brand-50" />
               </div>
               <Select id="target" label="Dataset" value={target} onChange={(e) => setTarget(e.target.value)}>
                 <option value="">New dataset</option>
@@ -267,7 +267,7 @@ export default function DataHubPage() {
         )}
       </Card>
 
-      <Card title="Committed business records" actions={<Button variant="secondary" onClick={() => loadCounts()}>Refresh</Button>}>
+      <Card title="Committed business records" icon={Table2} actions={<Button variant="secondary" onClick={() => loadCounts()}>Refresh</Button>}>
         <p className="mb-3 text-sm text-slate-600">
           Records committed from accepted rows, one table per business object. Each record keeps a link to the dataset
           version and source row it came from. Values are shown as stored; nothing here is computed or reconciled yet
@@ -277,7 +277,7 @@ export default function DataHubPage() {
           <div className="flex flex-wrap gap-2">
             {Object.entries(counts).map(([k, n]) => (
               <button key={k} onClick={() => openEntity(k)}
-                className={`rounded-md border px-3 py-1.5 text-sm ${entity === k ? "border-brand-500 bg-brand-50 text-brand-700" : "border-slate-200 hover:bg-slate-50"}`}>
+                className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${entity === k ? "border-brand-300 bg-brand-50 font-medium text-brand-800" : "border-line bg-white hover:bg-slate-50"}`}>
                 {k.replaceAll("_", " ")} <span className="font-semibold">{n}</span>
               </button>
             ))}

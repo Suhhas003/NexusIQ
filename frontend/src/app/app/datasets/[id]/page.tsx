@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { StatusBadge, SyntheticBadge, Table, Td, fmtBytes, fmtDate } from "@/components/data";
-import { Alert, Badge, Card, Spinner } from "@/components/ui";
+import { Layers } from "lucide-react";
+import { Alert, Badge, Card, PageHeader, Spinner } from "@/components/ui";
 import { errorMessage, type DatasetDetail } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
@@ -23,16 +24,15 @@ export default function DatasetPage() {
 
   return (
     <div className="max-w-6xl space-y-6">
-      <header>
-        <p className="text-sm"><Link className="text-brand-700 underline" href="/app/datasets">Dataset Catalogue</Link></p>
-        <h1 className="mt-1 text-2xl font-semibold text-ink">{ds.name}</h1>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <Badge tone="brand">{ds.kind}</Badge>
-          <SyntheticBadge synthetic={ds.is_synthetic} />
-        </div>
-        {ds.description && <p className="mt-2 text-sm text-slate-600">{ds.description}</p>}
-      </header>
-      <Card title={`Versions (${ds.versions.length})`}>
+      <nav className="text-sm text-slate-500" aria-label="Breadcrumb">
+        <Link className="hover:text-brand-700" href="/app/datasets">Dataset catalogue</Link> <span aria-hidden>/</span>
+      </nav>
+      <PageHeader
+        eyebrow={<><Badge tone="brand">{ds.kind}</Badge><SyntheticBadge synthetic={ds.is_synthetic} /></>}
+        title={ds.name}
+        subtitle={ds.description ?? undefined}
+      />
+      <Card title={`Versions (${ds.versions.length})`} icon={Layers}>
         <Table head={["Version", "Status", "File", "Size", "SHA-256", "Rows", "Accepted", "Rejected", "Warnings", "Uploaded", "Committed"]}>
           {[...ds.versions].reverse().map((v) => (
             <tr key={v.id}>

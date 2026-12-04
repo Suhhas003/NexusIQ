@@ -64,7 +64,7 @@ export function ReconciliationTab({ run }: { run: RunDetail }) {
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {Object.entries(s.checks).map(([k, c]) => (
             <button key={k} onClick={() => setCheck(check === k ? "" : k)}
-              className={`rounded-md border p-3 text-left ${check === k ? "border-brand-500 bg-brand-50" : "border-slate-200 hover:bg-slate-50"}`}>
+              className={`rounded-2xl border p-3 text-left transition-colors ${check === k ? "border-brand-300 bg-brand-50 ring-1 ring-brand-200" : "border-line bg-white hover:bg-slate-50"}`}>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-medium text-ink">{CHECK_LABELS[k] ?? k}</span>
                 <Badge tone={CHECK_TONE[c.status]}>{c.status}</Badge>

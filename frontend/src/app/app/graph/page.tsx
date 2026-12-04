@@ -2,14 +2,17 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { EChartsOption } from "echarts";
+import { Box, Network, Radar, Share2 } from "lucide-react";
+import { Accent } from "@/components/brand";
 import { EChart, fmtMoney } from "@/components/chart";
+import { Graph3D } from "@/components/Graph3D";
 import { Table, Td } from "@/components/data";
-import { Alert, Badge, Button, Card, Field, Select, Spinner } from "@/components/ui";
+import { Alert, Badge, Button, Card, Field, PageHeader, Select, Skeleton } from "@/components/ui";
 import { errorMessage, type GraphNode, type GraphSummary, type Impact, type Neighborhood } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 const TYPE_COLORS: Record<string, string> = {
-  supplier: "#7c3aed", customer: "#0891b2", product: "#16a34a", purchase_order: "#9333ea", goods_receipt: "#a855f7",
+  supplier: "#7c3aed", customer: "#0891b2", product: "#2fb07e", purchase_order: "#9333ea", goods_receipt: "#a855f7",
   sales_order: "#0284c7", fulfilment: "#38bdf8", invoice: "#ea580c", payment: "#ca8a04", account: "#475569",
 };
 const TYPES = Object.keys(TYPE_COLORS);
@@ -25,6 +28,16 @@ export default function GraphPage() {
   const [impact, setImpact] = useState<Impact | null>(null);
   const [impactDepth, setImpactDepth] = useState(3);
   const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<"2d" | "3d">("2d");
+
+  useEffect(() => {
+    const node = new URLSearchParams(window.location.search).get("node");
+    if (node) setCenter(node);
+  }, []);
+
+  useEffect(() => {
+    if (center) window.history.replaceState(null, "", `/app/graph?node=${encodeURIComponent(center)}`);
+  }, [center]);
 
   useEffect(() => {
     api.graphSummary().then(setSummary).catch((e) => setError(errorMessage(e)));
@@ -78,21 +91,17 @@ export default function GraphPage() {
 
   return (
     <div className="max-w-7xl space-y-5">
-      <header>
-        <h1 className="text-2xl font-semibold text-ink">Dependency Graph</h1>
-        <p className="mt-1 max-w-3xl text-sm text-slate-600">
-          Contribution 1: suppliers, orders, receipts, products, shipments, invoices, payments and ledger accounts as
-          one typed graph built from the committed records. Edges point in the direction an effect travels, so the
-          impact trace answers “what depends on this?”. References to records that do not exist are kept as red-ringed
-          nodes.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow={<Badge tone="brand">C1</Badge>}
+        title={<>Dependency <Accent>graph</Accent></>}
+        subtitle="Every committed record as one typed graph. Edges point the way an effect travels, so the impact trace answers “what depends on this?”. Missing references stay as red-ringed nodes."
+      />
       {error && <Alert>{error}</Alert>}
-      {!summary ? <Spinner /> : summary.nodes === 0 ? (
+      {!summary ? <Skeleton className="h-40" /> : summary.nodes === 0 ? (
         <Alert kind="info">The graph is empty. Commit data in the Business Data Hub first.</Alert>
       ) : (
         <>
-          <Card>
+          <Card title="Graph summary" icon={Network}>
             <div className="flex flex-wrap gap-2 text-sm">
               <Badge tone="brand">{summary.nodes} nodes</Badge>
               <Badge tone="brand">{summary.edges} edges</Badge>
@@ -108,16 +117,27 @@ export default function GraphPage() {
             )}
           </Card>
 
-          <Card title="Explore">
+          <Card title="Explore" icon={Share2} actions={
+            <div className="inline-flex rounded-xl border border-line bg-slate-50 p-0.5 text-sm" role="tablist" aria-label="Graph view">
+              {(["2d", "3d"] as const).map((v) => (
+                <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}
+                  className={`inline-flex items-center gap-1 rounded-lg px-3 py-1 font-medium transition-colors ${
+                    view === v ? "bg-white text-ink shadow-sm" : "text-slate-500 hover:text-ink"}`}>
+                  {v === "3d" ? <Box className="h-3.5 w-3.5" aria-hidden /> : <Network className="h-3.5 w-3.5" aria-hidden />}
+                  {v.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          }>
             <div className="grid gap-3 md:grid-cols-[1fr_auto]">
               <div className="relative">
                 <Field id="gsearch" label="Find a node (supplier, SKU, PO, SO, invoice…)" value={q}
                   placeholder="e.g. SUP-03, SKU-A, PO-00015" onChange={(e) => setQ(e.target.value)} />
                 {hits.length > 0 && (
-                  <ul className="absolute z-10 mt-1 max-h-64 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow">
+                  <ul className="absolute z-10 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-line bg-white shadow-lg">
                     {hits.map((h) => (
                       <li key={h.id}>
-                        <button className="w-full px-3 py-1.5 text-left text-sm hover:bg-slate-50"
+                        <button className="w-full px-3 py-1.5 text-left text-sm hover:bg-brand-50"
                           onClick={() => { setCenter(h.id); setQ(""); setHits([]); }}>
                           <span className="font-medium">{h.id}</span>{" "}
                           {h.label && h.label !== h.key && <span className="text-slate-500">{h.label}</span>}
@@ -141,14 +161,26 @@ export default function GraphPage() {
                   {nb.truncated && <span className="text-amber-700"> · showing the first {nb.nodes.length} nodes</span>}
                   <span className="text-slate-500"> · click a node to re-centre</span>
                 </p>
-                <EChart option={option} height={460} ariaLabel={`Graph neighbourhood of ${center}`}
-                  onNodeClick={(name) => { if (name.includes(":")) setCenter(name); }} />
+                {view === "2d" ? (
+                  <EChart option={option} height={460} ariaLabel={`Graph neighbourhood of ${center}`}
+                    onNodeClick={(name) => { if (name.includes(":")) setCenter(name); }} />
+                ) : (
+                  <Graph3D nodes={nb.nodes} edges={nb.edges} centre={nb.center} colors={TYPE_COLORS} height={460}
+                    ariaLabel={`3D graph neighbourhood of ${center}`} onNodeClick={(id) => setCenter(id)} />
+                )}
+                <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
+                  {TYPES.filter((t) => nb.nodes.some((n) => n.type === t)).map((t) => (
+                    <span key={t} className="inline-flex items-center gap-1">
+                      <span className="h-2.5 w-2.5 rounded-full" style={{ background: TYPE_COLORS[t] }} />{t.replaceAll("_", " ")}
+                    </span>
+                  ))}
+                </div>
               </div>
             )}
           </Card>
 
           {center && (
-            <Card title={`Impact trace from ${center}`} actions={
+            <Card title={`Impact trace from ${center}`} icon={Radar} actions={
               <div className="flex items-end gap-2">
                 <Select id="idepth" aria-label="Impact depth" value={String(impactDepth)} onChange={(e) => setImpactDepth(Number(e.target.value))}>
                   {[1, 2, 3, 4, 5, 6].map((d) => <option key={d} value={d}>{d} hops downstream</option>)}

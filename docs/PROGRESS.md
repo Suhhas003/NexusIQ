@@ -1,6 +1,6 @@
 # NexusIQ — Progress Checklist
 
-Status is recorded only after code, persistence and tests exist and were run. Last updated 2026-12-03.
+Status is recorded only after code, persistence and tests exist and were run. Last updated 2026-12-04.
 
 ## Milestone status
 
@@ -10,8 +10,8 @@ Status is recorded only after code, persistence and tests exist and were run. La
 | M1 | Foundation: FastAPI, DB, Alembic, auth, orgs, RBAC, audit, health, Next.js shell, CI | ✅ Done (see verification below) |
 | M2 | Data Hub: CSV/XLSX ingestion, mapping, validation, versioning, P2P/O2C entities, synthetic demo company | ✅ Done (see verification below) |
 | M3 | C1 Process reconstruction, ledger, reconciliation, business graph | ✅ Done (see verification below) |
-| M4 | C2 Evidence readiness + VOI | ⏳ Next |
-| M5 | C3 Causal spillover intervention (synthetic ground truth, DoWhy/EconML) | ☐ |
+| M4 | Design system + M1–M3 restyle; C2 Evidence readiness + VOI | ✅ Done (see verification below) |
+| M5 | C3 Causal spillover intervention (synthetic ground truth, DoWhy/EconML) | ⏳ Next |
 | M6 | C4 CP-SAT planner + SimPy stress tests + replanning | ☐ |
 | M7 | C5 Decision Assurance Records, approvals, outcomes; reports; guarded copilot | ☐ |
 | M8 | Experiments E1–E6, baselines B0–B4, ablations, E2E, deployment | ☐ |
@@ -26,9 +26,9 @@ Status is recorded only after code, persistence and tests exist and were run. La
 | 4 | Inspect and validate imported records | ✅ Row-level report, profile, lineage, record browser |
 | 5 | View reconstructed P2P/O2C workflows | ✅ Variants, DFG, conformance, case view |
 | 6 | Explore financially reconciled state | ✅ Ledger, roll-forwards, matching, exceptions, graph |
-| 7 | Submit a business decision request | ☐ M4 |
-| 8 | Receive evidence-readiness results | ☐ M4 |
-| 9 | Inspect missing information / abstention reasons | ☐ M4 |
+| 7 | Submit a business decision request | ✅ API + UI + tests |
+| 8 | Receive evidence-readiness results | ✅ Gates, provenance, VOI, hashed snapshots |
+| 9 | Inspect missing information / abstention reasons | ✅ Reasons, information requests, submissions |
 | 10 | Compare causally informed intervention alternatives | ☐ M5 |
 | 11 | Generate a feasible action sequence | ☐ M6 |
 | 12 | Stress-test the plan | ☐ M6 |
@@ -145,13 +145,52 @@ Status is recorded only after code, persistence and tests exist and were run. La
 - Order-to-cash matching first read `discount_pct` as a percentage. The template defines it as a fraction.
 - Opening entries are now dated the day before the period starts, so trial-balance `as_of` gives true opening balances.
 
+## M4 verification (2026-12-04, local Windows machine, PostgreSQL 16)
+
+**Design.** New design system ([DESIGN.md](DESIGN.md)): night/mint auth screens with the glass N mark, light loader,
+dark glowing sidebar, top bar with global search (`/`), redesigned dashboard (KPI cards with change chips and
+sparklines, weekly chart with series tabs, purchase-order matching donut, open anomalies, recent activity), and
+restyled Data Hub, dataset pages, Explorer, Graph, Settings and placeholders. The Dependency Graph gained a 2D/3D
+toggle and a `?node=` link target used by global search.
+
+**C2 backend** ([EVIDENCE.md](EVIDENCE.md)). Migration `0004_c2_evidence` adds `decision_requests`,
+`evidence_snapshots` and `evidence_submissions` (up/down/up checked). `GET /overview/kpis` now also returns
+purchase-order matching counts and a week-on-week trend.
+
+**Backend tests.** `pytest` → **68 passed**: 49 from M1–M3 plus 16 in `test_c2_evidence.py` and 3 in `test_c2_api.py`.
+- `test_c2_evidence.py` covers every gate and readiness path, each recommended action (proceed, request, conservative
+  alternatives, abstain for a non-acquirable gap and for a missed deadline), stale and disputed stock, submissions,
+  VOI cross-fitting, cash-reserve breaches and content hashing.
+- `test_c2_api.py` runs on the demo company:
+  - SKU-A is READY → PROCEED;
+  - SKU-C is CONDITIONAL because SUP-03's lead time is only observed;
+  - SKU-D is disputed (spread 40);
+  - a request dated 2027-01-05 is INSUFFICIENT (stale stock and cash), turns CONDITIONAL after submissions, keeps
+    4 snapshots, and writes the audit entries;
+  - validation, RBAC and tenant isolation.
+
+**Frontend.** `vitest run` → **19 passed**; `eslint`, `tsc --noEmit` and `next build` are clean.
+
+**Browser check** (demo owner, 1440×900 and narrow widths):
+- sign-in renders on the night background;
+- the dashboard shows the reconciled KPIs (revenue ₹11,28,175.00, gross margin 22.51 %, closing cash ₹15,67,701.00,
+  3 open errors), the 96 % PO-match donut and the activity timeline, with no horizontal overflow;
+- Evidence → *Preview without saving* for SKU-C showed CONDITIONAL → Conservative alternatives, 90 % completeness,
+  the provenance checklist, the lead-time VOI row and the order alternative;
+- the graph opened from `?node=supplier:SUP-03` and rendered in 2D and 3D at depth 1 and 2;
+- Explorer and Data Hub render in the new style.
+
+No decision requests were created in the demo organization during the check; the preview endpoint saves nothing.
+
 ## Still simulated / not implemented
 
-* All research screens (C1–C5) show an explicit "Not implemented yet" state with no data.
-* Executive Overview shows workspace and system status only; no KPIs until M3.
+* Research screens for C3–C5 show an explicit "Not implemented yet" state with no data.
+* C2 VOI is a **predictive simulation** with stated assumptions; acquisition costs and days are prototype planning values. Promotion evaluation has gates but no VOI model yet.
+* The dashboard date pill shows the reconciled period; it is not a date picker.
+* The demo company holds ample stock, so most SKUs come out READY; the request, abstain and insufficient paths are exercised by tests.
+* Public datasets (Online Retail II, BPI Challenge 2019, M5, Olist) are downloaded to the git-ignored `data/external/`; adapters and `docs/DATASETS.md` come before M5.
 * The ABC Retail company is **synthetic** (`is_synthetic` on every dataset and record).
   - Its promotion effects (SKU-A own +45%, substitute SKU-B −25%, complement SKU-C +30%) are set by construction as ground truth for Phase 5.
-  - It produces no stockouts with seed 42. A demand surge is still needed for the flagship replenishment decision (planned for M4).
 * C1 values inventory at standard cost and assumes zero opening receivables and payables (stated in every run's assumptions).
 * PM4Py is AGPL-3.0 licensed and prints a licence banner on import. That is acceptable for an academic project; commercial use would need review.
 * A reconciliation run takes about 12 s on the demo data, most of it PM4Py import and discovery. It runs as a background job.

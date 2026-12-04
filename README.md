@@ -12,7 +12,7 @@ NexusIQ is built around five research contributions that run as one pipeline:
 4. **Liquidity-Constrained, Execution-Robust Planner** — OR-Tools CP-SAT action sequences, SimPy disruption tests, replanning.
 5. **Decision Provenance & Outcome Verification** — Decision Assurance Records with approvals, execution and outcome evaluation.
 
-> **Status:** Milestones 1–3 are complete: foundation, Business Data Hub (CSV/XLSX ingestion, validation, versioning, synthetic ABC Retail demo) and **C1** (double-entry ledger, stock/cash roll-forwards, three-way and order-to-cash matching, PM4Py process reconstruction, NetworkX dependency graph; see [docs/RECONCILIATION.md](docs/RECONCILIATION.md)). See [docs/PROGRESS.md](docs/PROGRESS.md) for exactly what works and what does not yet. The plan and traceability matrix are in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+> **Status:** Milestones 1–4 are complete: foundation, Business Data Hub (CSV/XLSX ingestion, validation, versioning, synthetic ABC Retail demo), **C1** (double-entry ledger, stock/cash roll-forwards, three-way and order-to-cash matching, PM4Py process reconstruction, NetworkX dependency graph; see [docs/RECONCILIATION.md](docs/RECONCILIATION.md)), and **C2** (decision-specific evidence gates with provenance, Monte Carlo value of information, proceed / request / alternatives / abstain, hashed snapshots; see [docs/EVIDENCE.md](docs/EVIDENCE.md)). The UI uses the design system in [docs/DESIGN.md](docs/DESIGN.md). See [docs/PROGRESS.md](docs/PROGRESS.md) for exactly what works and what does not yet. The plan and traceability matrix are in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 ## Repository layout
 
@@ -88,6 +88,10 @@ Set `NEXT_PUBLIC_API_BASE_URL` in `frontend/.env.local` if the API is not on `ht
 | GET | `/api/v1/overview/kpis` | `finance:read` |
 | GET | `/api/v1/processes/overview`, `/api/v1/processes/cases/{case_id}` | `data:read` |
 | GET | `/api/v1/graph/summary`, `/graph/nodes?q=`, `/graph/neighborhood?node=&depth=`, `/graph/impact?node=&depth=` | `data:read` |
+| GET | `/api/v1/decision-readiness/types`, `/api/v1/decision-readiness/{type}?sku=&as_of=` (not saved) | `decision:read` |
+| POST | `/api/v1/information/voi` (not saved) | `decision:read` |
+| POST/GET | `/api/v1/decision-requests`, GET `/api/v1/decision-requests/{id}` | `decision:create` / `decision:read` |
+| POST | `/api/v1/decision-requests/{id}/evaluate`, `…/{id}/submissions` | `decision:create` |
 
 Templates, value rules and issue codes: [docs/DATA_TEMPLATES.md](docs/DATA_TEMPLATES.md).
 

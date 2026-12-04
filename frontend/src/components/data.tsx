@@ -14,7 +14,7 @@ export function StatusBadge({ status }: { status: string }) {
 }
 
 export function SyntheticBadge({ synthetic }: { synthetic: boolean }) {
-  return synthetic ? <Badge tone="amber">Synthetic</Badge> : null;
+  return synthetic ? <Badge tone="violet">Synthetic data</Badge> : null;
 }
 
 export const fmtDate = (s: string | null | undefined) => (s ? new Date(s).toLocaleString() : "—");
@@ -30,16 +30,16 @@ export function cell(v: unknown): ReactNode {
 
 export function Table({ head, children, empty }: { head: ReactNode[]; children: ReactNode; empty?: boolean }) {
   return (
-    <div className="overflow-x-auto rounded-md border border-slate-200">
-      <table className="min-w-full divide-y divide-slate-200 text-sm">
-        <thead className="bg-slate-50">
+    <div className="overflow-x-auto rounded-xl border border-line">
+      <table className="min-w-full divide-y divide-line text-sm tnum">
+        <thead className="bg-slate-50/70">
           <tr>
             {head.map((h, i) => (
-              <th key={i} scope="col" className="whitespace-nowrap px-3 py-2 text-left font-medium text-slate-600">{h}</th>
+              <th key={i} scope="col" className="whitespace-nowrap px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-slate-500">{h}</th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 bg-white">
+        <tbody className="divide-y divide-slate-100 bg-white [&>tr]:transition-colors [&>tr:hover]:bg-brand-50/40">
           {empty ? (
             <tr><td colSpan={head.length} className="px-3 py-4 text-center text-slate-500">No rows.</td></tr>
           ) : children}
@@ -50,7 +50,7 @@ export function Table({ head, children, empty }: { head: ReactNode[]; children: 
 }
 
 export const Td = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <td className={`whitespace-nowrap px-3 py-1.5 align-top ${className}`}>{children}</td>
+  <td className={`whitespace-nowrap px-3 py-2 align-top ${className}`}>{children}</td>
 );
 
 export function Pager<T>({ page, onPage }: { page: Page<T>; onPage: (offset: number) => void }) {
@@ -85,11 +85,11 @@ export function IssueList({ issues }: { issues: RowIssue[] }) {
 }
 
 export function Stat({ label, value, tone }: { label: string; value: ReactNode; tone?: "red" | "amber" | "green" }) {
-  const c = tone === "red" ? "text-red-700" : tone === "amber" ? "text-amber-700" : tone === "green" ? "text-emerald-700" : "text-ink";
+  const c = tone === "red" ? "text-red-600" : tone === "amber" ? "text-amber-700" : tone === "green" ? "text-brand-700" : "text-ink";
   return (
-    <div className="rounded-md border border-slate-200 px-3 py-2">
+    <div className="rounded-xl border border-line bg-white px-3.5 py-2.5">
       <p className="text-xs text-slate-500">{label}</p>
-      <p className={`text-lg font-semibold ${c}`}>{value}</p>
+      <p className={`mt-0.5 text-lg font-semibold tracking-tight tnum ${c}`}>{value}</p>
     </div>
   );
 }

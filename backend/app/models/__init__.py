@@ -16,12 +16,14 @@ from app.models.business import (
     SalesOrderLine,
     Supplier,
 )
+from app.models.evidence import DecisionRequest, EvidenceSnapshot, EvidenceSubmission
 from app.models.finance import JournalEntry, LedgerPosting, ReconciliationException, ReconciliationRun
 from app.models.data import Dataset, DatasetVersion, DataLineage, DataQualityIssue, Job, RawRow
 from app.models.identity import AuditLog, Membership, Organization, User
 
 __all__ = [
-    "AuditLog", "CashBalance", "Customer", "DataLineage", "DataQualityIssue", "Dataset", "DatasetVersion",
+    "AuditLog", "CashBalance", "Customer", "DataLineage", "DataQualityIssue", "Dataset", "DatasetVersion", "DecisionRequest", "EvidenceSnapshot",
+    "EvidenceSubmission",
     "Fulfilment", "GoodsReceipt", "InventorySnapshot", "Invoice", "Job", "JournalEntry", "LedgerPosting", "Membership", "Organization", "Payment",
     "ProcessEvent", "Product", "PurchaseOrder", "PurchaseOrderLine", "RawRow", "ReconciliationException", "ReconciliationRun", "SalesOrder", "SalesOrderLine",
     "Supplier", "User",

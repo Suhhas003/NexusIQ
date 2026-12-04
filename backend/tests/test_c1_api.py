@@ -79,6 +79,12 @@ def test_ledger_endpoints(client, demo):
     assert cash["total"] > 200 and all(any(p["account"] == "1000" for p in x["postings"]) for x in cash["items"])
     k = client.get("/api/v1/overview/kpis", headers=h).json()
     assert k["available"] and k["is_synthetic"] and k["ledger_balanced"] and len(k["weekly"]) == 13
+    pm = k["purchase_match"]
+    assert pm["total"] == pm["matched"] + pm["in_progress"] + pm["mismatched"] and pm["mismatched"] == 1
+    t = k["trend"]  # 90-day period: 12 complete weeks, so week 12 is compared with week 11
+    assert (t["week"], t["previous_week"]) == (12, 11)
+    w11, w12 = k["weekly"][10], k["weekly"][11]
+    assert t["revenue_pct"] == round((float(w12["revenue"]) - float(w11["revenue"])) / float(w11["revenue"]) * 100, 1)
 
 
 def test_processes_case_and_graph(client, demo):

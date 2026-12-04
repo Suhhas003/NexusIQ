@@ -187,4 +187,36 @@ def overview_kpis(db: DbSession, ctx: FinReader):
             "period_end": r.period_end.isoformat() if r.period_end else None,
             "kpis": s.get("kpis"), "weekly": s.get("weekly"), "checks": s.get("checks"),
             "exceptions": s.get("exceptions"), "aging": s.get("aging"),
-            "ledger_balanced": s.get("trial_balance", {}).get("balanced")}
+            "ledger_balanced": s.get("trial_balance", {}).get("balanced"),
+            "purchase_match": _purchase_match(s.get("purchase_orders") or []),
+            "trend": _trend(s.get("weekly") or [], r.period_start, r.period_end)}
+
+
+def _purchase_match(rows: list[dict]) -> dict:
+    """Three-way match status of purchase orders: matched, in progress (not fully received or invoiced), mismatched."""
+    out = {"total": len(rows), "matched": 0, "in_progress": 0, "mismatched": 0}
+    for row in rows:
+        k = {"matched": "matched", "over_invoiced": "mismatched"}.get(row["status"], "in_progress")
+        out[k] += 1
+    out["matched_pct"] = round(100 * out["matched"] / len(rows), 1) if rows else None
+    return out
+
+
+def _trend(weekly: list[dict], start: date | None, end: date | None) -> dict | None:
+    """Change between the last two complete weeks of the period (a trailing partial week is ignored)."""
+    if not weekly or start is None or end is None:
+        return None
+    complete = [w for w in weekly if int(w["week"]) * 7 <= (end - start).days]  # weeks are 1-based
+    if len(complete) < 2:
+        return None
+    prev, last = complete[-2], complete[-1]
+
+    def pct(a: str, b: str) -> float | None:
+        a_, b_ = float(a), float(b)
+        return round((b_ - a_) / abs(a_) * 100, 1) if a_ else None
+
+    gp = lambda w: float(w["revenue"]) - float(w["cogs"])  # noqa: E731
+    return {"week": int(last["week"]), "previous_week": int(prev["week"]),
+            "revenue_pct": pct(prev["revenue"], last["revenue"]),
+            "gross_profit_pct": round((gp(last) - gp(prev)) / abs(gp(prev)) * 100, 1) if gp(prev) else None,
+            "closing_cash_pct": pct(prev["closing_cash"], last["closing_cash"])}
