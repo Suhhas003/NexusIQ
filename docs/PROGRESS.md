@@ -231,7 +231,7 @@ was detected 0/10, reported as a residual limit. Tests added:
 - an API test: raw SQL deletes the newest approval and verification fails;
 - the report test checks the anchors in the export.
 
-Backend: **159 passed**.
+Backend: **159 passed**. CI: GitHub Actions run 47332489673 on commit 8fbf525, backend ✅, frontend ✅.
 
 **Deployment.** The Render blueprint (`render.yaml`) and the Neon/Vercel steps are written but have **not been
 deployed**, because deploying needs your Neon, Render and Vercel accounts. Memory use on Render's 512 MB free tier
