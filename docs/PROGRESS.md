@@ -219,6 +219,8 @@ known ground truth, and every number is labelled SIMULATED on SYNTHETIC data. Re
 
 **Frontend.** `vitest run` → **19 passed**; `eslint` and `tsc --noEmit` are clean.
 
+**CI.** GitHub Actions run 47328189020 on commit da8828e: backend ✅, frontend ✅.
+
 **Deployment.** The Render blueprint (`render.yaml`) and the Neon/Vercel steps are written but have **not been
 deployed**, because deploying needs your Neon, Render and Vercel accounts. Memory use on Render's 512 MB free tier
 was not measured.
