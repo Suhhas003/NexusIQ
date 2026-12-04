@@ -22,7 +22,7 @@ const PIPELINE = [
 ];
 
 // Milestone the codebase has completed. Updated with each milestone report (docs/PROGRESS.md).
-const COMPLETED_PHASE = 4;
+const COMPLETED_PHASE = 5;
 
 const fmtDay = (iso?: string | null) =>
   iso ? new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";

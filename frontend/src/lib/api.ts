@@ -493,6 +493,62 @@ export interface DecisionRequestDetail extends DecisionRequest {
   submissions: { id: string; item_key: string; value: number; note: string | null; created_at: string }[];
 }
 
+// ---- C3: causal, spillover-aware intervention estimates ----
+
+export type C3Label = "CAUSAL_ESTIMATE" | "PREDICTIVE_ESTIMATE" | "INSUFFICIENT_DATA";
+export type C3Role = "target" | "substitute" | "complement";
+
+export interface Refutation { test: string; original?: number; new_effect?: number; p_value?: number | null;
+  passed: boolean | null; meaning: string; error?: string }
+
+export interface C3Estimate {
+  role: C3Role; sku: string | null; estimator: "naive" | "backdoor" | "dml"; ate: number | null;
+  ci_low: number | null; ci_high: number | null; baseline: number | null; true_ate: number | null; n: number;
+  n_treated: number; refutations: Refutation[]; note: string | null;
+  error?: number | null; abs_pct_error?: number | null; covers_truth?: boolean | null; method?: string;
+}
+
+export interface C3ImpactLine { role: C3Role; sku: string; baseline_per_day: number; effect_per_day: number;
+  effect_pct: number | null; units_over_promotion: number; extra_units: number; on_hand: number | null;
+  stock_sufficient: boolean | null; margin_change: { p05: number; p50: number; p95: number } }
+
+export interface C3Result {
+  source: "org_data" | "synthetic_benchmark"; label: C3Label; is_synthetic: boolean; engine_version: string;
+  roles?: Partial<Record<C3Role, string>>; adjustment_set: string[]; dag: string[][]; assumptions: string[];
+  estimates: C3Estimate[]; reasons?: string[]; notes?: string[];
+  checks?: { check: string; passed: boolean; detail: string }[];
+  panel?: { days: number; promoted_days: number; other_days: number; first_day: string | null;
+    last_day: string | null; dropped_days: number; reference_price: number | null; promo_price: number | null;
+    discount_depth: number | null; series: ({ day: string; promo: number } & Partial<Record<C3Role, number>>)[] };
+  impact?: { days: number; discount: number; lines: C3ImpactLine[];
+    net_margin_change: { p05: number; p50: number; p95: number; prob_positive: number }; method: string;
+    estimator_used: Partial<Record<C3Role, string>> } | null;
+  design_reference?: { effect_pct: Partial<Record<C3Role, number>>; caveat: string } | null;
+  parameters?: Record<string, unknown>;
+  scm?: { stores: number; weeks: number; seed: number; confounding: number; promoted_share: number;
+    effects: Record<C3Role, number> };
+  truth?: Record<C3Role, { ate_units: number; ate_pct: number; att_units: number; design_effect_pct: number }>;
+  mean_abs_pct_error?: Record<string, number>;
+  seconds?: number;
+}
+
+export interface Intervention {
+  id: string; kind: string; source: "org_data" | "synthetic_benchmark"; target_sku: string | null;
+  substitute_sku: string | null; complement_sku: string | null; params: Record<string, unknown>;
+  status: "queued" | "running" | "succeeded" | "failed"; label: C3Label | null; is_synthetic: boolean;
+  content_hash: string | null; error: string | null; created_at: string; finished_at: string | null; stale: boolean;
+}
+
+export interface InterventionDetail extends Intervention {
+  result: C3Result | null; estimates: C3Estimate[]; job_id: string | null;
+}
+
+export interface C3Candidates {
+  threshold: number; default_adjustment: string[]; adjustments: Record<string, string>;
+  items: { sku: string; name: string | null; sales_days: number; price_cut_days: number;
+    substitute_sku: string | null; complement_sku: string | null }[];
+}
+
 export interface GraphNode {
   id: string;
   type: string;
@@ -659,6 +715,17 @@ export function createClient(getSession: () => Session, fetchImpl: Fetch = (...a
       request<Neighborhood>("GET", `/api/v1/graph/neighborhood${qs({ node, depth, limit })}`),
     graphImpact: (node: string, depth = 4) => request<Impact>("GET", `/api/v1/graph/impact${qs({ node, depth })}`),
 
+    // C3: intervention workbench
+    interventionCandidates: (threshold = 0.05) =>
+      request<C3Candidates>("GET", `/api/v1/interventions/candidates${qs({ threshold })}`),
+    estimateIntervention: (body: { target_sku: string; substitute_sku?: string | null; complement_sku?: string | null;
+      price_cut_threshold?: number; adjustment?: string[]; assumptions_confirmed?: boolean; promotion_days?: number }) =>
+      request<Job>("POST", "/api/v1/interventions/estimate", body),
+    runBenchmark: (body: { stores?: number; weeks?: number; seed?: number; confounding?: number }) =>
+      request<Job>("POST", "/api/v1/interventions/benchmark", body),
+    interventions: (limit = 30, offset = 0) =>
+      request<Page<Intervention>>("GET", `/api/v1/interventions${qs({ limit, offset })}`),
+    intervention: (id: string) => request<InterventionDetail>("GET", `/api/v1/interventions/${id}`),
     // C2: decision evidence readiness and VOI
     decisionTypes: () => request<DecisionType[]>("GET", "/api/v1/decision-readiness/types"),
     readiness: (type: string, sku: string, asOf?: string) =>
