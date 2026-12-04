@@ -11,6 +11,7 @@ __pycache__/
 *.sqlite3
 backend/data/raw/
 data/external/
+data/converted/
 backend/uploads/
 
 # Environment / secrets
