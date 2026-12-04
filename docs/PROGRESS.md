@@ -130,6 +130,15 @@ Status is recorded only after code, persistence and tests exist and were run. La
 - Revenue 1,128,175.00, COGS 874,265.00, gross margin 22.51 %.
 - Ledger cash 1,567,701.00 equals the generator's closing cash.
 
+**Browser check.** Run as the demo owner on the existing dev demo data, which was loaded with the old generator:
+- Explorer → **Run reconciliation** completed with a balanced ledger, 3 errors (exactly the injected ones), 19 warnings and 1 info.
+- The 19 warnings are 6 overdue-receivable customers and the 13 ship-before-order timing defects that are really present in that old data.
+- The Processes tab rendered the PM4Py directly-follows graph (pm4py 2.7.23.16).
+- Dependency Graph: 1,564 nodes and 3,138 edges; PO-99999 is listed as missing. The impact trace from SUP-03 reached 199 objects and ₹40,200.00 of open payables.
+- Executive Overview showed the reconciled KPIs and the weekly chart, with no horizontal overflow.
+
+**CI.** GitHub Actions run 47259431629 on commit 5fd2e49: backend ✅ (PostgreSQL 16, migrations up/down/up), frontend ✅.
+
 **Bugs found and fixed during M3:**
 - The synthetic generator could timestamp a same-day shipment before its sales order (13 cases at seed 42). The conformance check found it. The fix keeps the random sequence, so all quantities and amounts are unchanged.
 - Generated events now carry stable ids such as `SHIP:SHP-00001`, so regenerated data updates existing events in place.
