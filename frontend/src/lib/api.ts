@@ -682,6 +682,129 @@ export interface Impact {
   paths: Record<string, string[]>;
 }
 
+// ---------- Phase 7: C5 decision assurance, reports, copilot ----------
+
+export interface C5Gate { gate: string; severity: "hard" | "warning"; passed: boolean; detail: string }
+export interface C5GateSummary { can_approve: boolean; blocking: string[]; warnings: string[]; needs_acknowledgement: boolean }
+
+export interface C5Approval {
+  id: string; seq: number; action: "submitted" | "approved" | "rejected" | "modified" | "closed";
+  actor_user_id: string | null; actor_role: string | null; actor_name: string | null; comment: string | null;
+  gates: C5Gate[]; record_hash: string; prev_hash: string | null; entry_hash: string; created_at: string;
+}
+
+export type C5EventType = "order_placed" | "order_received" | "payment_made" | "action_skipped" | "note";
+
+export interface C5Execution {
+  id: string; seq: number; event_type: C5EventType; action_seq: number | null; sku: string | null; event_date: string;
+  quantity: number | null; amount: number | null; note: string | null; actor_user_id: string | null;
+  deviation: { planned_date?: string; days_late?: number | null; planned_qty?: number; qty_diff?: number;
+    planned_amount?: number; amount_diff?: number; skipped?: boolean };
+  prev_hash: string | null; entry_hash: string; created_at: string;
+}
+
+export interface C5ExecStatus { seq: number; sku: string; status: "skipped" | "placed" | "assumed_as_planned" | "received";
+  day?: number; qty?: number; delivery_delay?: number | null; delivered_share?: number | null }
+
+export interface C5OutcomeMetrics { profit: number; fill_rate: number; lowest_cash: number; end_cash: number;
+  breach_days: number; lost_units: number }
+export interface C5Interval { mean: number; low: number | null; high: number | null; n: number }
+export interface C5Waterfall { metric: "cash" | "units_sold"; day: number; date: string; predicted: number;
+  execution_effect: number; demand_effect: number; unexplained: number; observed: number }
+
+export interface C5OutcomeResult {
+  kind: "SIMULATED" | "OBSERVED"; label: string; verdict: string; caveat: string; engine_version: string;
+  execution: C5ExecStatus[]; events_recorded: number; seconds?: number;
+  // simulated
+  scenario?: { key: string; name: string }; runs?: number; seed?: number; predicted?: C5OutcomeMetrics;
+  realised?: C5OutcomeMetrics; baseline?: C5OutcomeMetrics; vs_prediction?: C5OutcomeMetrics;
+  vs_baseline?: Record<keyof C5OutcomeMetrics, C5Interval>; runs_with_breach?: number; cash_p50?: number[];
+  baseline_cash_p50?: number[]; predicted_cash?: number[]; cash_floor?: number; baseline_policy?: string;
+  method?: string;
+  // observed
+  window?: { start: string; horizon_days: number }; coverage?: number; message?: string; observed_days?: number;
+  observed_through?: string; waterfalls?: C5Waterfall[];
+  per_sku?: { sku: string; name: string; forecast_demand: number; observed: boolean; observed_sales: number | null; forecast_error: number | null;
+    predicted_sold: number; replayed_sold: number; stock_date: string | null; predicted_stock: number | null;
+    observed_stock: number | null }[];
+  cash_observed?: { day: number; date: string; amount: number }[]; replayed_cash?: number[];
+  matched_baseline?: { label: string; policy: string; decision: { units_sold: number; end_cash: number; lowest_cash: number };
+    baseline: { units_sold: number; end_cash: number; lowest_cash: number } };
+  notes?: string[];
+}
+
+export interface C5Outcome {
+  id: string; kind: "SIMULATED" | "OBSERVED"; params: Record<string, unknown>; status: Job["status"];
+  verdict: string | null; result: C5OutcomeResult | null; content_hash: string | null; error: string | null;
+  created_at: string; finished_at: string | null;
+}
+
+export interface C5Artifact { kind: string; id: string; content_hash: string; engine_version: string | null; created_at: string }
+
+export interface C5Record {
+  schema: string;
+  decision: { number: number; revision: number; parent_id: string | null; type: string; title: string;
+    rationale: string | null; created_by: { user_id: string; name: string }; created_at: string };
+  data: { fingerprint: string | null; fingerprint_at_decision: string; plan_data_current: boolean; is_synthetic: boolean;
+    plan_start: string; plan_end: string; horizon_days: number; currency: string };
+  artifacts: C5Artifact[];
+  evidence: { sku: string; request_id: string; snapshot_id: string; seq: number; readiness_status: string;
+    recommended_action: string; reasons: string[]; not_passed: { key: string; label: string; status: string; hard: boolean }[];
+    data_fingerprint: string; same_data_as_plan: boolean }[];
+  causal: { intervention_id: string; label: string; target_sku: string; substitute_sku: string | null;
+    complement_sku: string | null } | null;
+  plan: { plan_id: string; alternative: string; description: string; kind: string; modified: boolean;
+    modifications: { sku: string; day: number; before: number; after: number }[]; settings: Record<string, number | null>;
+    feasible: boolean; checks: C4Check[]; metrics: C4Metrics; actions: C4Action[];
+    orders: { sku: string; day: number; qty: number }[];
+    series: { cash: number[]; cash_floor: number; inventory: Record<string, number[]> };
+    recommended_by_planner: string | null; fallback_by_planner: string | null; planner_outcome: string;
+    alternatives_considered: { key: string; kind: string; feasible: boolean; contribution: number; fill_rate: number;
+      lowest_cash: number; purchase_spend: number }[] };
+  stress: { scenario_run_id: string; alternative: string; runs: number; seed: number; label: string;
+    scenarios: { scenario: string; name: string; fill_rate: number; profit_mean: number; profit_p05: number;
+      lowest_cash_worst: number; runs_with_breach: number; replanned_fill_rate: number | null;
+      replanned_runs_with_breach: number | null }[];
+    worst_case: { scenario: string; profit_p05: number } } | null;
+  labels: Record<string, string | null>;
+  assumptions: string[]; warnings: string[]; excluded: { sku: string; reason: string }[]; caveats: string[];
+}
+
+export type C5Status = "pending_approval" | "approved" | "rejected" | "superseded" | "executing" | "closed";
+
+export interface C5Decision {
+  id: string; number: number; revision: number; parent_id: string | null; ref: string; decision_type: string;
+  title: string; status: C5Status; plan_id: string; alternative_key: string; scenario_run_id: string | null;
+  intervention_id: string | null; is_synthetic: boolean; record_hash: string; created_by: string | null;
+  created_at: string; decided_at: string | null; closed_at: string | null; stale: boolean;
+  purchase_spend: number | null; order_lines: number | null; feasible: boolean | null;
+}
+
+export interface C5DecisionDetail extends C5Decision {
+  rationale: string | null; record: C5Record; approvals: C5Approval[]; execution_events: C5Execution[];
+  outcomes: C5Outcome[]; children: string[]; gates: C5Gate[] | null; gate_summary: C5GateSummary | null;
+  can_approve: boolean; executed: { status: C5ExecStatus[]; events_recorded: number } | null;
+}
+
+export interface C5Verification {
+  intact: boolean; record_hash: string; data_current: boolean; data_note: string; verified_at: string;
+  checks: { check: string; passed: boolean; detail: string }[];
+  artifacts: { kind: string; id: string; cited_hash: string; recomputed_hash?: string; passed: boolean; detail: string }[];
+}
+
+export interface C5Assurance { id: string; ref: string; status: C5Status; record: C5Record; record_hash: string;
+  verification: C5Verification }
+
+export interface ReportSpec { key: string; title: string; description: string; formats: ("csv" | "json" | "html")[];
+  needs_decision: boolean; allowed: boolean }
+
+export interface CopilotAnswer {
+  question: string; intent: string; answer: string; refused: boolean; guard: string | null; tool: string | null;
+  args: Record<string, unknown>; facts: ({ label: string; value: string | number } & Record<string, unknown>)[];
+  citations: ({ kind: string; id: string } & Record<string, string>)[]; labels: string[]; suggestions: string[];
+  llm_used: false; note: string;
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -845,6 +968,35 @@ export function createClient(getSession: () => Session, fetchImpl: Fetch = (...a
     reevaluateDecision: (id: string) => request<DecisionRequestDetail>("POST", `/api/v1/decision-requests/${id}/evaluate`),
     submitEvidence: (id: string, body: { item_key: string; value: number; note?: string }) =>
       request<DecisionRequestDetail>("POST", `/api/v1/decision-requests/${id}/submissions`, body),
+
+    // C5: decision assurance records, approvals, execution, outcomes
+    decisions: (status?: string, limit = 50, offset = 0) =>
+      request<Page<C5Decision>>("GET", `/api/v1/decisions${qs({ status, limit, offset })}`),
+    decision: (id: string) => request<C5DecisionDetail>("GET", `/api/v1/decisions/${id}`),
+    createDecision: (body: { plan_id: string; alternative?: string | null; scenario_run_id?: string | null;
+      title?: string; rationale?: string }) => request<C5DecisionDetail>("POST", "/api/v1/decisions", body),
+    assurance: (id: string) => request<C5Assurance>("GET", `/api/v1/decisions/${id}/assurance`),
+    approveDecision: (id: string, body: { comment?: string; acknowledge_warnings?: boolean }) =>
+      request<C5DecisionDetail>("POST", `/api/v1/decisions/${id}/approve`, body),
+    rejectDecision: (id: string, comment: string) =>
+      request<C5DecisionDetail>("POST", `/api/v1/decisions/${id}/reject`, { comment }),
+    modifyDecision: (id: string, body: { orders: { sku: string; day: number; qty: number }[]; comment: string }) =>
+      request<C5DecisionDetail>("POST", `/api/v1/decisions/${id}/modify`, body),
+    recordExecution: (id: string, body: { event_type: C5EventType; action_seq?: number | null; event_date: string;
+      quantity?: number | null; amount?: number | null; note?: string | null }) =>
+      request<C5Execution>("POST", `/api/v1/decisions/${id}/execution`, body),
+    closeDecision: (id: string, comment: string) =>
+      request<C5DecisionDetail>("POST", `/api/v1/decisions/${id}/close`, { comment }),
+    evaluateOutcome: (id: string, body: { kind: "SIMULATED" | "OBSERVED"; scenario?: string; runs?: number; seed?: number }) =>
+      request<Job>("POST", `/api/v1/decisions/${id}/outcomes`, body),
+    // Reports Centre and copilot
+    reports: () => request<ReportSpec[]>("GET", "/api/v1/reports"),
+    exportReport: (key: string, format: "csv" | "json" | "html", decisionId?: string) =>
+      request<string>("GET", `/api/v1/reports/${encodeURIComponent(key)}${qs({ format, decision_id: decisionId })}`,
+        undefined, true, true),
+    copilotTools: () => request<{ intents: string[]; examples: string[]; max_length: number; guards: string[] }>(
+      "GET", "/api/v1/copilot/tools"),
+    askCopilot: (question: string) => request<CopilotAnswer>("POST", "/api/v1/copilot/ask", { question }),
 
     entityRows: (entity: string, limit = 50, offset = 0) =>
       request<Page<Record<string, unknown>>>("GET", `/api/v1/entities/${encodeURIComponent(entity)}${qs({ limit, offset })}`),

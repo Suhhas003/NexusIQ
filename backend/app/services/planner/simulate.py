@@ -94,6 +94,8 @@ def _run(p: Problem, orders: list[dict], st: Settings, sc: Scenario, demand: dic
     sold_total = defaultdict(float)
     dem_total = defaultdict(float)
     cash_path = []
+    sold_path: dict[str, list[float]] = defaultdict(list)  # units sold per product and day
+    stock_path: dict[str, list[float]] = defaultdict(list)  # closing stock per product and day
 
     def delivery(rec):
         yield env.timeout(max(rec["eta_actual"] - env.now, 0))
@@ -162,6 +164,8 @@ def _run(p: Problem, orders: list[dict], st: Settings, sc: Scenario, demand: dic
                 inv[k] -= s
                 dem_total[k] += d
                 sold_total[k] += s
+                sold_path[k].append(s)
+                stock_path[k].append(inv[k])
                 stats["revenue"] += s * it.price[t]
                 stats["holding"] += inv[k] * holding_per_day(it.cost, st)
                 delay = sc.collection_delay + draws["sale_delay"].get(t, 0)
@@ -226,7 +230,7 @@ def _run(p: Problem, orders: list[dict], st: Settings, sc: Scenario, demand: dic
         "replans": replans,
         "breach_after_replan": ((any(t > first_replan for t in breach) or cash_path[-1] + later < floor - 0.5)
                                 if first_replan is not None else None),
-        "cash_path": cash_path, "events": log[:20],
+        "cash_path": cash_path, "events": log[:20], "sold_path": dict(sold_path), "stock_path": dict(stock_path),
     }
 
 

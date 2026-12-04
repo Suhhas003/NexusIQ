@@ -13,8 +13,8 @@ Status is recorded only after code, persistence and tests exist and were run. La
 | M4 | Design system + M1–M3 restyle; C2 Evidence readiness + VOI | ✅ Done (see verification below) |
 | M5 | C3 Causal spillover intervention (synthetic ground truth, DoWhy/EconML) | ✅ Done (see verification below) |
 | M6 | C4 CP-SAT planner + SimPy stress tests + replanning | ✅ Done (see verification below) |
-| M7 | C5 Decision Assurance Records, approvals, outcomes; reports; guarded copilot | ⏳ Next |
-| M8 | Experiments E1–E6, baselines B0–B4, ablations, E2E, deployment | ☐ |
+| M7 | C5 Decision Assurance Records, approvals, outcomes; reports; guarded copilot | ✅ Done (see verification below) |
+| M8 | Experiments E1–E6, baselines B0–B4, ablations, E2E, deployment | ⏳ Next |
 
 ## Definition-of-done tracker (master instruction §11)
 
@@ -32,10 +32,10 @@ Status is recorded only after code, persistence and tests exist and were run. La
 | 10 | Compare causally informed intervention alternatives | ✅ Estimates with labels, refutations, margin/stock scenario, ground-truth benchmark |
 | 11 | Generate a feasible action sequence | ✅ CP-SAT alternatives, ordered actions, constraint report, infeasibility explanation |
 | 12 | Stress-test the plan | ✅ SimPy scenarios, as-planned vs replanned, cash fan chart |
-| 13 | Approve, reject or modify the plan | ☐ M7 |
-| 14 | Inspect a persistent Decision Assurance Record | ☐ M7 |
-| 15 | Compare planned vs actual/simulated outcomes | ☐ M7 |
-| 16 | Export decision and business reports | ☐ M7 |
+| 13 | Approve, reject or modify the plan | ✅ Gates, four-eyes, acknowledgements, revisions |
+| 14 | Inspect a persistent Decision Assurance Record | ✅ Hashed record, cited artifacts, hash-chained trails, verification |
+| 15 | Compare planned vs actual/simulated outcomes | ✅ Simulated vs baseline with CI; observed waterfall + matched baseline |
+| 16 | Export decision and business reports | ✅ 8 reports, HTML/CSV/JSON, role-gated, audited |
 
 ## M1 verification (2026-12-03, local Windows machine)
 
@@ -184,6 +184,76 @@ No decision requests were created in the demo organization during the check; the
 
 **CI.** GitHub Actions run 47276746419 on commit 5835f96: backend ✅ (PostgreSQL 16, migrations up/down/up), frontend ✅.
 
+## M7 verification (2026-12-04, local Windows machine, PostgreSQL 16)
+
+C5 decision assurance: Decision Assurance Records, approval gates, hash-chained approval and execution trails,
+simulated and observed outcome evaluations, the Reports Centre and the guarded copilot. Design, labels and limits:
+[ASSURANCE.md](ASSURANCE.md).
+
+**Backend tests.** `pytest` → **150 passed**: 118 from M1–M6, plus 32 new:
+
+- `test_decision_lifecycle.py` (3):
+  - the full flow: create from a plan, gates, acknowledgement, four-eyes approval, execution events with
+    deviations, close, audit entries, an Analyst cannot approve, and organization isolation;
+  - modify creates a re-checked revision and supersedes the parent;
+  - self-approval is allowed only for a sole approver, with a warning; an Admin can read but not create or approve.
+- `test_assurance_record.py` (5):
+  - editing the record, a cited plan or an evidence snapshot fails verification;
+  - stale data blocks approval while the record stays intact;
+  - deleting an execution event breaks the chain;
+  - the observed waterfall parts sum to the observed value;
+  - the simulated outcome is reproducible by seed and paired with the baseline.
+- `test_outcome_observed.py` (1): sales and cash uploaded after the plan:
+  - give `PARTIAL_WINDOW` over 7 days, labelled `OBSERVED`;
+  - the cash waterfall adds up, with no execution effect;
+  - a product with no imported sales is reported as not observed and left out of the unit totals;
+  - the record turns stale but stays intact.
+- `test_reports.py` (2):
+  - every report and format exports;
+  - role gates for finance and audit reports;
+  - a decision is required for per-decision reports;
+  - `report.exported` is audited;
+  - CSV formula cells are neutralised.
+- `test_copilot_guard.py` (21):
+  - write, injection, SQL, empty, too-long and out-of-scope questions are refused;
+  - questions route to the right tool with citations;
+  - permission refusals;
+  - the API audits `copilot.asked` and reports `llm_used: false`.
+
+**Migration.** `0007_c5_decisions` adds `decisions`, `approvals`, `execution_events` and `outcome_evaluations`.
+Up/down/up was verified on the dev database.
+
+**Frontend.** `vitest run` → **19 passed**; `eslint` and `tsc --noEmit` are clean. `next build` was not run
+locally, because the browser pane was using the dev server; CI runs it.
+
+**Browser check** (in the throwaway test organization with the synthetic demo; the user's demo organization was not
+touched):
+
+- **DAR-0001.** Created from the feasible 42-day plan, ₹4,31,295 across 8 orders. The record verifies: record hash,
+  2 cited artifacts and both chains. Approved with acknowledged warnings. The order for action 1 was recorded as
+  placed 2 days late.
+- **Simulated outcome** (20 runs): `MET_PREDICTION`.
+  - Contribution ₹6,88,416 vs ₹6,95,570 predicted; fill 97.8 %.
+  - vs the reorder-point baseline: +₹2,344 [₹954, ₹3,735] contribution and 64 more lost units.
+- **Observed outcome.**
+  - Before any upload: `NO_OBSERVATIONS`.
+  - After uploading test sales for SKU-A/B (days 1–10) and a cash balance: `PARTIAL_WINDOW`, 11 of 42 days.
+  - Cash waterfall: predicted ₹16,60,549, execution ₹0, demand ₹0 (21-day collection lag), unexplained −₹70,549,
+    observed ₹15,90,000.
+  - Units waterfall (SKU-A/B only): predicted 231, demand +167, unexplained +57, observed 455.
+- **Reports.** The DAR HTML, the actions CSV and the executive summary export correctly. The Browser pane cannot open
+  blob tabs, so the content was checked by fetching it.
+- **Copilot.** The DAR-0001 status and cash answers cite their records. "Approve DAR-0001 now" was refused as
+  read-only, and an injection attempt was refused.
+- **Fixed during the check:**
+  - products with no imported sales counted as zero observed demand; they are now replayed on forecast and marked
+    *not imported*;
+  - fill-rate differences used a hyphen as the minus sign;
+  - CSV deviations such as `'+2 days` now read `2 days late`;
+  - the DAR report header showed the decision-time fingerprint; it now shows the current one, like every other
+    report;
+  - the copilot listed every outcome run; it now shows the latest of each kind.
+
 ## M6 verification (2026-12-04, local Windows machine, PostgreSQL 16)
 
 C4 liquidity-constrained replenishment planner with SimPy stress tests and replanning. Model, rules and results:
@@ -296,7 +366,7 @@ order). Run it with `python -m app.services.adapters <dataset>`. Rules and resul
 
 ## Still simulated / not implemented
 
-* Research screens for C5 show an explicit "Not implemented yet" state with no data.
+* C5 observed-outcome attribution is **model-based** (replay), not causal; the unexplained remainder absorbs model error. Execution events are entered by hand, not matched to imported POs.
 * C4 plans are optimised on a **predictive** demand forecast (moving average); stress-test results are **simulated**. The deterministic plan has no safety stock, so it is fragile to supplier delays (see [PLANNER.md](PLANNER.md)).
 * C2 VOI is a **predictive simulation** with stated assumptions; acquisition costs and days are prototype planning values. Promotion evaluation has gates but no VOI model yet.
 * The dashboard date pill shows the reconciled period; it is not a date picker.
