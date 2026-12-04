@@ -38,6 +38,8 @@ export default function DataHubPage() {
 
   const [demoJob, setDemoJob] = useState<Job | null>(null);
   const [demoError, setDemoError] = useState<string | null>(null);
+  const [resetMsg, setResetMsg] = useState<string | null>(null);
+  const canReset = can("settings:manage");
 
   const [counts, setCounts] = useState<Record<string, number> | null>(null);
   const [entity, setEntity] = useState<string | null>(null);
@@ -106,6 +108,22 @@ export default function DataHubPage() {
     }
   }
 
+  async function resetDemo() {
+    if (!window.confirm("Permanently delete all SYNTHETIC datasets, records and reconciliation runs in this organization? Your own (non-synthetic) data is not touched. This cannot be undone.")) return;
+    setDemoError(null);
+    try {
+      const r = await api.resetDemo();
+      setDemoJob(null);
+      setResetMsg(`Removed ${r.removed.datasets ?? 0} synthetic datasets and ${r.removed.reconciliation_runs ?? 0} reconciliation runs.`);
+      await loadCounts();
+      setDatasets((await api.datasets(200, 0)).items);
+      setRows(null);
+      setEntity(null);
+    } catch (e) {
+      setDemoError(errorMessage(e));
+    }
+  }
+
   async function openEntity(name: string, offset = 0) {
     setEntity(name);
     try {
@@ -145,7 +163,11 @@ export default function DataHubPage() {
           </Button>
           {demoJob && <StatusBadge status={demoJob.status} />}
           {demoRunning && <span className="text-sm text-slate-600">{demoJob.progress}%</span>}
+          {canReset && (
+            <Button variant="danger" onClick={resetDemo} disabled={demoRunning}>Remove synthetic demo data</Button>
+          )}
         </div>
+        {resetMsg && <div className="mt-3"><Alert kind="success">{resetMsg}</Alert></div>}
         {demoError && <div className="mt-3"><Alert>{demoError}</Alert></div>}
         {demoResult && (
           <div className="mt-4">

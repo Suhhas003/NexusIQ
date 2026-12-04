@@ -3,13 +3,16 @@
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.api.deps import DbSession, OrgContext, require
 from app.core.errors import AppError
 from app.core.rbac import Permission
 from app.db.session import get_session_factory
-from app.models import Job, Organization
+from app.models import Dataset, Job, Organization, ReconciliationRun
+from app.services import audit
+from app.services.ingestion.entities import ENTITY_MODELS
 from app.schemas.data import JobOut
 from app.services.ingestion import service
 from app.services.ingestion.templates import TEMPLATES
@@ -54,3 +57,25 @@ def load_abc_retail(db: DbSession, ctx: Annotated[OrgContext, Depends(require(Pe
     user_id = ctx.user.id
     tasks.add_task(service.run_job, factory, job.id, lambda s, j, org: seed_abc_retail(s, org, user_id, j, seed))
     return job
+
+
+@router.post("/abc-retail/reset")
+def reset_synthetic_data(db: DbSession, ctx: Annotated[OrgContext, Depends(require(Permission.SETTINGS_MANAGE))]):
+    """Permanently delete this organization's *synthetic* data: synthetic datasets (with their versions, rows and
+    lineage), synthetic business records and reconciliation runs built from synthetic data. Non-synthetic data is
+    never touched. Owner/Admin only."""
+    removed: dict[str, int] = {}
+    for name, model in ENTITY_MODELS.items():
+        res = db.execute(delete(model).where(model.organization_id == ctx.org_id, model.is_synthetic.is_(True)))
+        if res.rowcount:
+            removed[name] = res.rowcount
+    res = db.execute(delete(ReconciliationRun).where(ReconciliationRun.organization_id == ctx.org_id,
+                                                     ReconciliationRun.is_synthetic.is_(True)))
+    removed["reconciliation_runs"] = res.rowcount
+    ids = db.scalars(select(Dataset.id).where(Dataset.organization_id == ctx.org_id,
+                                              Dataset.is_synthetic.is_(True))).all()
+    removed["datasets"] = db.execute(delete(Dataset).where(Dataset.id.in_(ids))).rowcount if ids else 0
+    audit.record(db, action="demo.reset_synthetic", organization_id=ctx.org_id, actor_user_id=ctx.user.id,
+                 target_type="organization", target_id=str(ctx.org_id), details=removed, trace_id=ctx.trace_id)
+    db.commit()
+    return {"removed": removed}

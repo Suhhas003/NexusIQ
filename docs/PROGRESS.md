@@ -9,8 +9,8 @@ Status is recorded only after code, persistence and tests exist and were run. La
 | M0 | Repository inspection, implementation plan, traceability matrix | ✅ Done — [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) |
 | M1 | Foundation: FastAPI, DB, Alembic, auth, orgs, RBAC, audit, health, Next.js shell, CI | ✅ Done (see verification below) |
 | M2 | Data Hub: CSV/XLSX ingestion, mapping, validation, versioning, P2P/O2C entities, synthetic demo company | ✅ Done (see verification below) |
-| M3 | C1 Process reconstruction, ledger, reconciliation, business graph | ⏳ Next |
-| M4 | C2 Evidence readiness + VOI | ☐ |
+| M3 | C1 Process reconstruction, ledger, reconciliation, business graph | ✅ Done (see verification below) |
+| M4 | C2 Evidence readiness + VOI | ⏳ Next |
 | M5 | C3 Causal spillover intervention (synthetic ground truth, DoWhy/EconML) | ☐ |
 | M6 | C4 CP-SAT planner + SimPy stress tests + replanning | ☐ |
 | M7 | C5 Decision Assurance Records, approvals, outcomes; reports; guarded copilot | ☐ |
@@ -24,8 +24,8 @@ Status is recorded only after code, persistence and tests exist and were run. La
 | 2 | Create an organization | ✅ API + UI + tests |
 | 3 | Upload real business datasets | ✅ CSV/XLSX API + UI + tests |
 | 4 | Inspect and validate imported records | ✅ Row-level report, profile, lineage, record browser |
-| 5 | View reconstructed P2P/O2C workflows | ☐ M3 |
-| 6 | Explore financially reconciled state | ☐ M3 |
+| 5 | View reconstructed P2P/O2C workflows | ✅ Variants, DFG, conformance, case view |
+| 6 | Explore financially reconciled state | ✅ Ledger, roll-forwards, matching, exceptions, graph |
 | 7 | Submit a business decision request | ☐ M4 |
 | 8 | Receive evidence-readiness results | ☐ M4 |
 | 9 | Inspect missing information / abstention reasons | ☐ M4 |
@@ -85,6 +85,57 @@ Status is recorded only after code, persistence and tests exist and were run. La
 
 **Not exercised in the browser:** the Commit button on a user upload, which would have added test records to the demo company. It uses the same commit endpoint and job polling as the demo load, and the backend tests cover commit.
 
+## M3 verification (2026-12-04, local Windows machine, PostgreSQL 16)
+
+**Backend tests.** `pytest` → **49 passed**: 30 from M1–M2, 13 in `test_c1_ledger.py`, 6 in `test_c1_api.py`.
+
+`test_c1_ledger.py` runs the pure C1 functions on hand-built records. It covers:
+- every entry balancing, and the trial balance balancing;
+- ledger balances equal to the rolled-forward cash and stock at standard cost;
+- KPI arithmetic;
+- purchase price variance;
+- unvaluable SKUs;
+- unapplied payments going to suspense accounts;
+- out-of-period events;
+- inventory and cash roll-forward mismatches, and minimum-reserve breaches;
+- three-way match: variance, receipt without PO, over-receipt;
+- order-to-cash, with the discount as a fraction and no false positive;
+- overdue items and overpayment;
+- PM4Py variants and DFG, and precedence violations;
+- observed supplier lead time when none is declared;
+- graph edge types, impact paths and exposure, and missing nodes.
+
+`test_c1_api.py` runs on the demo company loaded through ingestion. It covers:
+- the error-level exceptions are **exactly** the three injected problems:
+  - `receipt_without_po` GRN-99999;
+  - `inventory_mismatch` SKU-D −40;
+  - `price_variance` on the PO of AP-00218, at 6.0 % ± 0.1;
+- ledger cash equals the generator's closing cash;
+- process conformance passes;
+- overdue receivables for CUST-006 and CUST-012;
+- SUP-03's lead time observed although undeclared;
+- trial balance and `as_of` openings, the journal filters and KPIs;
+- the process overview and case detail with journal entries;
+- graph search, neighbourhood truncation and impact;
+- the stale flag after new data, and pruned postings for old runs (410);
+- RBAC: analysts cannot run reconciliation;
+- tenant isolation;
+- a failed run on an org with no data;
+- the synthetic-only reset.
+
+**Frontend.** `vitest run` → **19 passed**. `eslint` and `tsc --noEmit` are clean.
+
+**Dry run on the dev demo data:**
+- 1,582 journal entries; trial balance 7,308,745.00 = 7,308,745.00.
+- Revenue 1,128,175.00, COGS 874,265.00, gross margin 22.51 %.
+- Ledger cash 1,567,701.00 equals the generator's closing cash.
+
+**Bugs found and fixed during M3:**
+- The synthetic generator could timestamp a same-day shipment before its sales order (13 cases at seed 42). The conformance check found it. The fix keeps the random sequence, so all quantities and amounts are unchanged.
+- Generated events now carry stable ids such as `SHIP:SHP-00001`, so regenerated data updates existing events in place.
+- Order-to-cash matching first read `discount_pct` as a percentage. The template defines it as a fraction.
+- Opening entries are now dated the day before the period starts, so trial-balance `as_of` gives true opening balances.
+
 ## Still simulated / not implemented
 
 * All research screens (C1–C5) show an explicit "Not implemented yet" state with no data.
@@ -92,7 +143,10 @@ Status is recorded only after code, persistence and tests exist and were run. La
 * The ABC Retail company is **synthetic** (`is_synthetic` on every dataset and record).
   - Its promotion effects (SKU-A own +45%, substitute SKU-B −25%, complement SKU-C +30%) are set by construction as ground truth for Phase 5.
   - It produces no stockouts with seed 42. A demand surge is still needed for the flagship replenishment decision (planned for M4).
-* The AP-00218 price variance is injected but not yet *detected*. Three-way match and reconciliation are M3.
+* C1 values inventory at standard cost and assumes zero opening receivables and payables (stated in every run's assumptions).
+* PM4Py is AGPL-3.0 licensed and prints a licence banner on import. That is acceptable for an academic project; commercial use would need review.
+* A reconciliation run takes about 12 s on the demo data, most of it PM4Py import and discovery. It runs as a background job.
+* The dependency graph is rebuilt per data fingerprint and cached in process memory, so it is not shared across workers.
 
 ## Known limitations and technical debt
 

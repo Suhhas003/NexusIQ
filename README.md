@@ -12,7 +12,7 @@ NexusIQ is built around five research contributions that run as one pipeline:
 4. **Liquidity-Constrained, Execution-Robust Planner** — OR-Tools CP-SAT action sequences, SimPy disruption tests, replanning.
 5. **Decision Provenance & Outcome Verification** — Decision Assurance Records with approvals, execution and outcome evaluation.
 
-> **Status:** Milestones 1 (foundation) and 2 (Business Data Hub: CSV/XLSX ingestion, validation, versioning, P2P/O2C records, synthetic ABC Retail demo) are complete. See [docs/PROGRESS.md](docs/PROGRESS.md) for exactly what works and what does not yet. The plan and traceability matrix are in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+> **Status:** Milestones 1–3 are complete: foundation, Business Data Hub (CSV/XLSX ingestion, validation, versioning, synthetic ABC Retail demo) and **C1** (double-entry ledger, stock/cash roll-forwards, three-way and order-to-cash matching, PM4Py process reconstruction, NetworkX dependency graph; see [docs/RECONCILIATION.md](docs/RECONCILIATION.md)). See [docs/PROGRESS.md](docs/PROGRESS.md) for exactly what works and what does not yet. The plan and traceability matrix are in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 ## Repository layout
 
@@ -81,6 +81,13 @@ Set `NEXT_PUBLIC_API_BASE_URL` in `frontend/.env.local` if the API is not on `ht
 | GET | `/api/v1/jobs/{id}` | `data:read` |
 | GET | `/api/v1/entities`, `/api/v1/entities/{entity}` | `data:read` |
 | POST | `/api/v1/demo/abc-retail?seed=` → 202 job (synthetic) | `data:upload` |
+| POST | `/api/v1/demo/abc-retail/reset` (deletes synthetic data only) | `settings:manage` |
+| POST | `/api/v1/reconciliation/runs` → 202 job | `finance:reconcile` |
+| GET | `/api/v1/reconciliation/runs`, `…/latest`, `…/{id}`, `…/{id}/exceptions?check=&severity=&code=` | `finance:read` |
+| GET | `/api/v1/ledger/accounts`, `/api/v1/ledger/trial-balance?as_of=`, `/api/v1/ledger/entries?account=&source_key=` | `finance:read` |
+| GET | `/api/v1/overview/kpis` | `finance:read` |
+| GET | `/api/v1/processes/overview`, `/api/v1/processes/cases/{case_id}` | `data:read` |
+| GET | `/api/v1/graph/summary`, `/graph/nodes?q=`, `/graph/neighborhood?node=&depth=`, `/graph/impact?node=&depth=` | `data:read` |
 
 Templates, value rules and issue codes: [docs/DATA_TEMPLATES.md](docs/DATA_TEMPLATES.md).
 

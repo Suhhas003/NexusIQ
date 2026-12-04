@@ -213,6 +213,248 @@ const qs = (params: Record<string, string | number | undefined>) => {
   return e.length ? "?" + e.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join("&") : "";
 };
 
+// ---------- Phase 3: C1 reconciled business state ----------
+
+export type Severity = "error" | "warning" | "info";
+
+export interface CheckResult {
+  status: "pass" | "warn" | "fail";
+  errors: number;
+  warnings: number;
+  info: number;
+  codes: Record<string, number>;
+}
+
+export interface Kpis {
+  revenue: string;
+  cogs: string;
+  purchase_price_variance: string;
+  gross_profit: string;
+  gross_margin_pct: string | null;
+  cash: string;
+  receivables: string;
+  inventory_value: string;
+  payables: string;
+  grni: string;
+  working_capital: string;
+  definitions: Record<string, string>;
+}
+
+export interface WeekRow {
+  week: number;
+  start: string;
+  revenue: string;
+  cogs: string;
+  cash_in: string;
+  cash_out: string;
+  closing_cash: string;
+}
+
+export interface TrialBalanceRow {
+  account: string;
+  name: string;
+  type: string;
+  debit: string;
+  credit: string;
+  balance: string;
+}
+
+export interface TrialBalance {
+  accounts: TrialBalanceRow[];
+  total_debit: string;
+  total_credit: string;
+  balanced: boolean;
+  as_of?: string | null;
+  is_synthetic?: boolean;
+}
+
+export interface Stats {
+  count: number;
+  mean: number | null;
+  median: number | null;
+  p90: number | null;
+  min: number | null;
+  max: number | null;
+}
+
+export interface RunSummary {
+  record_count: number;
+  journal_entries: number;
+  postings: number;
+  trial_balance: TrialBalance;
+  kpis: Kpis;
+  weekly: WeekRow[];
+  inventory_rollforward: Record<string, string | boolean | null>[];
+  cash_rollforward: Record<string, string | boolean>[];
+  cash_daily: { date: string; in: string; out: string; closing: string }[];
+  purchase_orders: Record<string, string>[];
+  order_to_cash: Record<string, string | number>;
+  aging: Record<"AR" | "AP", { open_count: number; buckets: Record<string, string> }>;
+  suppliers: SupplierPerf[];
+  customers: CustomerPerf[];
+  checks: Record<string, CheckResult>;
+  exceptions: Record<Severity, number>;
+}
+
+export interface SupplierPerf {
+  supplier: string;
+  name: string;
+  purchase_orders: number;
+  received_orders: number;
+  declared_lead_time_days: number | null;
+  declared_payment_terms_days: number | null;
+  declared_capacity_per_week: string | null;
+  observed_lead_time_days: Stats;
+  on_time_pct: number | null;
+  partial_delivery_pct: number | null;
+}
+
+export interface CustomerPerf {
+  customer: string;
+  name: string;
+  segment: string | null;
+  terms_days: number | null;
+  invoiced: string;
+  paid_invoices: number;
+  days_to_pay: Stats;
+  days_late: Stats;
+  paid_late_pct: number | null;
+}
+
+export interface Run {
+  id: string;
+  status: "running" | "succeeded" | "failed";
+  created_at: string;
+  finished_at: string | null;
+  data_fingerprint: string;
+  is_synthetic: boolean;
+  period_start: string | null;
+  period_end: string | null;
+  error: string | null;
+  stale: boolean;
+  source_version_count: number;
+  exceptions: Partial<Record<Severity, number>>;
+}
+
+export interface RunDetail extends Run {
+  summary: RunSummary;
+  assumptions: string[];
+}
+
+export interface ReconException {
+  id: string;
+  check: string;
+  code: string;
+  severity: Severity;
+  object_type: string;
+  object_key: string;
+  message: string;
+  amount: string | null;
+  quantity: string | null;
+  details: Record<string, unknown>;
+}
+
+export interface JournalEntry {
+  entry_no: number;
+  entry_date: string;
+  source_type: string;
+  source_key: string;
+  rule: string;
+  description: string;
+  is_synthetic: boolean;
+  postings: { line_no: number; account: string; debit: string; credit: string; sku: string | null;
+    quantity: string | null; counterparty: string | null }[];
+}
+
+export interface ProcessInfo {
+  cases: number;
+  events: number;
+  reference_model: string[] | null;
+  completed_cases: number;
+  activities: Record<string, number>;
+  case_duration_days: Stats;
+  conformance: { cases_with_violations: number; violations: { earlier: string; later: string; cases: number }[] };
+  engine?: string;
+  variants?: { activities: string[]; cases: number }[];
+  dfg?: { from: string; to: string; count: number; mean_hours: number | null }[];
+  discovery_error?: string;
+}
+
+export interface ProcessOverview {
+  run_id: string;
+  computed_at: string | null;
+  stale: boolean;
+  is_synthetic: boolean;
+  process: { event_count: number; processes: Record<string, ProcessInfo> };
+  suppliers: SupplierPerf[];
+  customers: CustomerPerf[];
+  purchase_orders: Record<string, string>[];
+  order_to_cash: Record<string, string | number>;
+}
+
+export interface CaseDetail {
+  case_id: string;
+  process: string | null;
+  events: { event_id: string; activity: string; timestamp: string; resource: string | null; object_type: string | null;
+    object_id: string | null }[];
+  records: Record<string, Record<string, unknown>[]>;
+  journal_entries: { entry_no: number; date: string; rule: string; source_type: string; source_key: string;
+    description: string; postings: { account: string; debit: string; credit: string }[] }[];
+}
+
+export interface OverviewKpis {
+  available: boolean;
+  reason?: string;
+  run_id?: string;
+  computed_at?: string | null;
+  stale?: boolean;
+  is_synthetic?: boolean;
+  period_start?: string | null;
+  period_end?: string | null;
+  kpis?: Kpis;
+  weekly?: WeekRow[];
+  checks?: Record<string, CheckResult>;
+  exceptions?: Record<Severity, number>;
+  aging?: RunSummary["aging"];
+  ledger_balanced?: boolean;
+}
+
+export interface GraphNode {
+  id: string;
+  type: string;
+  key: string;
+  label?: string;
+  missing?: boolean;
+  depth?: number;
+  [k: string]: unknown;
+}
+
+export interface GraphSummary {
+  nodes: number;
+  edges: number;
+  node_types: Record<string, number>;
+  edge_types: Record<string, number>;
+  missing_nodes: string[];
+}
+
+export interface Neighborhood {
+  center: string;
+  depth: number;
+  truncated: boolean;
+  nodes: GraphNode[];
+  edges: { source: string; target: string; type: string; relation?: string }[];
+}
+
+export interface Impact {
+  start: GraphNode;
+  max_depth: number;
+  reached: number;
+  by_type: Record<string, { count: number; examples: string[] }>;
+  affected_products: string[];
+  exposure: { open_payables: string; open_receivables: string };
+  paths: Record<string, string[]>;
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -322,6 +564,27 @@ export function createClient(getSession: () => Session, fetchImpl: Fetch = (...a
     job: (id: string) => request<Job>("GET", `/api/v1/jobs/${id}`),
     loadDemo: (seed?: number) => request<Job>("POST", `/api/v1/demo/abc-retail${qs({ seed })}`),
     entityCounts: () => request<Record<string, number>>("GET", "/api/v1/entities"),
+    resetDemo: () => request<{ removed: Record<string, number> }>("POST", "/api/v1/demo/abc-retail/reset"),
+
+    // C1: reconciliation, ledger, processes, graph
+    startReconciliation: () => request<Job>("POST", "/api/v1/reconciliation/runs"),
+    runs: (limit = 20, offset = 0) => request<Page<Run>>("GET", `/api/v1/reconciliation/runs${qs({ limit, offset })}`),
+    latestRun: () => request<RunDetail>("GET", "/api/v1/reconciliation/runs/latest"),
+    run: (id: string) => request<RunDetail>("GET", `/api/v1/reconciliation/runs/${id}`),
+    runExceptions: (id: string, p: { check?: string; severity?: string; code?: string; limit?: number; offset?: number } = {}) =>
+      request<Page<ReconException>>("GET", `/api/v1/reconciliation/runs/${id}/exceptions${qs(p)}`),
+    trialBalance: (asOf?: string) => request<TrialBalance>("GET", `/api/v1/ledger/trial-balance${qs({ as_of: asOf })}`),
+    journal: (p: { account?: string; source_type?: string; source_key?: string; limit?: number; offset?: number } = {}) =>
+      request<Page<JournalEntry>>("GET", `/api/v1/ledger/entries${qs(p)}`),
+    overviewKpis: () => request<OverviewKpis>("GET", "/api/v1/overview/kpis"),
+    processOverview: () => request<ProcessOverview>("GET", "/api/v1/processes/overview"),
+    processCase: (caseId: string) => request<CaseDetail>("GET", `/api/v1/processes/cases/${encodeURIComponent(caseId)}`),
+    graphSummary: () => request<GraphSummary>("GET", "/api/v1/graph/summary"),
+    graphSearch: (q: string) => request<GraphNode[]>("GET", `/api/v1/graph/nodes${qs({ q })}`),
+    graphNeighborhood: (node: string, depth = 1, limit = 120) =>
+      request<Neighborhood>("GET", `/api/v1/graph/neighborhood${qs({ node, depth, limit })}`),
+    graphImpact: (node: string, depth = 4) => request<Impact>("GET", `/api/v1/graph/impact${qs({ node, depth })}`),
+
     entityRows: (entity: string, limit = 50, offset = 0) =>
       request<Page<Record<string, unknown>>>("GET", `/api/v1/entities/${encodeURIComponent(entity)}${qs({ limit, offset })}`),
   };

@@ -3,7 +3,18 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import audit_logs, auth, datasets, demo, entities, health, jobs, organizations
+from app.api.routes import (
+    audit_logs,
+    auth,
+    datasets,
+    demo,
+    entities,
+    health,
+    jobs,
+    organizations,
+    processes,
+    reconciliation,
+)
 from app.core.config import get_settings
 from app.core.errors import install_error_handlers
 
@@ -40,6 +51,8 @@ def create_app() -> FastAPI:
     app.include_router(jobs.router, prefix=api_prefix)
     app.include_router(entities.router, prefix=api_prefix)
     app.include_router(demo.router, prefix=api_prefix)
+    app.include_router(reconciliation.router, prefix=api_prefix)
+    app.include_router(processes.router, prefix=api_prefix)
     return app
 
 

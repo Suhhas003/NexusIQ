@@ -99,3 +99,22 @@ describe("data hub client", () => {
     expect(urls[2]).toMatch(/\/versions\/v1\/issues\?offset=0$/);
   });
 });
+
+describe("c1 client", () => {
+  it("builds reconciliation, ledger and graph URLs", async () => {
+    const f = vi.fn(async () => new Response("{}", { status: 200 }));
+    const api = createClient(() => ({ token: "t", orgId: "o" }), f as unknown as typeof fetch);
+    await api.startReconciliation();
+    await api.runExceptions("r1", { severity: "error", check: undefined, limit: 25 });
+    await api.trialBalance("2026-08-31");
+    await api.graphNeighborhood("supplier:SUP-03", 2, 80);
+    await api.processCase("PO 1/2");
+    const calls = f.mock.calls.map((c) => c as unknown as [string, RequestInit]);
+    expect(calls[0][1].method).toBe("POST");
+    expect(calls[0][0]).toMatch(/\/api\/v1\/reconciliation\/runs$/);
+    expect(calls[1][0]).toMatch(/\/reconciliation\/runs\/r1\/exceptions\?severity=error&limit=25$/);
+    expect(calls[2][0]).toMatch(/\/ledger\/trial-balance\?as_of=2026-08-31$/);
+    expect(calls[3][0]).toMatch(/\/graph\/neighborhood\?node=supplier%3ASUP-03&depth=2&limit=80$/);
+    expect(calls[4][0]).toMatch(/\/processes\/cases\/PO%201%2F2$/);
+  });
+});
