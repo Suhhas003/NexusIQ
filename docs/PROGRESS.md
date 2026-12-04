@@ -254,6 +254,8 @@ touched):
     report;
   - the copilot listed every outcome run; it now shows the latest of each kind.
 
+**CI.** GitHub Actions run 47296898247 on commit af3ee53: backend ✅ (PostgreSQL 16, migrations up/down/up), frontend ✅ (lint, tests, `next build`, typecheck).
+
 ## M6 verification (2026-12-04, local Windows machine, PostgreSQL 16)
 
 C4 liquidity-constrained replenishment planner with SimPy stress tests and replanning. Model, rules and results:
