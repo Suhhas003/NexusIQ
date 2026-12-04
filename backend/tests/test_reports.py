@@ -27,6 +27,9 @@ def test_reports_export(client):
     assert "SYNTHETIC" in body and d["record_hash"] in body
     j = client.get(f"/api/v1/reports/decision_record?format=json&decision_id={d['id']}", headers=h).json()
     assert j["meta"]["data_label"] == "SYNTHETIC" and j["report"]["verification"]["intact"]
+    anchors = j["report"]["verification"]["anchors"]
+    assert anchors["approval"]["count"] >= 1 and anchors["approval"]["head"] in body  # the export keeps the heads
+    assert "Chain anchors at export" in body
 
     r = client.get("/api/v1/reports/decision_register?format=csv", headers=h)
     assert r.status_code == 200 and 'filename="decision-register.csv"' in r.headers["content-disposition"]

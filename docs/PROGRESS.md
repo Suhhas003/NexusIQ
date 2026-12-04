@@ -200,7 +200,7 @@ known ground truth, and every number is labelled SIMULATED on SYNTHETIC data. Re
 | E3 Spillovers (C3) | Correct promote/don't-promote decisions: 35/36 for the NexusIQ portfolio, 27/36 for the single-item double-ML ablation, 9/36 for naive. | Double-ML 95 % intervals covered the true substitute effect in only 56 % of cases. |
 | E4 Cash-constrained (C4 + C1) | Highest utility of all policies (116,145 [88,697, 143,593]). Mean largest shortfall below the reserve: 4,334, against 22,018 for B3 and 52,511 for B2. | NexusIQ breached the reserve in more worlds than B3 (16/36 vs 13/36), including 8/28 worlds it found feasible, because the deterministic plan runs cash close to the reserve. |
 | E5 Replanning (C4) | Replanning raised utility by 19,043 [976, 37,110] (30 wins, 12 losses, 6 ties). Gains were large for partial deliveries and rejected orders. | It lost under a pure 7-day supplier delay. Cells with no breach: 27/48 as planned vs 26/48 replanned. |
-| E6 Outcome verification (C5) | The 20-run interval covered the 400-run truth in 139/150 estimates. 100/100 edits to the record, cited artifacts and trail entries were detected. Identical replays now give identical hashes. | Deleting the newest trail entry went undetected 20/20: the chain has no anchored head. |
+| E6 Outcome verification (C5) | The 20-run interval covered the 400-run truth in 139/150 estimates. 100/100 edits to the record, cited artifacts and trail entries were detected. Identical replays now give identical hashes. Deleting the newest trail entry is detected 20/20 since the chain anchor was added (it was 0/20 before). | Deleting the newest entry *and* moving the anchor back was detected 0/10: that attacker can only be caught by an anchor copy kept outside the database, such as an exported DAR. |
 
 **Fixed because of the experiments:**
 
@@ -220,6 +220,18 @@ known ground truth, and every number is labelled SIMULATED on SYNTHETIC data. Re
 **Frontend.** `vitest run` → **19 passed**; `eslint` and `tsc --noEmit` are clean.
 
 **CI.** GitHub Actions run 47328189020 on commit da8828e: backend ✅, frontend ✅.
+
+**Follow-up: chain anchors (after M8).** E6 found that deleting the newest trail entry was not detected (0/20). Each
+decision now stores its approval and execution chain heads and lengths (migration `0008_c5_chain_anchors`, which
+backfills existing decisions). Verification requires each chain to end at its anchor, and the exported DAR prints
+the anchors. Re-running E6 gave 20/20 tail deletions detected; deleting the tail and also moving the anchor back
+was detected 0/10, reported as a residual limit. Tests added:
+
+- a unit test: a truncated chain passes without the anchor and fails with it;
+- an API test: raw SQL deletes the newest approval and verification fails;
+- the report test checks the anchors in the export.
+
+Backend: **159 passed**.
 
 **Deployment.** The Render blueprint (`render.yaml`) and the Neon/Vercel steps are written but have **not been
 deployed**, because deploying needs your Neon, Render and Vercel accounts. Memory use on Render's 512 MB free tier
@@ -424,7 +436,7 @@ order). Run it with `python -m app.services.adapters <dataset>`. Rules and resul
 
 ## Known limitations and technical debt
 
-* DAR hash chains have no anchored head: deleting the newest approval or execution event is not detected (M8 E6).
+* DAR chain anchors live in the same database as the trails: an attacker who deletes the newest entry and also moves the anchor back is not detected inside the database (M8 E6, 0/10). Only an exported DAR copy, which prints the anchors, shows it.
 * Plan, stress-run and C3 content hashes include the runtime, so a re-run's hash differs even when its content is identical (outcome hashes were fixed in M8).
 * The deterministic C4 plan keeps cash close to the reserve; under demand noise it breached the reserve in 8 of 28 feasible synthetic worlds (M8 E4).
 * Smart App Control was turned off on the development machine (2026-12-03); pandas, PM4Py, OR-Tools and DoWhy now import locally. Rollup is still pinned to `@rollup/wasm-node` via npm `overrides` (harmless; can be removed later).

@@ -149,6 +149,18 @@ def page(title: str, m: dict, sections: list[str]) -> str:
             f"</div>{''.join(sections)}</body></html>")
 
 
+def _anchors_html(ver: dict) -> str:
+    """The chain heads at export time. A kept copy lets a later reader see entries removed from the end of a trail,
+    even if the anchor inside the database was moved back too."""
+    a = ver.get("anchors")
+    if not a:
+        return ""
+    parts = [f"{e(k)} trail: {v['count']} entr{'y' if v['count'] == 1 else 'ies'}, head "
+             f"<code>{e(v['head'] or '—')}</code>" for k, v in a.items()]
+    return ("<p class='meta'>Chain anchors at export: " + "; ".join(parts) + ". Keep this copy: a later export with "
+            "fewer entries or a different head means the trail was cut.</p>")
+
+
 def decision_html(view: dict, m: dict) -> str:
     """Printable Decision Assurance Record."""
     rec, ver = view["record"], view["verification"]
@@ -167,7 +179,7 @@ def decision_html(view: dict, m: dict) -> str:
         [("check", "Check"), ("ok", "Result"), ("detail", "Detail")],
         [{"check": e(c["check"]), "ok": "✔ pass" if c["passed"] else "✘ FAIL", "detail": e(c["detail"])}
          for c in ver["checks"]]) + f"<p class='meta'>Record SHA-256 <code>{e(view['record_hash'])}</code>. "
-             f"{e(ver['data_note'])}.</p>")
+             f"{e(ver['data_note'])}.</p>" + _anchors_html(ver))
     s.append("<h2>Cited artifacts</h2>" + table(
         [("kind", "Artifact"), ("id", "Id"), ("hash", "SHA-256"), ("engine", "Engine")],
         [{"kind": e(a["kind"]), "id": f"<code>{e(a['id'])}</code>", "hash": f"<code>{e(a['content_hash'])}</code>",

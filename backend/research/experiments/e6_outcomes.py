@@ -23,7 +23,7 @@ from dataclasses import asdict
 from datetime import date, timedelta
 
 import numpy as np
-from sqlalchemy import delete, update
+from sqlalchemy import delete, select, update
 
 from app.models import Approval, Decision, ExecutionEvent, Plan, ScenarioRun
 from app.services.decisions import outcomes as oc
@@ -195,6 +195,15 @@ def part_b(sys, trials: int) -> dict:
             ExecutionEvent.decision_id == did, ExecutionEvent.seq == n_events)))
         attempt("approval_delete_last", lambda db: db.execute(delete(Approval).where(
             Approval.decision_id == did, Approval.seq == 2)))
+        # residual threat: delete the newest entry AND move the anchor on the decision row back to match
+        def truncate_and_reanchor(db):
+            db.execute(delete(ExecutionEvent).where(ExecutionEvent.decision_id == did,
+                                                    ExecutionEvent.seq == n_events))
+            prev = db.scalar(select(ExecutionEvent.entry_hash).where(ExecutionEvent.decision_id == did,
+                                                                     ExecutionEvent.seq == n_events - 1))
+            db.execute(update(Decision).where(Decision.id == did).values(execution_head=prev,
+                                                                         execution_count=n_events - 1))
+        attempt("execution_delete_last_and_reanchor", truncate_and_reanchor)
     with sys.factory() as db:  # untouched control
         v = dar.verify(db, db.get(Decision, did))
     return {"complete": complete, "replay_hashes": hashes, "trials": results, "control_intact": v["intact"],
@@ -259,15 +268,19 @@ def run(scale: str = "full", out_dir=None) -> dict:
                 ["untouched record verifies", "yes" if b["control_intact"] else "NO"]])
 
     cov = rate([x["covers"] for x in a])
-    tail = [t["detected"] for t in b["trials"] if t["tamper"] in ("execution_delete_last", "approval_delete_last")]
-    other = [t["detected"] for t in b["trials"] if t["tamper"] not in ("execution_delete_last",
-                                                                        "approval_delete_last")]
+    TAIL = ("execution_delete_last", "approval_delete_last")
+    RESIDUAL = ("execution_delete_last_and_reanchor",)
+    tail = [t["detected"] for t in b["trials"] if t["tamper"] in TAIL]
+    resid = [t["detected"] for t in b["trials"] if t["tamper"] in RESIDUAL]
+    other = [t["detected"] for t in b["trials"] if t["tamper"] not in TAIL + RESIDUAL]
     ex.findings += [
         f"The C5 20-run interval covered the 400-run difference in {cov['k']}/{cov['n']} estimates.",
         f"Tampering detected in {sum(other)}/{len(other)} edits of the record, cited artifacts or trail entries.",
-        f"Deleting the newest trail entry was detected in {sum(tail)}/{len(tail)} trials: a hash chain without an "
-        "anchored head cannot see a truncated tail. Anchoring the chain head (for example in the record or an "
-        "external log) would close this gap.",
+        f"Deleting the newest trail entry was detected in {sum(tail)}/{len(tail)} trials, through the chain anchor "
+        "(head hash and length) kept on the decision row. Before the anchor was added (first M8 run) this was 0/20.",
+        f"Deleting the newest entry and also moving the anchor back to match was detected in "
+        f"{sum(resid)}/{len(resid)} trials: an attacker who can rewrite both tables consistently is not caught "
+        "inside the database. Only a copy of the anchor held outside it (for example an exported DAR) would show it.",
     ]
     ex.limitations += [
         "Outcomes are simulated on synthetic worlds; observed outcomes on real data cannot be scored against a "
