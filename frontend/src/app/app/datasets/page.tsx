@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Pager, StatusBadge, SyntheticBadge, Table, Td, fmtDate } from "@/components/data";
-import { Alert, Card, Spinner } from "@/components/ui";
+import { Accent } from "@/components/brand";
+import { Alert, Card, PageHeader, Spinner } from "@/components/ui";
 import { errorMessage, type Dataset, type Page } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
@@ -19,13 +20,10 @@ export default function DatasetCataloguePage() {
 
   return (
     <div className="max-w-6xl space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-ink">Dataset Catalogue</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Every imported dataset with its versions. Open a dataset to see each version&apos;s validation report,
-          rejected rows, field profile and lineage.
-        </p>
-      </header>
+      <PageHeader
+        title={<>Dataset <Accent>catalogue</Accent></>}
+        subtitle="Every imported dataset with its versions. Open one to see each version's validation report, rejected rows, field profile and lineage."
+      />
       {error && <Alert>{error}</Alert>}
       <Card>
         {!page ? <Spinner /> : page.total === 0 ? (

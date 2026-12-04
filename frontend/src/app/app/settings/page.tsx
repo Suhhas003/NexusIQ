@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Badge, Button, Card, Field, Select, Spinner } from "@/components/ui";
+import { Building2, ScrollText, Users } from "lucide-react";
+import { Alert, Badge, Button, Card, Field, PageHeader, Select, Spinner } from "@/components/ui";
 import { errorMessage, type AuditLog, type Member, type Organization, type Page, type Role } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
@@ -59,11 +60,11 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-5xl space-y-6">
-      <h1 className="text-2xl font-semibold text-ink">Settings</h1>
+      <PageHeader title="Settings" subtitle="Organization profile, members and roles, and the audit trail." />
       {error && <Alert>{error}</Alert>}
       {notice && <Alert kind="success">{notice}</Alert>}
 
-      <Card title="Organization">
+      <Card title="Organization" icon={Building2}>
         <form
           className="grid gap-4 sm:grid-cols-2"
           onSubmit={(e) => {
@@ -83,7 +84,7 @@ export default function SettingsPage() {
         </form>
       </Card>
 
-      <Card title={`Members (${members.length})`}>
+      <Card title={`Members (${members.length})`} icon={Users}>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="text-xs uppercase text-slate-500">
@@ -130,7 +131,7 @@ export default function SettingsPage() {
       </Card>
 
       {logs && (
-        <Card title={`Audit trail (latest ${logs.items.length} of ${logs.total})`}>
+        <Card title={`Audit trail (latest ${logs.items.length} of ${logs.total})`} icon={ScrollText}>
           {logs.items.length === 0 ? <p className="text-sm text-slate-500">No audit events yet.</p> : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">

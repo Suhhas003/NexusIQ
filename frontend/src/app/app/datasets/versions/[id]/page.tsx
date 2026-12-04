@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { IssueList, Pager, Stat, StatusBadge, SyntheticBadge, Table, Td, cell, fmtBytes, fmtDate } from "@/components/data";
-import { Alert, Badge, Button, Card, Select, Spinner } from "@/components/ui";
+import { Alert, Badge, Button, Card, PageHeader, Select, Spinner } from "@/components/ui";
 import { errorMessage, type Issue, type Job, type Page, type RawRow, type Template, type VersionDetail } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { waitForJob } from "@/lib/jobs";
@@ -98,20 +98,16 @@ export default function VersionPage() {
 
   return (
     <div className="max-w-6xl space-y-6">
-      <header>
-        <p className="text-sm">
-          <Link className="text-brand-700 underline" href="/app/datasets">Dataset Catalogue</Link> /{" "}
-          <Link className="text-brand-700 underline" href={`/app/datasets/${d.dataset.id}`}>{d.dataset.name}</Link>
-        </p>
-        <h1 className="mt-1 text-2xl font-semibold text-ink">Version {v.version_no}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
-          <StatusBadge status={v.status} />
-          <Badge tone="brand">{d.dataset.kind}</Badge>
-          <SyntheticBadge synthetic={d.dataset.is_synthetic} />
-          <span>{v.source_filename} · {fmtBytes(v.file_size_bytes)} · uploaded {fmtDate(v.created_at)}</span>
-          <code className="text-xs" title="SHA-256 of the uploaded file">{v.file_sha256.slice(0, 16)}…</code>
-        </div>
-      </header>
+      <nav className="text-sm text-slate-500" aria-label="Breadcrumb">
+        <Link className="hover:text-brand-700" href="/app/datasets">Dataset catalogue</Link> <span aria-hidden>/</span>{" "}
+        <Link className="hover:text-brand-700" href={`/app/datasets/${d.dataset.id}`}>{d.dataset.name}</Link>
+      </nav>
+      <PageHeader
+        eyebrow={<><StatusBadge status={v.status} /><Badge tone="brand">{d.dataset.kind}</Badge><SyntheticBadge synthetic={d.dataset.is_synthetic} /></>}
+        title={`Version ${v.version_no}`}
+        subtitle={<>{v.source_filename} · {fmtBytes(v.file_size_bytes)} · uploaded {fmtDate(v.created_at)} ·{" "}
+          <code className="text-xs" title="SHA-256 of the uploaded file">{v.file_sha256.slice(0, 16)}…</code></>}
+      />
 
       {error && <Alert>{error}</Alert>}
       {notice && <Alert kind="success">{notice}</Alert>}
@@ -257,7 +253,7 @@ export default function VersionPage() {
       <Card title="Lineage">
         <ol className="space-y-2">
           {d.lineage.map((l, i) => (
-            <li key={i} className="rounded-md border border-slate-200 p-2 text-sm">
+            <li key={i} className="rounded-xl border border-line bg-white p-2.5 text-sm">
               <span className="font-medium">{i + 1}. {l.step.replaceAll("_", " ")}</span>{" "}
               <span className="text-slate-500">{fmtDate(l.at)}</span>
               {Object.keys(l.details).length > 0 && (

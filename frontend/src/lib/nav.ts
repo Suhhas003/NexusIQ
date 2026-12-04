@@ -7,6 +7,7 @@
 export interface NavItem {
   slug: string; // "" = /app
   label: string;
+  short?: string; // sidebar label when the full one is too long
   group: "Decision pipeline" | "Business state" | "Support";
   phase: number;
   contribution?: string;
@@ -14,15 +15,15 @@ export interface NavItem {
 }
 
 export const NAV: NavItem[] = [
-  { slug: "", label: "Executive Overview", group: "Decision pipeline", phase: 1,
+  { slug: "", label: "Executive Overview", short: "Overview", group: "Decision pipeline", phase: 1,
     summary: "Workspace status, pipeline progress and, from Phase 3, reconciled KPIs." },
-  { slug: "evidence", label: "Decision Evidence Readiness", group: "Decision pipeline", phase: 4, contribution: "C2",
+  { slug: "evidence", label: "Decision Evidence Readiness", short: "Evidence Readiness", group: "Decision pipeline", phase: 4, contribution: "C2",
     summary: "Decision-specific gates, freshness, lineage, value of information and proceed / request / alternatives / abstain." },
   { slug: "interventions", label: "Intervention Workbench", group: "Decision pipeline", phase: 5, contribution: "C3",
     summary: "Treatment, outcome, confounders, assumptions and causal / spillover estimates with uncertainty." },
-  { slug: "planner", label: "Planner & Scenario Simulator", group: "Decision pipeline", phase: 6, contribution: "C4",
+  { slug: "planner", label: "Planner & Scenario Simulator", short: "Planner & Scenarios", group: "Decision pipeline", phase: 6, contribution: "C4",
     summary: "CP-SAT action sequences under cash, stock, supplier and service constraints; SimPy stress tests and replanning." },
-  { slug: "decisions", label: "Decision Assurance Records", group: "Decision pipeline", phase: 7, contribution: "C5",
+  { slug: "decisions", label: "Decision Assurance Records", short: "Assurance Records", group: "Decision pipeline", phase: 7, contribution: "C5",
     summary: "Persistent record of evidence, estimates, plan, approvals, execution and outcome." },
   { slug: "approvals", label: "Approval & Execution", group: "Decision pipeline", phase: 7, contribution: "C5",
     summary: "Approve, reject or modify plans; record execution events and deviations." },
@@ -32,7 +33,7 @@ export const NAV: NavItem[] = [
     summary: "CSV/XLSX upload, schema mapping, preview, validation and event-log import." },
   { slug: "datasets", label: "Dataset Catalogue", group: "Business state", phase: 2,
     summary: "Versioned datasets, row-level validation reports and lineage." },
-  { slug: "explorer", label: "Process & Finance Explorer", group: "Business state", phase: 3, contribution: "C1",
+  { slug: "explorer", label: "Process & Finance Explorer", short: "Process & Finance", group: "Business state", phase: 3, contribution: "C1",
     summary: "P2P/O2C cases, linked journal postings, inventory and cash roll-forwards, reconciliation exceptions." },
   { slug: "graph", label: "Dependency Graph", group: "Business state", phase: 3, contribution: "C1",
     summary: "Typed business-object graph and downstream impact tracing." },

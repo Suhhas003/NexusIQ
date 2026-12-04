@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { StatusBadge, fmtDate } from "@/components/data";
-import { Alert, Badge, Button, Spinner } from "@/components/ui";
+import { Play } from "lucide-react";
+import { Accent } from "@/components/brand";
+import { Alert, Badge, Button, PageHeader, Skeleton } from "@/components/ui";
 import { ApiError, errorMessage, type Job, type RunDetail } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { waitForJob } from "@/lib/jobs";
@@ -54,22 +56,18 @@ export default function ExplorerPage() {
 
   return (
     <div className="max-w-7xl space-y-5">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-ink">Process &amp; Finance Explorer</h1>
-          <p className="mt-1 max-w-3xl text-sm text-slate-600">
-            Contribution 1: every committed purchase, receipt, shipment, invoice and payment is posted to a balanced
-            double-entry ledger by fixed rules, then reconciled against stock counts, cash balances and the matching
-            documents. Discrepancies are reported as exceptions, never corrected automatically.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+      <PageHeader
+        eyebrow={<Badge tone="brand">C1</Badge>}
+        title={<>Process &amp; finance <Accent>explorer</Accent></>}
+        subtitle="Every committed purchase, receipt, shipment, invoice and payment posted to a balanced double-entry ledger by fixed rules, then reconciled against stock counts, cash and matching documents. Discrepancies are reported, never auto-corrected."
+        actions={<>
           {job && <StatusBadge status={job.status} />}
           <Button onClick={reconcile} disabled={!canRun || running}>
+            <Play className="h-4 w-4" aria-hidden />
             {running ? "Reconciling…" : run ? "Re-run reconciliation" : "Run reconciliation"}
           </Button>
-        </div>
-      </header>
+        </>}
+      />
 
       {error && <Alert>{error}</Alert>}
       {!canRun && <Alert kind="info">Your role can view reconciled results but not start a reconciliation run.</Alert>}
@@ -79,7 +77,7 @@ export default function ExplorerPage() {
           <Link className="underline" href="/app/data-hub">Business Data Hub</Link>, then run reconciliation.
         </Alert>
       )}
-      {!run && !none && !error && <Spinner />}
+      {!run && !none && !error && <Skeleton className="h-64" />}
 
       {run && (
         <>
@@ -88,7 +86,7 @@ export default function ExplorerPage() {
             <span>· period {run.period_start} to {run.period_end} (exclusive)</span>
             <span>· {run.source_version_count} dataset versions</span>
             <code className="text-xs" title="Fingerprint of the committed dataset versions used">{run.data_fingerprint.slice(0, 12)}…</code>
-            {run.is_synthetic && <Badge tone="amber">Synthetic data</Badge>}
+            {run.is_synthetic && <Badge tone="violet">Synthetic data</Badge>}
             {run.summary.trial_balance.balanced ? <Badge tone="green">Ledger balanced</Badge> : <Badge tone="red">Ledger NOT balanced</Badge>}
           </div>
           {run.stale && (
@@ -98,10 +96,10 @@ export default function ExplorerPage() {
             </Alert>
           )}
 
-          <nav className="flex flex-wrap gap-1 border-b border-slate-200" aria-label="Explorer sections">
+          <nav className="inline-flex flex-wrap gap-1 rounded-2xl border border-line bg-white p-1 shadow-sm" aria-label="Explorer sections">
             {TABS.map(([k, label]) => (
               <button key={k} onClick={() => setTab(k)} aria-current={tab === k ? "page" : undefined}
-                className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === k ? "border-brand-600 font-medium text-brand-700" : "border-transparent text-slate-600 hover:text-ink"}`}>
+                className={`rounded-xl px-3.5 py-1.5 text-sm transition-colors ${tab === k ? "bg-brand-50 font-medium text-brand-800 ring-1 ring-brand-200" : "text-slate-600 hover:bg-slate-50 hover:text-ink"}`}>
                 {label}
               </button>
             ))}

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { Spinner } from "@/components/ui";
+import { Loader } from "@/components/brand";
 
 export default function Home() {
   const { me, loading } = useAuth();
@@ -14,9 +14,5 @@ export default function Home() {
     else if (me.memberships.length === 0) router.replace("/onboarding");
     else router.replace("/app");
   }, [me, loading, router]);
-  return (
-    <main className="flex min-h-screen items-center justify-center">
-      <Spinner />
-    </main>
-  );
+  return <Loader />;
 }

@@ -417,6 +417,80 @@ export interface OverviewKpis {
   exceptions?: Record<Severity, number>;
   aging?: RunSummary["aging"];
   ledger_balanced?: boolean;
+  purchase_match?: { total: number; matched: number; in_progress: number; mismatched: number; matched_pct: number | null };
+  trend?: { week: number; previous_week: number; revenue_pct: number | null; gross_profit_pct: number | null;
+    closing_cash_pct: number | null } | null;
+}
+
+// ---- C2: decision evidence readiness and value of information ----
+
+export type Readiness = "READY" | "CONDITIONAL" | "INSUFFICIENT";
+export type RecommendedAction = "PROCEED" | "REQUEST_INFORMATION" | "CONSERVATIVE_ALTERNATIVES" | "ABSTAIN";
+
+export interface EvidenceSource { kind: "declared" | "derived" | "submitted" | "computed"; detail: string;
+  dataset_version_id: string | null; rows: number[] }
+
+export interface EvidenceItem {
+  key: string; label: string; hard: boolean; dimension: string; status: "PASS" | "WARN" | "FAIL"; message: string;
+  value: unknown; display: string | null; age_days: number | null; basis: string | null; sources: EvidenceSource[];
+  acquirable: boolean; acquisition: { cost: number; days: number; action: string } | null;
+}
+
+export interface VoiRow {
+  key: string; label: string; basis: string; voi: number; cost: number; net_voi: number; days: number | null;
+  action: string | null; decision_varies: boolean; order_range: [number, number];
+  prior: { min: number; median: number; max: number };
+}
+
+export interface PlanAlternative {
+  name: string; order_qty: number; order_value: number; expected_utility: number; p10_utility: number;
+  stockout_prob: number; expected_units_short: number; cash_breach_prob: number; expected_end_stock: number;
+}
+
+export interface VoiModel {
+  model_ran: boolean; reason?: string; model_version?: string;
+  parameters?: { horizon_days: number; samples: number; seed: number; grid: number[] };
+  inputs?: Record<string, unknown> & { price: number; purchase_cost: number; margin: number; mean_daily_demand: number;
+    cash_reserve: number };
+  expected_utility_now?: number; voi?: VoiRow[]; joint_voi?: { voi: number; cost: number } | null;
+  alternatives?: PlanAlternative[]; assumptions: string[];
+}
+
+export interface InfoRequest { key: string; label: string; action: string; cost: number; days: number;
+  voi: number | null; net_voi: number | null; required: boolean }
+
+export interface EvidenceContent {
+  decision_type: string; scope: { sku: string }; as_of: string; is_synthetic: boolean; data_fingerprint: string;
+  reconciliation_run_id: string | null; readiness_status: Readiness; recommended_action: RecommendedAction;
+  reasons: string[]; requests: InfoRequest[]; items: EvidenceItem[];
+  metrics: { items: number; passed: number; warnings: number; failed: number; hard_failed: number;
+    completeness_pct: number; by_dimension: Record<string, { pass: number; warn: number; fail: number }>;
+    provenance: Record<string, number> };
+  model: VoiModel | null;
+  parameters: { voi_threshold: number; deadline_days: number; horizon_days: number; samples: number; seed: number };
+  engine_version: string; label: "SYNTHETIC" | "OBSERVED_DATA"; estimate_kind: string | null;
+}
+
+export interface DecisionType {
+  key: string; label: string; description: string; scope: string[]; voi: boolean;
+  requirements: { key: string; label: string; hard: boolean; dimension: string; acquirable: boolean; cost: number;
+    days: number; action: string }[];
+  submittable: Record<string, { item: string; label: string; min: number; max: number }>;
+}
+
+export interface EvidenceSnapshot { id: string; seq: number; readiness_status: Readiness;
+  recommended_action: RecommendedAction; data_fingerprint: string; reconciliation_run_id: string | null;
+  model_version: string; content_hash: string; created_at: string; content: EvidenceContent }
+
+export interface DecisionRequest {
+  id: string; decision_type: string; scope: { sku: string }; question: string | null; as_of: string;
+  parameters: Record<string, number>; created_at: string; evaluations: number; readiness_status: Readiness | null;
+  recommended_action: RecommendedAction | null; is_synthetic: boolean | null; stale: boolean;
+}
+
+export interface DecisionRequestDetail extends DecisionRequest {
+  snapshots: EvidenceSnapshot[];
+  submissions: { id: string; item_key: string; value: number; note: string | null; created_at: string }[];
 }
 
 export interface GraphNode {
@@ -584,6 +658,20 @@ export function createClient(getSession: () => Session, fetchImpl: Fetch = (...a
     graphNeighborhood: (node: string, depth = 1, limit = 120) =>
       request<Neighborhood>("GET", `/api/v1/graph/neighborhood${qs({ node, depth, limit })}`),
     graphImpact: (node: string, depth = 4) => request<Impact>("GET", `/api/v1/graph/impact${qs({ node, depth })}`),
+
+    // C2: decision evidence readiness and VOI
+    decisionTypes: () => request<DecisionType[]>("GET", "/api/v1/decision-readiness/types"),
+    readiness: (type: string, sku: string, asOf?: string) =>
+      request<EvidenceContent>("GET", `/api/v1/decision-readiness/${encodeURIComponent(type)}${qs({ sku, as_of: asOf })}`),
+    decisionRequests: (limit = 50, offset = 0) =>
+      request<Page<DecisionRequest>>("GET", `/api/v1/decision-requests${qs({ limit, offset })}`),
+    decisionRequest: (id: string) => request<DecisionRequestDetail>("GET", `/api/v1/decision-requests/${id}`),
+    createDecisionRequest: (body: { decision_type: string; sku: string; question?: string; as_of?: string;
+      parameters?: Partial<EvidenceContent["parameters"]> }) =>
+      request<DecisionRequestDetail>("POST", "/api/v1/decision-requests", body),
+    reevaluateDecision: (id: string) => request<DecisionRequestDetail>("POST", `/api/v1/decision-requests/${id}/evaluate`),
+    submitEvidence: (id: string, body: { item_key: string; value: number; note?: string }) =>
+      request<DecisionRequestDetail>("POST", `/api/v1/decision-requests/${id}/submissions`, body),
 
     entityRows: (entity: string, limit = 50, offset = 0) =>
       request<Page<Record<string, unknown>>>("GET", `/api/v1/entities/${encodeURIComponent(entity)}${qs({ limit, offset })}`),
