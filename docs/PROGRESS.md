@@ -233,6 +233,8 @@ touched):
 - With a ₹16,00,000 reserve → no feasible plan, with the inherent cash shortfall and the largest payable explained.
 - Fixed during the check: whole-rupee money formatting, and the wording of the reserve suggestion.
 
+**CI.** GitHub Actions run 47289775148 on commit 5b36309: backend ✅ (PostgreSQL 16, migrations up/down/up), frontend ✅ (lint, tests, `next build`, typecheck).
+
 ## M5 verification (2026-12-04, local Windows machine, PostgreSQL 16)
 
 C3 causal spillover for one bounded intervention, a promotional price cut. Design, estimators, labels and results:
