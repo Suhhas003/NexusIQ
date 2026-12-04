@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { EChartsOption } from "echarts";
+import { EChart, fmtMoney } from "@/components/chart";
+import { Stat } from "@/components/data";
 import { Alert, Badge, Card, Spinner } from "@/components/ui";
-import { errorMessage, type Health } from "@/lib/api";
+import { errorMessage, type Health, type OverviewKpis } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { NAV } from "@/lib/nav";
 
@@ -16,16 +19,37 @@ const PIPELINE = [
 ];
 
 // Milestone the codebase has completed. Updated with each milestone report (docs/PROGRESS.md).
-const COMPLETED_PHASE = 2;
+const COMPLETED_PHASE = 3;
 
 export default function OverviewPage() {
-  const { api, currentOrg } = useAuth();
+  const { api, currentOrg, can } = useAuth();
   const [health, setHealth] = useState<Health | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [kpi, setKpi] = useState<OverviewKpis | null>(null);
+  const [kpiError, setKpiError] = useState<string | null>(null);
+  const canFinance = can("finance:read");
 
   useEffect(() => {
     api.health().then(setHealth).catch((e) => setError(errorMessage(e)));
-  }, [api]);
+    if (canFinance) api.overviewKpis().then(setKpi).catch((e) => setKpiError(errorMessage(e)));
+  }, [api, canFinance]);
+
+  const weekly = useMemo<EChartsOption | null>(() => {
+    const w = kpi?.weekly;
+    if (!w?.length) return null;
+    return {
+      grid: { left: 70, right: 70, top: 40, bottom: 30 },
+      tooltip: { trigger: "axis" },
+      legend: { top: 0 },
+      xAxis: { type: "category", data: w.map((x) => `W${x.week}`) },
+      yAxis: [{ type: "value", name: "per week" }, { type: "value", name: "cash", splitLine: { show: false } }],
+      series: [
+        { name: "Revenue", type: "bar", data: w.map((x) => Number(x.revenue)) },
+        { name: "COGS", type: "bar", data: w.map((x) => Number(x.cogs)) },
+        { name: "Closing cash", type: "line", yAxisIndex: 1, data: w.map((x) => Number(x.closing_cash)) },
+      ],
+    };
+  }, [kpi]);
 
   return (
     <div className="max-w-5xl space-y-6">
@@ -34,10 +58,47 @@ export default function OverviewPage() {
         <h1 className="text-2xl font-semibold text-ink">{currentOrg?.organization_name}</h1>
       </header>
 
-      <Alert kind="info">
-        Business KPIs (revenue, contribution profit, working capital, cash) appear here once datasets are imported and
-        reconciled (Phases 2–3). No figures are shown until they come from reconciled backend data.
-      </Alert>
+      {!canFinance && <Alert kind="info">Your role cannot view financial figures.</Alert>}
+      {kpiError && <Alert>{kpiError}</Alert>}
+      {canFinance && !kpi && !kpiError && <Spinner />}
+      {kpi && !kpi.available && (
+        <Alert kind="info">
+          No figures yet. KPIs appear here once data is committed in the{" "}
+          <Link className="underline" href="/app/data-hub">Business Data Hub</Link> and reconciled in the{" "}
+          <Link className="underline" href="/app/explorer">Process &amp; Finance Explorer</Link>.
+        </Alert>
+      )}
+      {kpi?.available && kpi.kpis && (
+        <Card title="Reconciled position" actions={
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            {kpi.is_synthetic && <Badge tone="amber">Synthetic data</Badge>}
+            {kpi.ledger_balanced ? <Badge tone="green">Ledger balanced</Badge> : <Badge tone="red">Ledger NOT balanced</Badge>}
+            <span>Period {kpi.period_start} to {kpi.period_end} (exclusive)</span>
+          </div>
+        }>
+          {kpi.stale && (
+            <div className="mb-3"><Alert kind="warning">Data changed after the last reconciliation; re-run it in the Explorer to refresh these figures.</Alert></div>
+          )}
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <Stat label="Revenue" value={fmtMoney(kpi.kpis.revenue)} />
+            <Stat label={`Gross profit (${kpi.kpis.gross_margin_pct ?? "—"}%)`} value={fmtMoney(kpi.kpis.gross_profit)} />
+            <Stat label="Cash" value={fmtMoney(kpi.kpis.cash)} />
+            <Stat label="Working capital" value={fmtMoney(kpi.kpis.working_capital)} />
+            <Stat label="Receivables" value={fmtMoney(kpi.kpis.receivables)} />
+            <Stat label="Inventory (standard cost)" value={fmtMoney(kpi.kpis.inventory_value)} />
+            <Stat label="Payables" value={fmtMoney(kpi.kpis.payables)} />
+            <Stat label="Reconciliation exceptions" tone={kpi.exceptions?.error ? "red" : undefined}
+              value={`${kpi.exceptions?.error ?? 0} errors · ${kpi.exceptions?.warning ?? 0} warnings`} />
+          </div>
+          {weekly && <div className="mt-4"><EChart option={weekly} ariaLabel="Weekly revenue, COGS and closing cash" /></div>}
+          <p className="mt-2 text-xs text-slate-500">
+            All figures are balances of the reconciled double-entry ledger computed by the backend (descriptive, not
+            forecasts). {kpi.kpis.definitions.working_capital}.{" "}
+            <Link className="text-brand-700 underline" href="/app/explorer">Open the Explorer</Link> for the ledger,
+            roll-forwards and exceptions.
+          </p>
+        </Card>
+      )}
 
       <Card title="Decision-orchestration pipeline">
         <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">

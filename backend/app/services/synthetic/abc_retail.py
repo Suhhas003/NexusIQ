@@ -93,9 +93,19 @@ def _ts(d: date, hour: int, minute: int = 0) -> str:
     return datetime(d.year, d.month, d.day, hour, minute).isoformat()
 
 
+_ACTIVITY_CODE = {
+    "Create Purchase Order": "CPO", "Record Goods Receipt": "GR", "Receive Supplier Invoice": "APINV",
+    "Pay Supplier Invoice": "APPAY", "Create Sales Order": "CSO", "Ship Goods": "SHIP",
+    "Issue Sales Invoice": "ARINV", "Receive Customer Payment": "ARPAY",
+}
+
+
 def _event(w: World, process: str, case: str, activity: str, ts: str, resource: str, obj_type: str, obj_id: str,
            sku: str = "", qty="", amount="") -> None:
-    w.rows["event_log"].append({"case_id": case, "activity": activity, "timestamp": ts, "process": process,
+    # Stable id from the activity and the business object (not the time), so regenerated data upserts cleanly.
+    event_id = f"{_ACTIVITY_CODE[activity]}:{obj_id}"
+    w.rows["event_log"].append({"event_id": event_id, "case_id": case, "activity": activity, "timestamp": ts,
+                                "process": process,
                                 "resource": resource, "object_type": obj_type, "object_id": obj_id, "sku": sku,
                                 "quantity": str(qty), "amount": str(amount)})
 
@@ -198,7 +208,8 @@ def generate(seed: int = 42) -> tuple[list[tuple[str, str, bytes]], dict]:
             lines = rng.sample([p[0] for p in PRODUCTS], k=rng.randint(1, 3))
             if promo and "SKU-A" not in lines and rng.random() < 0.5:
                 lines.append("SKU-A")
-            ts_order = _ts(d, 9 + rng.randint(0, 7), rng.choice([0, 10, 20, 30, 40, 50]))
+            order_hour = 9 + rng.randint(0, 7)
+            ts_order = _ts(d, order_hour, rng.choice([0, 10, 20, 30, 40, 50]))
             _event(w, "O2C", so, "Create Sales Order", ts_order, RESOURCES_O2C[0], "sales_order", so)
             ship_day = d + timedelta(days=rng.choice([0, 1, 1, 2]))
             shipped_lines = []
@@ -228,7 +239,10 @@ def generate(seed: int = 42) -> tuple[list[tuple[str, str, bytes]], dict]:
             if shipped_lines:
                 w.shp_seq += 1
                 shp = f"SHP-{w.shp_seq:05d}"
-                ts_ship = _ts(ship_day, 14 + rng.randint(0, 3))
+                ship_hour = 14 + rng.randint(0, 3)
+                if ship_day == d and ship_hour <= order_hour:  # same-day shipment always follows the order
+                    ship_hour = order_hour + 1
+                ts_ship = _ts(ship_day, ship_hour)
                 total = Decimal("0")
                 for sku, ship, net_price in shipped_lines:
                     w.rows["fulfilments"].append({"shipment_number": shp, "so_number": so, "sku": sku,
