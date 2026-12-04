@@ -6,7 +6,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes import (
     audit_logs,
     auth,
+    copilot,
     datasets,
+    decisions,
     demo,
     entities,
     evidence,
@@ -17,6 +19,7 @@ from app.api.routes import (
     organizations,
     processes,
     reconciliation,
+    reports,
 )
 from app.core.config import get_settings
 from app.core.errors import install_error_handlers
@@ -59,6 +62,9 @@ def create_app() -> FastAPI:
     app.include_router(evidence.router, prefix=api_prefix)
     app.include_router(interventions.router, prefix=api_prefix)
     app.include_router(plans.router, prefix=api_prefix)
+    app.include_router(decisions.router, prefix=api_prefix)
+    app.include_router(reports.router, prefix=api_prefix)
+    app.include_router(copilot.router, prefix=api_prefix)
     return app
 
 

@@ -100,12 +100,45 @@ export default function PlannerPage() {
                 {alt && <StockChart alt={alt} start={r.inputs.start} />}
                 <Stress plan={plan} altKey={altKey} canRun={canRun} running={running} job={job}
                   onRun={(body) => run(() => api.simulatePlan(plan.id, body), async () => { await open(plan.id); })} />
+                {alt && <Decide plan={plan} alt={alt} />}
                 <InputsCard inputs={r.inputs} assumptions={r.assumptions} warnings={r.warnings} excluded={r.excluded} />
               </>
             )}
         </div>
       </div>
     </div>
+  );
+}
+
+/** C5: put the selected alternative forward for approval as a Decision Assurance Record. */
+function Decide({ plan, alt }: { plan: C4PlanDetail; alt: C4Alternative }) {
+  const { api, can } = useAuth();
+  const [rationale, setRationale] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (!can("decision:create") || alt.kind === "baseline") return null;
+  const tested = plan.scenario_runs.some((s) => s.alternative_key === alt.key && s.status === "succeeded");
+  async function create() {
+    setBusy(true); setErr(null);
+    try {
+      const d = await api.createDecision({ plan_id: plan.id, alternative: alt.key, rationale: rationale.trim() || undefined });
+      window.location.assign(`/app/decisions?id=${d.id}`);
+    } catch (e) { setErr(errorMessage(e)); setBusy(false); }
+  }
+  return (
+    <Card title="Put forward for approval" icon={ShieldCheck}>
+      <p className="text-sm text-slate-600">Creates a Decision Assurance Record for <b>{ALT_LABEL[alt.key]}</b>: it cites this plan
+        {tested ? ", its latest stress test" : ""} and the latest evidence evaluations by hash, and goes to the approval queue.
+        {!tested && <span className="text-amber-700"> This alternative has not been stress-tested; approvers will see a warning.</span>}
+        {!alt.feasible && <span className="text-red-600"> It fails a constraint, so it cannot be approved as it is.</span>}</p>
+      <div className="mt-3 flex flex-wrap items-end gap-2">
+        <div className="min-w-64 flex-1"><Field id="dec-rationale" label="Rationale (optional)" value={rationale} maxLength={4000}
+          onChange={(e) => setRationale(e.target.value)} placeholder="Why this alternative" /></div>
+        <Button disabled={busy || plan.stale} onClick={create}>{busy ? "Creating…" : "Create decision record"}</Button>
+      </div>
+      {plan.stale && <p className="mt-2 text-xs text-amber-700">The data changed after this plan was made; build a new plan first.</p>}
+      {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
+    </Card>
   );
 }
 

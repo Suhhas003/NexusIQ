@@ -16,6 +16,7 @@ from app.models.business import (
     SalesOrderLine,
     Supplier,
 )
+from app.models.decision import Approval, Decision, ExecutionEvent, OutcomeEvaluation
 from app.models.evidence import DecisionRequest, EvidenceSnapshot, EvidenceSubmission
 from app.models.intervention import Intervention, InterventionEstimate, ModelRun
 from app.models.plan import Plan, PlanAction, PlanAlternative, ScenarioRun
@@ -24,7 +25,7 @@ from app.models.data import Dataset, DatasetVersion, DataLineage, DataQualityIss
 from app.models.identity import AuditLog, Membership, Organization, User
 
 __all__ = [
-    "AuditLog", "CashBalance", "Customer", "DataLineage", "DataQualityIssue", "Dataset", "DatasetVersion", "DecisionRequest", "EvidenceSnapshot",
+    "Approval", "AuditLog", "CashBalance", "Customer", "DataLineage", "DataQualityIssue", "Dataset", "DatasetVersion", "Decision", "DecisionRequest", "ExecutionEvent", "OutcomeEvaluation", "EvidenceSnapshot",
     "EvidenceSubmission", "Intervention", "InterventionEstimate", "ModelRun",
     "Fulfilment", "GoodsReceipt", "InventorySnapshot", "Invoice", "Job", "JournalEntry", "LedgerPosting", "Membership", "Organization", "Payment",
     "Plan", "PlanAction", "PlanAlternative", "ProcessEvent", "Product", "PurchaseOrder", "PurchaseOrderLine", "RawRow", "ReconciliationException", "ReconciliationRun", "SalesOrder", "SalesOrderLine",
