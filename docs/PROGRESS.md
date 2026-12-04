@@ -12,8 +12,8 @@ Status is recorded only after code, persistence and tests exist and were run. La
 | M3 | C1 Process reconstruction, ledger, reconciliation, business graph | ✅ Done (see verification below) |
 | M4 | Design system + M1–M3 restyle; C2 Evidence readiness + VOI | ✅ Done (see verification below) |
 | M5 | C3 Causal spillover intervention (synthetic ground truth, DoWhy/EconML) | ✅ Done (see verification below) |
-| M6 | C4 CP-SAT planner + SimPy stress tests + replanning | ⏳ Next |
-| M7 | C5 Decision Assurance Records, approvals, outcomes; reports; guarded copilot | ☐ |
+| M6 | C4 CP-SAT planner + SimPy stress tests + replanning | ✅ Done (see verification below) |
+| M7 | C5 Decision Assurance Records, approvals, outcomes; reports; guarded copilot | ⏳ Next |
 | M8 | Experiments E1–E6, baselines B0–B4, ablations, E2E, deployment | ☐ |
 
 ## Definition-of-done tracker (master instruction §11)
@@ -30,8 +30,8 @@ Status is recorded only after code, persistence and tests exist and were run. La
 | 8 | Receive evidence-readiness results | ✅ Gates, provenance, VOI, hashed snapshots |
 | 9 | Inspect missing information / abstention reasons | ✅ Reasons, information requests, submissions |
 | 10 | Compare causally informed intervention alternatives | ✅ Estimates with labels, refutations, margin/stock scenario, ground-truth benchmark |
-| 11 | Generate a feasible action sequence | ☐ M6 |
-| 12 | Stress-test the plan | ☐ M6 |
+| 11 | Generate a feasible action sequence | ✅ CP-SAT alternatives, ordered actions, constraint report, infeasibility explanation |
+| 12 | Stress-test the plan | ✅ SimPy scenarios, as-planned vs replanned, cash fan chart |
 | 13 | Approve, reject or modify the plan | ☐ M7 |
 | 14 | Inspect a persistent Decision Assurance Record | ☐ M7 |
 | 15 | Compare planned vs actual/simulated outcomes | ☐ M7 |
@@ -184,6 +184,55 @@ No decision requests were created in the demo organization during the check; the
 
 **CI.** GitHub Actions run 47276746419 on commit 5835f96: backend ✅ (PostgreSQL 16, migrations up/down/up), frontend ✅.
 
+## M6 verification (2026-12-04, local Windows machine, PostgreSQL 16)
+
+C4 liquidity-constrained replenishment planner with SimPy stress tests and replanning. Model, rules and results:
+[PLANNER.md](PLANNER.md).
+
+**Backend tests.** `pytest` → **118 passed**: 96 from M1–M5, plus 22 new:
+
+- `test_planner_constraints.py` (7):
+  - every check passes on the optimal plan, and the solver and the independent evaluator agree within ₹1;
+  - lead-time precedence; weekly supplier capacity respected and binding;
+  - supplier payment on arrival + terms, checked against a hand calculation;
+  - purchase budget; same inputs give the same plan;
+  - alternatives, action sequence, rule baseline, and a stored-problem round trip.
+- `test_min_cash.py` (6):
+  - cash never below the reserve;
+  - a tighter reserve buys less and serves less;
+  - the reorder-point baseline breaches the reserve;
+  - a service target that cash cannot fund is infeasible, and the explanation gives way on service, not cash;
+  - existing payables make every plan infeasible, explained as inherent with the largest payable named;
+  - the fallback is the most conservative feasible plan.
+- `test_replanning.py` (7):
+  - with no disruption, nothing is replanned and both arms are identical (common random numbers);
+  - a rejected order is detected and replanned, with fewer lost units;
+  - a delay that no new order can beat does not cause churn;
+  - short deliveries and a demand surge are replanned, with higher fill;
+  - late collection lowers cash; partial delivery and a surge reduce fill;
+  - results are reproducible by seed.
+- `test_plans_api.py` (2): the demo end to end:
+  - inputs with provenance; optimise with 4 alternatives and a content hash;
+  - stress test; list, stale flag and audit;
+  - a C3 promotion feeding the plan;
+  - unknown alternative and SKU; Admin gets 403; organization isolation; a clear error without data.
+
+**Migration.** `0006_c4_plans` adds `plans`, `plan_alternatives`, `plan_actions` and `scenario_runs`. Up/down/up
+was verified on the dev database.
+
+**Frontend.** `vitest run` → **19 passed**; `eslint` and `tsc --noEmit` are clean. `next build` was not run
+locally, to avoid restarting the dev server while the browser pane was in use; CI runs it.
+
+**Browser check** (in the throwaway test organization with the synthetic demo; the user's demo organization was not
+touched):
+
+- 42 days, demand +100 % → feasible: Balanced recommended, Cash-conservative as fallback, 8 orders, ₹4,31,295,
+  fill 100 %.
+- Stress test, 5 runs per scenario: replanning lifts fill from 84.3 % to 98.5 % under a demand surge and from
+  76.5 % to 83.8 % under the combined disruption. Under supplier delay it gains 1.3 points of fill and costs ₹2,163.
+- With a ₹16,00,000 reserve → no feasible plan, with the inherent cash shortfall and the largest payable explained.
+- Fixed during the check: whole-rupee money formatting, and the wording of the reserve suggestion.
+
 ## M5 verification (2026-12-04, local Windows machine, PostgreSQL 16)
 
 C3 causal spillover for one bounded intervention, a promotional price cut. Design, estimators, labels and results:
@@ -216,6 +265,8 @@ not touched):
 - Benchmark (40 × 52, seed 7): naive mean error 80.9 %, DML 3.7 %; forest plots show estimates against the true effect.
 - Fixed during the check: wrapped interval text, smoothed lines dipping below zero, and benchmark header wording.
 
+**CI.** GitHub Actions run 47284601187 on commit a03053c: backend ✅, frontend ✅.
+
 ## Public-dataset adapters (2026-12-04, before M5)
 
 `backend/app/services/adapters/` converts four public datasets into NexusIQ template CSVs plus a `manifest.json`
@@ -243,7 +294,8 @@ order). Run it with `python -m app.services.adapters <dataset>`. Rules and resul
 
 ## Still simulated / not implemented
 
-* Research screens for C4–C5 show an explicit "Not implemented yet" state with no data.
+* Research screens for C5 show an explicit "Not implemented yet" state with no data.
+* C4 plans are optimised on a **predictive** demand forecast (moving average); stress-test results are **simulated**. The deterministic plan has no safety stock, so it is fragile to supplier delays (see [PLANNER.md](PLANNER.md)).
 * C2 VOI is a **predictive simulation** with stated assumptions; acquisition costs and days are prototype planning values. Promotion evaluation has gates but no VOI model yet.
 * The dashboard date pill shows the reconciled period; it is not a date picker.
 * The demo company holds ample stock, so most SKUs come out READY; the request, abstain and insufficient paths are exercised by tests.
