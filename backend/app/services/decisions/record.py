@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import uuid
 from datetime import UTC, datetime
 from typing import Any
 
@@ -211,7 +212,7 @@ def compose(db: Session, *, org_id, number: int, revision: int, parent_id, title
 def _artifact_check(db: Session, a: dict) -> dict:
     model = {"plan": Plan, "evidence_snapshot": EvidenceSnapshot, "intervention": Intervention,
              "scenario_run": ScenarioRun}[a["kind"]]
-    row = db.get(model, a["id"])
+    row = db.get(model, uuid.UUID(str(a["id"])))
     out = {"kind": a["kind"], "id": a["id"], "cited_hash": a["content_hash"]}
     if row is None:
         return {**out, "passed": False, "detail": "Artifact no longer exists"}

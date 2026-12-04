@@ -189,3 +189,11 @@ def test_audit_trail_records_actions(client):
     r = client.get("/api/v1/audit-logs?action=org.update", headers=org_headers(owner, org))
     assert [i["action"] for i in r.json()["items"]] == ["org.update"]
     assert client.get("/api/v1/audit-logs?limit=1000", headers=org_headers(owner, org)).status_code == 422
+
+
+def test_hosted_postgres_urls_use_psycopg_driver():
+    from app.core.config import Settings
+    for url in ("postgres://u:p@h/db?sslmode=require", "postgresql://u:p@h/db?sslmode=require"):
+        assert Settings(database_url=url, _env_file=None).database_url == \
+            "postgresql+psycopg://u:p@h/db?sslmode=require"
+    assert Settings(database_url="sqlite:///./x.db", _env_file=None).database_url == "sqlite:///./x.db"

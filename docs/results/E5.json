@@ -1,0 +1,2370 @@
+{
+ "key": "E5",
+ "title": "Execution disruption and replanning",
+ "question": "Does replanning improve plan feasibility and utility when execution deviates?",
+ "label": "SIMULATED_ON_SYNTHETIC_DATA",
+ "params": {
+  "seeds": [
+   21,
+   22,
+   23,
+   24,
+   25,
+   26
+  ],
+  "runs_per_scenario": 5,
+  "scenarios": [
+   "base",
+   "supplier_delay",
+   "partial_delivery",
+   "order_rejected",
+   "late_collection",
+   "demand_surge",
+   "combined",
+   "random_mix"
+  ],
+  "cash_level": 1.0,
+  "payables": 0.4,
+  "items": 4,
+  "horizon_days": 28,
+  "replanning": "up to 3 replans per run, CP-SAT work limit 3 per replan (C4 simulator)"
+ },
+ "tables": [
+  {
+   "title": "NexusIQ plan: as planned vs with replanning (paired, same draws)",
+   "columns": [
+    "Scenario",
+    "Worlds",
+    "Fill as planned",
+    "Fill replanned",
+    "Runs breaching reserve",
+    "Utility gain from replanning (95 % CI)",
+    "Replans per run"
+   ],
+   "rows": [
+    [
+     "base",
+     6,
+     "96.5 % [93.2 %, 99.9 %]",
+     "96.5 % [93.2 %, 99.9 %]",
+     "33 % \u2192 33 %",
+     "0 [0, 0]",
+     "0.0"
+    ],
+    [
+     "supplier_delay",
+     6,
+     "73.1 % [69.1 %, 77.1 %]",
+     "73.4 % [69.3 %, 77.5 %]",
+     "0 % \u2192 0 %",
+     "-1,410 [-2,119, -701]",
+     "1.0"
+    ],
+    [
+     "partial_delivery",
+     6,
+     "80.6 % [77.1 %, 84.0 %]",
+     "93.9 % [88.6 %, 99.2 %]",
+     "0 % \u2192 0 %",
+     "15,259 [7,945, 22,572]",
+     "2.7"
+    ],
+    [
+     "order_rejected",
+     6,
+     "78.3 % [72.0 %, 84.6 %]",
+     "95.6 % [92.3 %, 99.0 %]",
+     "23 % \u2192 13 %",
+     "21,600 [5,180, 38,020]",
+     "1.0"
+    ],
+    [
+     "late_collection",
+     6,
+     "96.5 % [93.2 %, 99.9 %]",
+     "95.5 % [91.3 %, 99.8 %]",
+     "100 % \u2192 100 %",
+     "130,709 [-164, 261,581]",
+     "3.0"
+    ],
+    [
+     "demand_surge",
+     6,
+     "89.0 % [85.1 %, 92.9 %]",
+     "92.9 % [89.7 %, 96.2 %]",
+     "0 % \u2192 0 %",
+     "4,414 [856, 7,972]",
+     "1.2"
+    ],
+    [
+     "combined",
+     6,
+     "68.4 % [64.1 %, 72.7 %]",
+     "70.5 % [66.4 %, 74.6 %]",
+     "100 % \u2192 100 %",
+     "-20,143 [-68,694, 28,409]",
+     "3.0"
+    ],
+    [
+     "random_mix",
+     6,
+     "86.8 % [81.6 %, 92.0 %]",
+     "89.9 % [85.7 %, 94.1 %]",
+     "33 % \u2192 40 %",
+     "1,917 [-2,258, 6,092]",
+     "1.7"
+    ]
+   ],
+   "note": "Utility = simulated profit \u2212 5 \u00d7 the largest shortfall below the cash reserve."
+  },
+  {
+   "title": "NexusIQ with replanning vs B2 reorder-point rule",
+   "columns": [
+    "Scenario",
+    "B2 fill",
+    "B2 runs breaching",
+    "NexusIQ \u2212 B2 utility (95 % CI)",
+    "Wins/losses/ties"
+   ],
+   "rows": [
+    [
+     "base",
+     "97.0 % [94.0 %, 100.0 %]",
+     "50 %",
+     "82,478 [-29,584, 194,539]",
+     "6/0/0"
+    ],
+    [
+     "supplier_delay",
+     "78.2 % [71.7 %, 84.7 %]",
+     "13 %",
+     "-6,079 [-13,138, 980]",
+     "1/5/0"
+    ],
+    [
+     "partial_delivery",
+     "91.1 % [86.3 %, 95.9 %]",
+     "0 %",
+     "2,776 [-228, 5,781]",
+     "5/1/0"
+    ],
+    [
+     "order_rejected",
+     "83.5 % [78.2 %, 88.7 %]",
+     "27 %",
+     "46,093 [-28,230, 120,416]",
+     "6/0/0"
+    ],
+    [
+     "late_collection",
+     "97.0 % [94.0 %, 100.0 %]",
+     "100 %",
+     "161,357 [14,875, 307,840]",
+     "5/1/0"
+    ],
+    [
+     "demand_surge",
+     "95.5 % [92.1 %, 98.9 %]",
+     "50 %",
+     "66,775 [-33,600, 167,150]",
+     "3/3/0"
+    ],
+    [
+     "combined",
+     "75.0 % [69.1 %, 81.0 %]",
+     "100 %",
+     "60,900 [-89,860, 211,660]",
+     "4/2/0"
+    ],
+    [
+     "random_mix",
+     "90.6 % [86.4 %, 94.8 %]",
+     "50 %",
+     "56,931 [-19,058, 132,920]",
+     "5/1/0"
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "findings": [
+  "Across all 48 world-scenario cells, replanning changed utility by 19,043 [976, 37,110] (wins/losses/ties 30/12/6).",
+  "Cells with no reserve breach in any run: 27/48 as planned, 26/48 with replanning.",
+  "Replanning lowered utility in 12 cell(s): combined, demand_surge, late_collection, random_mix, supplier_delay."
+ ],
+ "limitations": [
+  "Replanning sees the realised state with no information delay and replans at most three times.",
+  "Disruption magnitudes are fixed scenario parameters, not estimated from data.",
+  "Few runs per cell; the unit of analysis for confidence intervals is the world, not the run."
+ ],
+ "raw": {
+  "cells": [
+   {
+    "seed": 21,
+    "scenario": "base",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 159133.34469311568,
+     "utility": 159133.34469311568,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 26857.303926640445,
+     "fill_rate": 0.9720947371131908,
+     "lost_units": 48.0,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 157566.87126282603
+    },
+    "replanned": {
+     "profit": 159133.34469311568,
+     "utility": 159133.34469311568,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 26857.303926640445,
+     "fill_rate": 0.9720947371131908,
+     "lost_units": 48.0,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 157566.87126282603
+    },
+    "rule_B2": {
+     "profit": 156303.23829563908,
+     "utility": 156303.23829563908,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 14385.033926640437,
+     "fill_rate": 0.9733903897983176,
+     "lost_units": 45.8,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 154820.59732893202
+    }
+   },
+   {
+    "seed": 21,
+    "scenario": "supplier_delay",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 130641.6764362771,
+     "utility": 130641.6764362771,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 57614.163926640445,
+     "fill_rate": 0.7379588803484248,
+     "lost_units": 451.0,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 128797.58331735703
+    },
+    "replanned": {
+     "profit": 129926.2591165124,
+     "utility": 129926.2591165124,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 57578.0421584859,
+     "fill_rate": 0.7407661897342033,
+     "lost_units": 446.2,
+     "replans": 1.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 127581.84647571319
+    },
+    "rule_B2": {
+     "profit": 129966.12711971036,
+     "utility": 129966.12711971036,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 57614.163926640445,
+     "fill_rate": 0.7497099189579546,
+     "lost_units": 430.8,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 127684.97100654329
+    }
+   },
+   {
+    "seed": 21,
+    "scenario": "partial_delivery",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 139400.57093689623,
+     "utility": 139400.57093689623,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 39160.04792664043,
+     "fill_rate": 0.8083196275618562,
+     "lost_units": 330.0,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 138847.70152022826
+    },
+    "replanned": {
+     "profit": 154927.90152150035,
+     "utility": 154927.90152150035,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 39160.04792664043,
+     "fill_rate": 0.959277245764865,
+     "lost_units": 70.0,
+     "replans": 2.4,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 151510.01970409398
+    },
+    "rule_B2": {
+     "profit": 152071.90148722683,
+     "utility": 152071.90148722683,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 31676.685926640443,
+     "fill_rate": 0.926934850354138,
+     "lost_units": 125.87999999999997,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 151077.63170489972
+    }
+   },
+   {
+    "seed": 21,
+    "scenario": "order_rejected",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 140766.1270984794,
+     "utility": 140766.1270984794,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 26857.303926640445,
+     "fill_rate": 0.762364415397704,
+     "lost_units": 409.0,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 139416.71143586654
+    },
+    "replanned": {
+     "profit": 158032.3985530403,
+     "utility": 158032.3985530403,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 28092.42192664044,
+     "fill_rate": 0.960487488212564,
+     "lost_units": 68.0,
+     "replans": 1.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 156234.94555663905
+    },
+    "rule_B2": {
+     "profit": 142645.87749534828,
+     "utility": 142645.87749534828,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 14385.033926640437,
+     "fill_rate": 0.8144457516221457,
+     "lost_units": 319.4,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 141304.74358066678
+    }
+   },
+   {
+    "seed": 21,
+    "scenario": "late_collection",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 159133.34469311568,
+     "utility": -89988.45530688422,
+     "breach_days": 10.0,
+     "lowest_cash_margin": -49824.35999999998,
+     "fill_rate": 0.9720947371131908,
+     "lost_units": 48.0,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -91554.92873717388
+    },
+    "replanned": {
+     "profit": 158163.2486987724,
+     "utility": -90958.55130122749,
+     "breach_days": 10.0,
+     "lowest_cash_margin": -49824.35999999998,
+     "fill_rate": 0.9711730781270157,
+     "lost_units": 49.6,
+     "replans": 3.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -92233.95375960358
+    },
+    "rule_B2": {
+     "profit": 156303.23829563908,
+     "utility": -249044.86170436087,
+     "breach_days": 10.0,
+     "lowest_cash_margin": -81069.62,
+     "fill_rate": 0.9733903897983176,
+     "lost_units": 45.8,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -250527.50267106795
+    }
+   },
+   {
+    "seed": 21,
+    "scenario": "demand_surge",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 181329.78647624428,
+     "utility": 181329.78647624428,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 29515.128509940278,
+     "fill_rate": 0.9000937359403244,
+     "lost_units": 223.2,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 178546.7626781972
+    },
+    "replanned": {
+     "profit": 187837.13740108465,
+     "utility": 187837.13740108465,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 29515.128509940278,
+     "fill_rate": 0.9443921122986522,
+     "lost_units": 124.2,
+     "replans": 1.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 184987.16861395512
+    },
+    "rule_B2": {
+     "profit": 190364.12565645127,
+     "utility": 190364.12565645127,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 17042.858509940277,
+     "fill_rate": 0.9543224174349161,
+     "lost_units": 102.0,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 187196.36112018014
+    }
+   },
+   {
+    "seed": 21,
+    "scenario": "combined",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 136070.3114715566,
+     "utility": 109419.11147155674,
+     "breach_days": 3.0,
+     "lowest_cash_margin": -5330.239999999976,
+     "fill_rate": 0.6868884531697683,
+     "lost_units": 622.6,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": 108558.04198625458
+    },
+    "replanned": {
+     "profit": 138968.43514912427,
+     "utility": -3323.7148508756595,
+     "breach_days": 5.0,
+     "lowest_cash_margin": -28458.429999999982,
+     "fill_rate": 0.7096129944065382,
+     "lost_units": 577.4,
+     "replans": 3.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -8302.904296737892
+    },
+    "rule_B2": {
+     "profit": 139988.95467274528,
+     "utility": 81455.90467274535,
+     "breach_days": 3.0,
+     "lowest_cash_margin": -11706.609999999986,
+     "fill_rate": 0.7191635235391044,
+     "lost_units": 558.4,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": 77983.08887529289
+    }
+   },
+   {
+    "seed": 21,
+    "scenario": "random_mix",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 138324.28169528148,
+     "utility": 138324.28169528148,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 33784.57222551797,
+     "fill_rate": 0.9103595948371496,
+     "lost_units": 148.66687822837304,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 123897.86497616557
+    },
+    "replanned": {
+     "profit": 141047.1170847079,
+     "utility": 141047.1170847079,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 23306.981012613098,
+     "fill_rate": 0.9252191916161674,
+     "lost_units": 122.2,
+     "replans": 0.4,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 123897.86497616557
+    },
+    "rule_B2": {
+     "profit": 140278.4696670668,
+     "utility": 140278.4696670668,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 11532.031867453614,
+     "fill_rate": 0.9373970155220661,
+     "lost_units": 101.4,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 120957.21959646342
+    }
+   },
+   {
+    "seed": 22,
+    "scenario": "base",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 260412.01417656336,
+     "utility": 250846.41229223055,
+     "breach_days": 0.8,
+     "lowest_cash_margin": -1054.3365591176523,
+     "fill_rate": 0.9724552173774113,
+     "lost_units": 61.8,
+     "replans": 0.0,
+     "breach_share": 0.6,
+     "any_breach": true,
+     "worst_utility": 235628.11251705204
+    },
+    "replanned": {
+     "profit": 260412.01417656336,
+     "utility": 250846.41229223055,
+     "breach_days": 0.8,
+     "lowest_cash_margin": -1054.3365591176523,
+     "fill_rate": 0.9724552173774113,
+     "lost_units": 61.8,
+     "replans": 0.0,
+     "breach_share": 0.6,
+     "any_breach": true,
+     "worst_utility": 235628.11251705204
+    },
+    "rule_B2": {
+     "profit": 258744.46334050602,
+     "utility": 2933.4805449178616,
+     "breach_days": 5.2,
+     "lowest_cash_margin": -51162.19655911763,
+     "fill_rate": 0.978797889471781,
+     "lost_units": 47.4,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -17309.483137952077
+    }
+   },
+   {
+    "seed": 22,
+    "scenario": "supplier_delay",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 213858.90681842514,
+     "utility": 213858.90681842514,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 67255.80126769666,
+     "fill_rate": 0.7342735739001021,
+     "lost_units": 592.4,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 211984.51110957228
+    },
+    "replanned": {
+     "profit": 213269.18713129265,
+     "utility": 213269.18713129265,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 44906.49656327606,
+     "fill_rate": 0.7386933138415206,
+     "lost_units": 582.4,
+     "replans": 1.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 211378.20740851198
+    },
+    "rule_B2": {
+     "profit": 228424.533404156,
+     "utility": 228424.533404156,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 17147.941267696675,
+     "fill_rate": 0.8068489239712908,
+     "lost_units": 430.6,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 226303.19834585613
+    }
+   },
+   {
+    "seed": 22,
+    "scenario": "partial_delivery",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 230839.5292199798,
+     "utility": 230839.5292199798,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 54430.31944088238,
+     "fill_rate": 0.8149116022626778,
+     "lost_units": 413.0,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 229661.50102561692
+    },
+    "replanned": {
+     "profit": 255816.63969683932,
+     "utility": 255816.63969683932,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 54430.31944088238,
+     "fill_rate": 0.9663008595753009,
+     "lost_units": 75.28000000000002,
+     "replans": 2.8,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 247648.01889048467
+    },
+    "rule_B2": {
+     "profit": 248653.2254002932,
+     "utility": 248653.2254002932,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 24365.60344088238,
+     "fill_rate": 0.9225521116684128,
+     "lost_units": 173.47999999999988,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 247004.92841867055
+    }
+   },
+   {
+    "seed": 22,
+    "scenario": "order_rejected",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 243469.72042710736,
+     "utility": 243469.72042710736,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 51142.33344088234,
+     "fill_rate": 0.8457988723826946,
+     "lost_units": 343.6,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 237322.55592448154
+    },
+    "replanned": {
+     "profit": 259200.08429965767,
+     "utility": 252006.87645072775,
+     "breach_days": 0.4,
+     "lowest_cash_margin": 2303.5322465278414,
+     "fill_rate": 0.9636688246050594,
+     "lost_units": 81.4,
+     "replans": 1.0,
+     "breach_share": 0.4,
+     "any_breach": true,
+     "worst_utility": 232680.61139563713
+    },
+    "rule_B2": {
+     "profit": 243963.42198819813,
+     "utility": 241814.90010386534,
+     "breach_days": 0.8,
+     "lowest_cash_margin": 1418.0234408823715,
+     "fill_rate": 0.8620429946796154,
+     "lost_units": 307.4,
+     "replans": 0.0,
+     "breach_share": 0.6,
+     "any_breach": true,
+     "worst_utility": 232155.55658162202
+    }
+   },
+   {
+    "seed": 22,
+    "scenario": "late_collection",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 260412.01417656336,
+     "utility": -498091.63582343655,
+     "breach_days": 14.0,
+     "lowest_cash_margin": -151700.72999999998,
+     "fill_rate": 0.9724552173774113,
+     "lost_units": 61.8,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -503632.8595339091
+    },
+    "replanned": {
+     "profit": 258836.84614744782,
+     "utility": -295258.0538525521,
+     "breach_days": 14.0,
+     "lowest_cash_margin": -110818.97999999998,
+     "fill_rate": 0.9681834491774775,
+     "lost_units": 71.4,
+     "replans": 3.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -299897.3613799256
+    },
+    "rule_B2": {
+     "profit": 258744.46334050602,
+     "utility": -446802.13665949384,
+     "breach_days": 14.0,
+     "lowest_cash_margin": -141109.31999999998,
+     "fill_rate": 0.978797889471781,
+     "lost_units": 47.4,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -453074.1051889133
+    }
+   },
+   {
+    "seed": 22,
+    "scenario": "demand_surge",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 296812.350638599,
+     "utility": 296812.350638599,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 6742.0214507863975,
+     "fill_rate": 0.8718080136875039,
+     "lost_units": 371.6,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 294372.00028026424
+    },
+    "replanned": {
+     "profit": 305393.24787411245,
+     "utility": 305393.24787411245,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 6742.0214507863975,
+     "fill_rate": 0.9252999515052001,
+     "lost_units": 215.6,
+     "replans": 0.8,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 296483.5677857836
+    },
+    "rule_B2": {
+     "profit": 312818.677013986,
+     "utility": 95989.48426791809,
+     "breach_days": 4.0,
+     "lowest_cash_margin": -43365.83854921358,
+     "fill_rate": 0.9585919539153984,
+     "lost_units": 120.0,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": 75134.55706600504
+    }
+   },
+   {
+    "seed": 22,
+    "scenario": "combined",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 224616.95559224294,
+     "utility": -27239.49440775696,
+     "breach_days": 7.0,
+     "lowest_cash_margin": -50371.28999999998,
+     "fill_rate": 0.673946855744316,
+     "lost_units": 835.4,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -31483.804096257605
+    },
+    "replanned": {
+     "profit": 229677.74489334383,
+     "utility": -22178.70510665605,
+     "breach_days": 7.0,
+     "lowest_cash_margin": -50371.28999999998,
+     "fill_rate": 0.7156002149149912,
+     "lost_units": 728.6,
+     "replans": 3.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -27396.284209910576
+    },
+    "rule_B2": {
+     "profit": 243428.82556012567,
+     "utility": -258966.9244398742,
+     "breach_days": 7.0,
+     "lowest_cash_margin": -100479.14999999997,
+     "fill_rate": 0.768257301277624,
+     "lost_units": 593.8,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -263553.7144944455
+    }
+   },
+   {
+    "seed": 22,
+    "scenario": "random_mix",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 239775.6651989348,
+     "utility": 237010.79648760878,
+     "breach_days": 0.2,
+     "lowest_cash_margin": 24520.462459128874,
+     "fill_rate": 0.9021305443507067,
+     "lost_units": 226.9676919312209,
+     "replans": 0.0,
+     "breach_share": 0.2,
+     "any_breach": true,
+     "worst_utility": 216715.16119194953
+    },
+    "replanned": {
+     "profit": 246042.06999966069,
+     "utility": 241868.55535275437,
+     "breach_days": 0.4,
+     "lowest_cash_margin": 8163.429483618139,
+     "fill_rate": 0.9333489469286181,
+     "lost_units": 143.47693931531404,
+     "replans": 1.2,
+     "breach_share": 0.4,
+     "any_breach": true,
+     "worst_utility": 215280.57783025585
+    },
+    "rule_B2": {
+     "profit": 241055.93587022502,
+     "utility": 64906.65498802628,
+     "breach_days": 4.8,
+     "lowest_cash_margin": -35229.856176439745,
+     "fill_rate": 0.9331472146969857,
+     "lost_units": 153.6049296484939,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -33335.277112017124
+    }
+   },
+   {
+    "seed": 23,
+    "scenario": "base",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 191913.79496687444,
+     "utility": 191913.79496687444,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 24186.160843831683,
+     "fill_rate": 0.9981493887375779,
+     "lost_units": 3.4,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 189628.62843269663
+    },
+    "replanned": {
+     "profit": 191913.79496687444,
+     "utility": 191913.79496687444,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 24186.160843831683,
+     "fill_rate": 0.9981493887375779,
+     "lost_units": 3.4,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 189628.62843269663
+    },
+    "rule_B2": {
+     "profit": 188721.97134820427,
+     "utility": 188721.97134820427,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 3079.8400000000256,
+     "fill_rate": 1.0,
+     "lost_units": 0.0,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 186156.27685790215
+    }
+   },
+   {
+    "seed": 23,
+    "scenario": "supplier_delay",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 160673.87102075564,
+     "utility": 160673.87102075564,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 82399.51788496846,
+     "fill_rate": 0.7714042643413366,
+     "lost_units": 419.4,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 157588.63300441706
+    },
+    "replanned": {
+     "profit": 159342.04988265975,
+     "utility": 159342.04988265975,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 82399.51788496846,
+     "fill_rate": 0.7760699379029117,
+     "lost_units": 410.8,
+     "replans": 1.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 155432.6217803075
+    },
+    "rule_B2": {
+     "profit": 170501.6113765281,
+     "utility": 170501.6113765281,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 46572.81821162188,
+     "fill_rate": 0.8692537486405719,
+     "lost_units": 240.0,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 165263.6756370383
+    }
+   },
+   {
+    "seed": 23,
+    "scenario": "partial_delivery",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 171893.55402063907,
+     "utility": 171893.55402063907,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 61827.28484383167,
+     "fill_rate": 0.8472230344287572,
+     "lost_units": 280.40000000000003,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 171167.33685529654
+    },
+    "replanned": {
+     "profit": 187031.9950266615,
+     "utility": 187031.9950266615,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 61827.28484383167,
+     "fill_rate": 0.978711909899656,
+     "lost_units": 39.0,
+     "replans": 2.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 181152.95474135943
+    },
+    "rule_B2": {
+     "profit": 185821.56338192467,
+     "utility": 185821.56338192467,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 44091.32800000004,
+     "fill_rate": 0.9652867002041411,
+     "lost_units": 63.80000000000009,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 184394.83770466686
+    }
+   },
+   {
+    "seed": 23,
+    "scenario": "order_rejected",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 167209.55565654664,
+     "utility": 167209.55565654664,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 76422.73084383168,
+     "fill_rate": 0.8356404567783867,
+     "lost_units": 301.6,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 164434.7559565951
+    },
+    "replanned": {
+     "profit": 191418.82496991174,
+     "utility": 191418.82496991174,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 22011.845305675055,
+     "fill_rate": 0.9948631647409016,
+     "lost_units": 9.4,
+     "replans": 1.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 188549.55201761422
+    },
+    "rule_B2": {
+     "profit": 182878.66688889853,
+     "utility": 182878.66688889853,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 29506.72000000003,
+     "fill_rate": 0.9200498299041581,
+     "lost_units": 146.6,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 180200.10421261587
+    }
+   },
+   {
+    "seed": 23,
+    "scenario": "late_collection",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 191913.79496687444,
+     "utility": -447366.40503312525,
+     "breach_days": 14.0,
+     "lowest_cash_margin": -127856.03999999995,
+     "fill_rate": 0.9981493887375779,
+     "lost_units": 3.4,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -449651.5715673031
+    },
+    "replanned": {
+     "profit": 189867.00045081688,
+     "utility": -151514.54954918294,
+     "breach_days": 14.0,
+     "lowest_cash_margin": -68276.30999999997,
+     "fill_rate": 0.9886582543214697,
+     "lost_units": 20.8,
+     "replans": 3.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -154144.8466735885
+    },
+    "rule_B2": {
+     "profit": 188721.97134820427,
+     "utility": -517912.5286517955,
+     "breach_days": 17.0,
+     "lowest_cash_margin": -141326.89999999997,
+     "fill_rate": 1.0,
+     "lost_units": 0.0,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -520478.2231420976
+    }
+   },
+   {
+    "seed": 23,
+    "scenario": "demand_surge",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 218813.05003102255,
+     "utility": 218813.05003102255,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 28172.417678643058,
+     "fill_rate": 0.9149752942185898,
+     "lost_units": 203.8,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 216388.61226338395
+    },
+    "replanned": {
+     "profit": 224685.84097126554,
+     "utility": 224685.84097126554,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 19100.92069824122,
+     "fill_rate": 0.95658912963589,
+     "lost_units": 103.8,
+     "replans": 0.8,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 219924.5377820362
+    },
+    "rule_B2": {
+     "profit": 231710.64457286202,
+     "utility": 231710.64457286202,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 3079.8400000000256,
+     "fill_rate": 0.9992405063291139,
+     "lost_units": 1.8,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 228429.4191591068
+    }
+   },
+   {
+    "seed": 23,
+    "scenario": "combined",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 167199.6846170562,
+     "utility": 19445.034617056393,
+     "breach_days": 7.0,
+     "lowest_cash_margin": -29550.929999999957,
+     "fill_rate": 0.7149011979203047,
+     "lost_units": 601.2,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": 15451.73515726783
+    },
+    "replanned": {
+     "profit": 171182.2612089067,
+     "utility": 23427.611208906943,
+     "breach_days": 7.0,
+     "lowest_cash_margin": -29550.929999999957,
+     "fill_rate": 0.7426219941991424,
+     "lost_units": 542.8,
+     "replans": 3.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": 17723.09575729302
+    },
+    "rule_B2": {
+     "profit": 182327.51231262245,
+     "utility": -119261.98768737735,
+     "breach_days": 10.0,
+     "lowest_cash_margin": -60317.899999999965,
+     "fill_rate": 0.8299163099388789,
+     "lost_units": 358.8,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -125137.86917115288
+    }
+   },
+   {
+    "seed": 23,
+    "scenario": "random_mix",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 181501.42447814494,
+     "utility": 181501.42447814494,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 34743.3180531574,
+     "fill_rate": 0.8640109892392903,
+     "lost_units": 284.28460222537797,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 171286.56783195233
+    },
+    "replanned": {
+     "profit": 186054.03174728187,
+     "utility": 186054.03174728187,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 24804.554950890997,
+     "fill_rate": 0.9083279069770889,
+     "lost_units": 189.8,
+     "replans": 1.4,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 172257.46280010385
+    },
+    "rule_B2": {
+     "profit": 186617.0311709111,
+     "utility": 143874.18250683075,
+     "breach_days": 0.4,
+     "lowest_cash_margin": 26553.816199305304,
+     "fill_rate": 0.9045399170028572,
+     "lost_units": 188.09410919749553,
+     "replans": 0.0,
+     "breach_share": 0.2,
+     "any_breach": true,
+     "worst_utility": -36677.91912443223
+    }
+   },
+   {
+    "seed": 24,
+    "scenario": "base",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 148251.78216041223,
+     "utility": 142009.4434906204,
+     "breach_days": 0.8,
+     "lowest_cash_margin": -1157.5882128848011,
+     "fill_rate": 0.9709333851874368,
+     "lost_units": 44.4,
+     "replans": 0.0,
+     "breach_share": 0.8,
+     "any_breach": true,
+     "worst_utility": 131232.69426055593
+    },
+    "replanned": {
+     "profit": 148251.78216041223,
+     "utility": 142009.4434906204,
+     "breach_days": 0.8,
+     "lowest_cash_margin": -1157.5882128848011,
+     "fill_rate": 0.9709333851874368,
+     "lost_units": 44.4,
+     "replans": 0.0,
+     "breach_share": 0.8,
+     "any_breach": true,
+     "worst_utility": 131232.69426055593
+    },
+    "rule_B2": {
+     "profit": 146106.27157582127,
+     "utility": 87328.95526210204,
+     "breach_days": 2.0,
+     "lowest_cash_margin": -11755.463262743848,
+     "fill_rate": 0.9775880086735889,
+     "lost_units": 34.2,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": 77497.28840749184
+    }
+   },
+   {
+    "seed": 24,
+    "scenario": "supplier_delay",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 118666.34729450526,
+     "utility": 118666.34729450526,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 35018.32032913937,
+     "fill_rate": 0.7254805491192494,
+     "lost_units": 418.8,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 117039.24084104937
+    },
+    "replanned": {
+     "profit": 117124.64028869566,
+     "utility": 117124.64028869566,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 11159.498713405672,
+     "fill_rate": 0.7288980628359326,
+     "lost_units": 413.6,
+     "replans": 1.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 115059.67286195529
+    },
+    "rule_B2": {
+     "profit": 121518.58259990835,
+     "utility": 121518.58259990835,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 33348.520448953845,
+     "fill_rate": 0.7658511708725826,
+     "lost_units": 357.2,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 119024.80365292338
+    }
+   },
+   {
+    "seed": 24,
+    "scenario": "partial_delivery",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 128483.90081237,
+     "utility": 128483.90081237,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 40126.79978711521,
+     "fill_rate": 0.798729084670003,
+     "lost_units": 307.2000000000001,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 128466.28557405755
+    },
+    "replanned": {
+     "profit": 139213.40492030294,
+     "utility": 139213.40492030294,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 40126.79978711521,
+     "fill_rate": 0.9211340961349667,
+     "lost_units": 120.43999999999997,
+     "replans": 3.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 136073.83783166923
+    },
+    "rule_B2": {
+     "profit": 137747.58976017206,
+     "utility": 137747.58976017206,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 30091.644737256156,
+     "fill_rate": 0.8938019742978108,
+     "lost_units": 162.16000000000008,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 136214.09978734475
+    }
+   },
+   {
+    "seed": 24,
+    "scenario": "order_rejected",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 133849.15517865866,
+     "utility": 127606.81650886685,
+     "breach_days": 0.8,
+     "lowest_cash_margin": -1157.5882128848011,
+     "fill_rate": 0.8006631414275789,
+     "lost_units": 304.2,
+     "replans": 0.0,
+     "breach_share": 0.8,
+     "any_breach": true,
+     "worst_utility": 115774.7341981286
+    },
+    "replanned": {
+     "profit": 147192.05951337778,
+     "utility": 147121.40768353353,
+     "breach_days": 0.2,
+     "lowest_cash_margin": 2733.264994469042,
+     "fill_rate": 0.96045555762002,
+     "lost_units": 60.4,
+     "replans": 1.0,
+     "breach_share": 0.2,
+     "any_breach": true,
+     "worst_utility": 146004.6044252147
+    },
+    "rule_B2": {
+     "profit": 131114.42719589424,
+     "utility": 131114.42719589424,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 21852.346737256154,
+     "fill_rate": 0.8135721510129562,
+     "lost_units": 284.4,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 128858.02432041382
+    }
+   },
+   {
+    "seed": 24,
+    "scenario": "late_collection",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 148251.78216041223,
+     "utility": -193305.56783958786,
+     "breach_days": 14.0,
+     "lowest_cash_margin": -68311.47000000002,
+     "fill_rate": 0.9709333851874368,
+     "lost_units": 44.4,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -194566.61628905803
+    },
+    "replanned": {
+     "profit": 143755.32125140348,
+     "utility": -121141.52874859664,
+     "breach_days": 14.0,
+     "lowest_cash_margin": -52979.37000000002,
+     "fill_rate": 0.9532318909278221,
+     "lost_units": 71.4,
+     "replans": 3.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -123344.56215492907
+    },
+    "rule_B2": {
+     "profit": 146106.27157582127,
+     "utility": -280436.97842417884,
+     "breach_days": 16.0,
+     "lowest_cash_margin": -85308.65000000002,
+     "fill_rate": 0.9775880086735889,
+     "lost_units": 34.2,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -281378.8368009936
+    }
+   },
+   {
+    "seed": 24,
+    "scenario": "demand_surge",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 168873.1809648735,
+     "utility": 168873.1809648735,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 6387.282623076509,
+     "fill_rate": 0.8966439532864442,
+     "lost_units": 202.6,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 167128.2003912841
+    },
+    "replanned": {
+     "profit": 170935.01309132954,
+     "utility": 170935.01309132954,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 5255.221742085293,
+     "fill_rate": 0.9278224808258775,
+     "lost_units": 141.4,
+     "replans": 1.2,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 167095.93656442442
+    },
+    "rule_B2": {
+     "profit": 176811.12473608836,
+     "utility": 130158.82777173068,
+     "breach_days": 1.0,
+     "lowest_cash_margin": -9330.459392871533,
+     "fill_rate": 0.9563144305373825,
+     "lost_units": 85.6,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": 122199.13932471655
+    }
+   },
+   {
+    "seed": 24,
+    "scenario": "combined",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 125351.06835187867,
+     "utility": -71043.78164812142,
+     "breach_days": 7.0,
+     "lowest_cash_margin": -39278.970000000016,
+     "fill_rate": 0.6856348709536793,
+     "lost_units": 551.2,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -72672.26149965389
+    },
+    "replanned": {
+     "profit": 126819.17499367634,
+     "utility": -69575.67500632376,
+     "breach_days": 7.0,
+     "lowest_cash_margin": -39278.970000000016,
+     "fill_rate": 0.6993130430501104,
+     "lost_units": 527.2,
+     "replans": 3.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -71624.86767879511
+    },
+    "rule_B2": {
+     "profit": 131015.87325890893,
+     "utility": -140914.97674109117,
+     "breach_days": 9.0,
+     "lowest_cash_margin": -54386.17000000002,
+     "fill_rate": 0.7379693285801616,
+     "lost_units": 459.4,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -143936.85580342056
+    }
+   },
+   {
+    "seed": 24,
+    "scenario": "random_mix",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 131177.6701795032,
+     "utility": 84946.9580566008,
+     "breach_days": 3.2,
+     "lowest_cash_margin": -6847.2700231667695,
+     "fill_rate": 0.8649999121324001,
+     "lost_units": 202.5183799961168,
+     "replans": 0.0,
+     "breach_share": 0.6,
+     "any_breach": true,
+     "worst_utility": 41596.94291813631
+    },
+    "replanned": {
+     "profit": 131285.02647826393,
+     "utility": 88599.94574473341,
+     "breach_days": 3.4,
+     "lowest_cash_margin": -3110.011933423348,
+     "fill_rate": 0.8890476187720899,
+     "lost_units": 170.11842050969773,
+     "replans": 2.2,
+     "breach_share": 0.6,
+     "any_breach": true,
+     "worst_utility": 46346.951163039834
+    },
+    "rule_B2": {
+     "profit": 134593.60449394875,
+     "utility": 2764.371716188546,
+     "breach_days": 5.8,
+     "lowest_cash_margin": -26365.846555552038,
+     "fill_rate": 0.9109858382586327,
+     "lost_units": 135.3340686846779,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -111809.74040274946
+    }
+   },
+   {
+    "seed": 25,
+    "scenario": "base",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 207492.02842674422,
+     "utility": 207492.02842674422,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 12070.931976109836,
+     "fill_rate": 0.975252539099672,
+     "lost_units": 44.6,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 200862.5472190465
+    },
+    "replanned": {
+     "profit": 207492.02842674422,
+     "utility": 207492.02842674422,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 12070.931976109836,
+     "fill_rate": 0.975252539099672,
+     "lost_units": 44.6,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 200862.5472190465
+    },
+    "rule_B2": {
+     "profit": 203850.32437223516,
+     "utility": 203850.32437223516,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 53528.13197610985,
+     "fill_rate": 0.9762532013536239,
+     "lost_units": 42.8,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 197251.330394986
+    }
+   },
+   {
+    "seed": 25,
+    "scenario": "supplier_delay",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 170244.27572476576,
+     "utility": 170244.27572476576,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 72205.73597701444,
+     "fill_rate": 0.7575417708345537,
+     "lost_units": 435.8,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 167272.61625622225
+    },
+    "replanned": {
+     "profit": 167976.00874832738,
+     "utility": 167976.00874832738,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 71056.53744630294,
+     "fill_rate": 0.7575417708345537,
+     "lost_units": 435.8,
+     "replans": 1.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 165015.83635046883
+    },
+    "rule_B2": {
+     "profit": 176225.38986343614,
+     "utility": 176225.38986343614,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 94766.0079625851,
+     "fill_rate": 0.8135159022880014,
+     "lost_units": 335.4,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 173551.06859693615
+    }
+   },
+   {
+    "seed": 25,
+    "scenario": "partial_delivery",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 182579.36376136835,
+     "utility": 182579.36376136835,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 60476.315976109836,
+     "fill_rate": 0.817728246885866,
+     "lost_units": 328.19999999999993,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 182489.23409219563
+    },
+    "replanned": {
+     "profit": 202704.68524804182,
+     "utility": 202704.68524804182,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 60476.315976109836,
+     "fill_rate": 0.9646921730383333,
+     "lost_units": 63.64000000000001,
+     "replans": 3.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 195136.98349852048
+    },
+    "rule_B2": {
+     "profit": 197868.96365197026,
+     "utility": 197868.96365197026,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 85350.63597610986,
+     "fill_rate": 0.9275851010832017,
+     "lost_units": 130.68000000000006,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 195228.4898036504
+    }
+   },
+   {
+    "seed": 25,
+    "scenario": "order_rejected",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 154062.27285223076,
+     "utility": 154062.27285223076,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 12070.931976109836,
+     "fill_rate": 0.6809979853523621,
+     "lost_units": 573.4,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 151661.97568863523
+    },
+    "replanned": {
+     "profit": 205087.622905155,
+     "utility": 205087.622905155,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 18408.892915852044,
+     "fill_rate": 0.9619054281525031,
+     "lost_units": 68.6,
+     "replans": 1.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 198640.70569931658
+    },
+    "rule_B2": {
+     "profit": 167769.8929389774,
+     "utility": 167769.8929389774,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 53528.13197610985,
+     "fill_rate": 0.775529759085787,
+     "lost_units": 403.6,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 164773.2070039949
+    }
+   },
+   {
+    "seed": 25,
+    "scenario": "late_collection",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 207492.02842674422,
+     "utility": -137081.07157325587,
+     "breach_days": 14.0,
+     "lowest_cash_margin": -68914.62000000002,
+     "fill_rate": 0.975252539099672,
+     "lost_units": 44.6,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -143710.55278095359
+    },
+    "replanned": {
+     "profit": 206484.44793929215,
+     "utility": -138088.65206070794,
+     "breach_days": 14.0,
+     "lowest_cash_margin": -68914.62000000002,
+     "fill_rate": 0.975252539099672,
+     "lost_units": 44.6,
+     "replans": 3.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -144736.1425409536
+    },
+    "rule_B2": {
+     "profit": 203850.32437223516,
+     "utility": -68057.22562776483,
+     "breach_days": 14.0,
+     "lowest_cash_margin": -54381.509999999995,
+     "fill_rate": 0.9762532013536239,
+     "lost_units": 42.8,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -74656.21960501399
+    }
+   },
+   {
+    "seed": 25,
+    "scenario": "demand_surge",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 248060.56486068535,
+     "utility": 248060.56486068535,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 16813.52482924563,
+     "fill_rate": 0.9305324666079372,
+     "lost_units": 163.4,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 246324.82864102573
+    },
+    "replanned": {
+     "profit": 247176.88547934065,
+     "utility": 247176.88547934065,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 16813.52482924563,
+     "fill_rate": 0.9509052031713117,
+     "lost_units": 115.6,
+     "replans": 1.4,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 245050.5131970915
+    },
+    "rule_B2": {
+     "profit": 251199.66379302499,
+     "utility": 251199.66379302499,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 58120.152350827746,
+     "fill_rate": 0.9645266613954202,
+     "lost_units": 83.4,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 247410.37683324012
+    }
+   },
+   {
+    "seed": 25,
+    "scenario": "combined",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 185114.19309638775,
+     "utility": -61864.05690361237,
+     "breach_days": 7.0,
+     "lowest_cash_margin": -49395.65000000002,
+     "fill_rate": 0.7311805985976253,
+     "lost_units": 560.0,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -63194.56011794298
+    },
+    "replanned": {
+     "profit": 182394.45996849734,
+     "utility": -81381.79003150281,
+     "breach_days": 7.0,
+     "lowest_cash_margin": -52755.25000000002,
+     "fill_rate": 0.7311805985976253,
+     "lost_units": 560.0,
+     "replans": 3.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -83953.89756013479
+    },
+    "rule_B2": {
+     "profit": 191751.17641269905,
+     "utility": 54464.076412698974,
+     "breach_days": 6.0,
+     "lowest_cash_margin": -27457.420000000013,
+     "fill_rate": 0.7814335369763433,
+     "lost_units": 455.6,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": 52826.776877375814
+    }
+   },
+   {
+    "seed": 25,
+    "scenario": "random_mix",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 175946.99000090215,
+     "utility": 145704.4728481534,
+     "breach_days": 1.2,
+     "lowest_cash_margin": 18902.27461843161,
+     "fill_rate": 0.8923070505278714,
+     "lost_units": 164.94033466507238,
+     "replans": 0.0,
+     "breach_share": 0.4,
+     "any_breach": true,
+     "worst_utility": 96002.78738926559
+    },
+    "replanned": {
+     "profit": 177473.1185295459,
+     "utility": 147230.60137679722,
+     "breach_days": 1.2,
+     "lowest_cash_margin": 17681.777121303618,
+     "fill_rate": 0.9145524274102023,
+     "lost_units": 129.4,
+     "replans": 1.8,
+     "breach_share": 0.4,
+     "any_breach": true,
+     "worst_utility": 96002.78738926559
+    },
+    "rule_B2": {
+     "profit": 177045.28065504943,
+     "utility": 177045.28065504943,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 49684.014790783076,
+     "fill_rate": 0.9209728557032479,
+     "lost_units": 121.2,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 153021.99317471523
+    }
+   },
+   {
+    "seed": 26,
+    "scenario": "base",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 114447.49607988664,
+     "utility": 111453.3284297768,
+     "breach_days": 0.6,
+     "lowest_cash_margin": -111.11668813481666,
+     "fill_rate": 0.9036504022946673,
+     "lost_units": 132.2,
+     "replans": 0.0,
+     "breach_share": 0.6,
+     "any_breach": true,
+     "worst_utility": 106120.7317037517
+    },
+    "replanned": {
+     "profit": 114447.49607988664,
+     "utility": 111453.3284297768,
+     "breach_days": 0.6,
+     "lowest_cash_margin": -111.11668813481666,
+     "fill_rate": 0.9036504022946673,
+     "lost_units": 132.2,
+     "replans": 0.0,
+     "breach_share": 0.6,
+     "any_breach": true,
+     "worst_utility": 106120.7317037517
+    },
+    "rule_B2": {
+     "profit": 112214.5841253739,
+     "utility": -71154.84024504095,
+     "breach_days": 4.2,
+     "lowest_cash_margin": -36673.88487408297,
+     "fill_rate": 0.9144443323929868,
+     "lost_units": 117.2,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -78436.14294600932
+    }
+   },
+   {
+    "seed": 26,
+    "scenario": "supplier_delay",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 87562.72059237873,
+     "utility": 87562.72059237873,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 27438.6686878433,
+     "fill_rate": 0.6615614169759062,
+     "lost_units": 464.2,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 86007.01147469306
+    },
+    "replanned": {
+     "profit": 85549.26121484449,
+     "utility": 85549.26121484449,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 24290.52779733606,
+     "fill_rate": 0.6615614169759062,
+     "lost_units": 464.2,
+     "replans": 1.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 83993.5520971588
+    },
+    "rule_B2": {
+     "profit": 86541.47033599703,
+     "utility": 83025.06898526731,
+     "breach_days": 1.2,
+     "lowest_cash_margin": -671.7487106787332,
+     "fill_rate": 0.68901678936877,
+     "lost_units": 426.4,
+     "replans": 0.0,
+     "breach_share": 0.8,
+     "any_breach": true,
+     "worst_utility": 77265.0193631133
+    }
+   },
+   {
+    "seed": 26,
+    "scenario": "partial_delivery",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 97003.33068294094,
+     "utility": 97003.33068294094,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 29402.315653069545,
+     "fill_rate": 0.7466046670683576,
+     "lost_units": 348.0,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 95854.59340868094
+    },
+    "replanned": {
+     "profit": 102058.4942959923,
+     "utility": 102058.4942959923,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 29402.315653069545,
+     "fill_rate": 0.8442739013915703,
+     "lost_units": 213.95999999999995,
+     "replans": 3.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 98858.14968762046
+    },
+    "rule_B2": {
+     "profit": 102931.04675417025,
+     "utility": 102931.04675417025,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 3989.111125917037,
+     "fill_rate": 0.829954140432261,
+     "lost_units": 233.64000000000001,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 101968.44920337856
+    }
+   },
+   {
+    "seed": 26,
+    "scenario": "order_rejected",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 106777.37443034523,
+     "utility": 103783.20678023543,
+     "breach_days": 0.6,
+     "lowest_cash_margin": -111.11668813481666,
+     "fill_rate": 0.7730295536127569,
+     "lost_units": 311.4,
+     "replans": 0.0,
+     "breach_share": 0.6,
+     "any_breach": true,
+     "worst_utility": 97185.7501711897
+    },
+    "replanned": {
+     "profit": 114037.61597246754,
+     "utility": 112827.9899392586,
+     "breach_days": 0.2,
+     "lowest_cash_margin": 2152.680538594554,
+     "fill_rate": 0.8972812757311802,
+     "lost_units": 141.0,
+     "replans": 1.0,
+     "breach_share": 0.2,
+     "any_breach": true,
+     "worst_utility": 107698.65332567297
+    },
+    "rule_B2": {
+     "profit": 107085.04038763396,
+     "utility": -76284.38398278088,
+     "breach_days": 3.0,
+     "lowest_cash_margin": -36673.88487408297,
+     "fill_rate": 0.8220406853216271,
+     "lost_units": 244.0,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -83773.56530570664
+    }
+   },
+   {
+    "seed": 26,
+    "scenario": "late_collection",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 114447.49607988664,
+     "utility": -438979.9039201134,
+     "breach_days": 14.0,
+     "lowest_cash_margin": -110685.48000000001,
+     "fill_rate": 0.9036504022946673,
+     "lost_units": 132.2,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -440924.88368496776
+    },
+    "replanned": {
+     "profit": 109591.13700893792,
+     "utility": -223599.21299106214,
+     "breach_days": 14.0,
+     "lowest_cash_margin": -66638.07,
+     "fill_rate": 0.8753948251752874,
+     "lost_units": 171.0,
+     "replans": 3.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -224841.9492571011
+    },
+    "rule_B2": {
+     "profit": 112214.5841253739,
+     "utility": -426451.3158746262,
+     "breach_days": 14.0,
+     "lowest_cash_margin": -107733.18000000002,
+     "fill_rate": 0.9144443323929868,
+     "lost_units": 117.2,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -428683.9126450139
+    }
+   },
+   {
+    "seed": 26,
+    "scenario": "demand_surge",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 132327.76502747036,
+     "utility": 132327.76502747036,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 4717.080752940934,
+     "fill_rate": 0.8252961721840331,
+     "lost_units": 313.4,
+     "replans": 0.0,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 129783.22760322614
+    },
+    "replanned": {
+     "profit": 136672.68661672383,
+     "utility": 136672.68661672383,
+     "breach_days": 0.0,
+     "lowest_cash_margin": 1841.8403623179372,
+     "fill_rate": 0.8708036161440956,
+     "lost_units": 231.4,
+     "replans": 1.8,
+     "breach_share": 0.0,
+     "any_breach": false,
+     "worst_utility": 132961.59256003922
+    },
+    "rule_B2": {
+     "profit": 140666.75609517173,
+     "utility": -27370.00688020012,
+     "breach_days": 3.0,
+     "lowest_cash_margin": -33607.352595074364,
+     "fill_rate": 0.8986602529285328,
+     "lost_units": 181.8,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -35504.110825811425
+    }
+   },
+   {
+    "seed": 26,
+    "scenario": "combined",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 92084.81799980797,
+     "utility": -71441.23200019207,
+     "breach_days": 7.0,
+     "lowest_cash_margin": -32705.21000000001,
+     "fill_rate": 0.6128121410985241,
+     "lost_units": 614.6,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -71954.71529124094
+    },
+    "replanned": {
+     "profit": 92978.02239680562,
+     "utility": -70548.02760319442,
+     "breach_days": 7.0,
+     "lowest_cash_margin": -32705.21000000001,
+     "fill_rate": 0.6316351536225455,
+     "lost_units": 584.6,
+     "replans": 3.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -73304.78553526154
+    },
+    "rule_B2": {
+     "profit": 95629.27489801926,
+     "utility": -205757.8751019808,
+     "breach_days": 7.0,
+     "lowest_cash_margin": -60277.430000000015,
+     "fill_rate": 0.6644690814411143,
+     "lost_units": 532.6,
+     "replans": 0.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -208743.83370483364
+    }
+   },
+   {
+    "seed": 26,
+    "scenario": "random_mix",
+    "plan": {
+     "how": "recommended alternative 'balanced'",
+     "status": "FEASIBLE",
+     "alternative": "balanced"
+    },
+    "as_planned": {
+     "profit": 91993.95217126807,
+     "utility": 23927.853949340293,
+     "breach_days": 3.2,
+     "lowest_cash_margin": -11642.827720368678,
+     "fill_rate": 0.7750755523848116,
+     "lost_units": 321.0179601990425,
+     "replans": 0.0,
+     "breach_share": 0.8,
+     "any_breach": true,
+     "worst_utility": -92308.36181838071
+    },
+    "replanned": {
+     "profit": 97026.7421187166,
+     "utility": 18116.87819610039,
+     "breach_days": 3.6,
+     "lowest_cash_margin": -15781.972784523241,
+     "fill_rate": 0.8234659021965933,
+     "lost_units": 249.94136518996484,
+     "replans": 3.0,
+     "breach_share": 1.0,
+     "any_breach": true,
+     "worst_utility": -54558.36205870402
+    },
+    "rule_B2": {
+     "profit": 94857.61092456935,
+     "utility": -47537.69359592037,
+     "breach_days": 7.8,
+     "lowest_cash_margin": -28153.38189813555,
+     "fill_rate": 0.8292504571965656,
+     "lost_units": 255.61190760500443,
+     "replans": 0.0,
+     "breach_share": 0.8,
+     "any_breach": true,
+     "worst_utility": -158829.9000221658
+    }
+   }
+  ]
+ },
+ "seconds": 48.4,
+ "generated_at": "2026-12-04T11:38:22+00:00",
+ "environment": {
+  "python": "3.12.10",
+  "platform": "Windows-11"
+ }
+}

@@ -166,6 +166,9 @@ product that simply was not uploaded would look like zero demand.
 
 **Label.** `OBSERVED` comes from the observation rows' own `is_synthetic` flags, not from the plan's.
 
+**Outcome hashes.** An outcome's `content_hash` covers its result without the runtime in seconds. Before M8 it
+included the runtime, so two identical evaluations never matched.
+
 ## 5. Reports Centre
 
 `GET /reports` lists the catalogue with an `allowed` flag per report.
@@ -255,5 +258,12 @@ These are the results of the tests and the browser check. Counts are in [PROGRES
   raises a warning.
 * **No language model.** The copilot does no language-model phrasing. Questions outside the keyword rules are
   refused, not interpreted.
+* **Chain tail.** The hash chains have no anchored head, so deleting the *newest* approval or execution event
+  leaves a chain that still verifies. This was found in M8 experiment E6 (0 of 20 tail deletions detected; every
+  other edit was detected). Anchoring each chain's head outside the trail tables would close it.
+* **Runtime in hashes.** Since M8, outcome hashes cover the deterministic result only, so an identical replay
+  request gives an identical hash. Plan, stress-run and C3 hashes still include the runtime in seconds. Changing
+  them would invalidate records that are already stored, so the content is reproducible but the hash of a re-run
+  is not.
 * **Stale data.** A decision created on data that later changes must be re-planned before approval. There is no
   partial "re-baseline".

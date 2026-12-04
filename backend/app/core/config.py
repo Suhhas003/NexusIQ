@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _DEV_SECRET = "dev-only-insecure-secret-change-me-0123456789"
@@ -28,6 +28,18 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000"
 
     max_upload_mb: int = 20
+
+    @field_validator("database_url", "test_database_url")
+    @classmethod
+    def _psycopg_driver(cls, v: str | None) -> str | None:
+        """Hosted PostgreSQL (Neon, Render, Supabase) hands out ``postgres://`` or ``postgresql://`` URLs; the app
+        uses the psycopg 3 driver, so name it explicitly."""
+        if v is None:
+            return v
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+psycopg://" + v[len(prefix):]
+        return v
 
     @model_validator(mode="after")
     def _forbid_default_secret_in_production(self) -> "Settings":

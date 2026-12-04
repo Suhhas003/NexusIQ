@@ -1,0 +1,28 @@
+# Render blueprint for the NexusIQ API (https://render.com/docs/blueprint-spec).
+# The frontend is deployed on Vercel and the database on Neon; see docs/DEPLOYMENT.md.
+services:
+  - type: web
+    name: nexusiq-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    # migrations run on every start, so a new release brings its schema with it
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL        # Neon connection string (direct, not pooled); set in the Render dashboard
+        sync: false
+      - key: JWT_SECRET          # generated once by Render, never committed
+        generateValue: true
+      - key: CORS_ORIGINS        # the Vercel URL, e.g. https://nexusiq.vercel.app
+        sync: false
+      - key: ACCESS_TOKEN_MINUTES
+        value: "60"
+      - key: MAX_UPLOAD_MB
+        value: "20"

@@ -14,7 +14,7 @@ Status is recorded only after code, persistence and tests exist and were run. La
 | M5 | C3 Causal spillover intervention (synthetic ground truth, DoWhy/EconML) | ✅ Done (see verification below) |
 | M6 | C4 CP-SAT planner + SimPy stress tests + replanning | ✅ Done (see verification below) |
 | M7 | C5 Decision Assurance Records, approvals, outcomes; reports; guarded copilot | ✅ Done (see verification below) |
-| M8 | Experiments E1–E6, baselines B0–B4, ablations, E2E, deployment | ⏳ Next |
+| M8 | Experiments E1–E6, baselines B0–B4, ablations, E2E, deployment | ✅ Done (see verification below; hosting needs your accounts) |
 
 ## Definition-of-done tracker (master instruction §11)
 
@@ -183,6 +183,45 @@ purchase-order matching counts and a week-on-week trend.
 No decision requests were created in the demo organization during the check; the preview endpoint saves nothing.
 
 **CI.** GitHub Actions run 47276746419 on commit 5835f96: backend ✅ (PostgreSQL 16, migrations up/down/up), frontend ✅.
+
+## M8 verification (2026-12-04, local Windows machine)
+
+The research evaluation, the end-to-end test and the deployment configuration. Results are in
+[EXPERIMENTS.md](EXPERIMENTS.md), generated from [results/](results/) by `python -m research.run_all`. The
+deployment steps are in [DEPLOYMENT.md](DEPLOYMENT.md).
+
+**Experiments.** All six ran at full size in about 19 minutes. Every one is seeded and uses synthetic worlds with
+known ground truth, and every number is labelled SIMULATED on SYNTHETIC data. Re-running E4 gave identical tables.
+
+| Experiment | Main result | Unfavourable or mixed result |
+|---|---|---|
+| E1 Data missingness (C2) | Poor decisions: 81/300 without the evidence engine vs 22/300 with C2. C2 spent 245 per decision on information, against 900 for confirming every item. | At 100 % missingness C2 still made 12 % poor decisions. It never abstained: every missing item could be obtained before the deadline. |
+| E2 Reconciliation (C1) | 30/30 injected defects detected with the exact code and object. The altered stock was flagged as disputed 3/3. A late data change blocked the evidence 3/3. | A 0.3 % invoice variance (inside the 0.5 % tolerance) was missed 3/3, as designed. The defects are the classes the rules were written for. |
+| E3 Spillovers (C3) | Correct promote/don't-promote decisions: 35/36 for the NexusIQ portfolio, 27/36 for the single-item double-ML ablation, 9/36 for naive. | Double-ML 95 % intervals covered the true substitute effect in only 56 % of cases. |
+| E4 Cash-constrained (C4 + C1) | Highest utility of all policies (116,145 [88,697, 143,593]). Mean largest shortfall below the reserve: 4,334, against 22,018 for B3 and 52,511 for B2. | NexusIQ breached the reserve in more worlds than B3 (16/36 vs 13/36), including 8/28 worlds it found feasible, because the deterministic plan runs cash close to the reserve. |
+| E5 Replanning (C4) | Replanning raised utility by 19,043 [976, 37,110] (30 wins, 12 losses, 6 ties). Gains were large for partial deliveries and rejected orders. | It lost under a pure 7-day supplier delay. Cells with no breach: 27/48 as planned vs 26/48 replanned. |
+| E6 Outcome verification (C5) | The 20-run interval covered the 400-run truth in 139/150 estimates. 100/100 edits to the record, cited artifacts and trail entries were detected. Identical replays now give identical hashes. | Deleting the newest trail entry went undetected 20/20: the chain has no anchored head. |
+
+**Fixed because of the experiments:**
+
+- the outcome content hash included the runtime in seconds, so identical replays never matched; it now covers the
+  deterministic result only;
+- the DAR artifact check passed string ids to `db.get` and failed on SQLite; it now converts them to UUIDs;
+- hosted PostgreSQL URLs (`postgres://`, `postgresql://`) are now rewritten to the psycopg 3 driver.
+
+**Backend tests.** `pytest` → **158 passed**: 150 from M1–M7, plus 8 new:
+
+- `test_experiments_smoke.py` (6): each experiment runs at a tiny size and produces labelled, well-formed results
+  and a report;
+- `tests/e2e/test_full_pipeline.py` (1): all 16 definition-of-done capabilities through the public API, in order,
+  in one organization;
+- a config test for the database URL rewrite.
+
+**Frontend.** `vitest run` → **19 passed**; `eslint` and `tsc --noEmit` are clean.
+
+**Deployment.** The Render blueprint (`render.yaml`) and the Neon/Vercel steps are written but have **not been
+deployed**, because deploying needs your Neon, Render and Vercel accounts. Memory use on Render's 512 MB free tier
+was not measured.
 
 ## M7 verification (2026-12-04, local Windows machine, PostgreSQL 16)
 
@@ -383,6 +422,9 @@ order). Run it with `python -m app.services.adapters <dataset>`. Rules and resul
 
 ## Known limitations and technical debt
 
+* DAR hash chains have no anchored head: deleting the newest approval or execution event is not detected (M8 E6).
+* Plan, stress-run and C3 content hashes include the runtime, so a re-run's hash differs even when its content is identical (outcome hashes were fixed in M8).
+* The deterministic C4 plan keeps cash close to the reserve; under demand noise it breached the reserve in 8 of 28 feasible synthetic worlds (M8 E4).
 * Smart App Control was turned off on the development machine (2026-12-03); pandas, PM4Py, OR-Tools and DoWhy now import locally. Rollup is still pinned to `@rollup/wasm-node` via npm `overrides` (harmless; can be removed later).
 * Access token stored in `localStorage` (prototype). Hardening: httpOnly cookie session + CSRF protection.
 * No login rate limiting / account lockout yet.
@@ -392,4 +434,4 @@ order). Run it with `python -m app.services.adapters <dataset>`. Rules and resul
 * Dates must be ISO. Ambiguous formats such as `01/09/2026` are rejected rather than guessed.
 * Datasets and versions cannot be deleted from the UI or API yet.
 * The field profile counts unparseable values as missing (for example, the rejected `abc` cost counts as missing).
-* Deployment database (Neon/Supabase) not yet provisioned; local and CI use PostgreSQL 16. SQLite remains supported only as a fallback for quick local runs.
+* Deployment configuration (Neon + Render + Vercel) is written but not deployed: it needs the owner's accounts. Local and CI use PostgreSQL 16; SQLite remains a fallback for quick local runs and for the experiment harness.

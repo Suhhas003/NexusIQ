@@ -354,8 +354,11 @@ def evaluate_outcome(decision_id: uuid.UUID, body: OutcomeIn, db: DbSession, ctx
             raise
         seconds = round(time.perf_counter() - t0, 2)
         o = s.get(OutcomeEvaluation, eid)
+        # the hash covers the deterministic result only, so an identical replay request gives an identical hash;
+        # the runtime is stored next to it for information
+        digest = c4.content_hash(content)
         content["seconds"] = seconds
-        o.result, o.content_hash, o.verdict = content, c4.content_hash(content), content["verdict"]
+        o.result, o.content_hash, o.verdict = content, digest, content["verdict"]
         o.status, o.finished_at = "succeeded", datetime.now(UTC)
         s.add(ModelRun(organization_id=org.id, kind="c5_outcome", model_version=oc.ENGINE_VERSION,
                        params={**o.params, "decision_id": str(did)}, software=c4.software(), seconds=seconds))
