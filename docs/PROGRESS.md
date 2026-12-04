@@ -207,6 +207,7 @@ order). Run it with `python -m app.services.adapters <dataset>`. Rules and resul
   - BPI 2019: 251,734 cases and 1,595,923 events.
 - **Not done yet.** The full converted datasets have not been committed into a database and reconciled. Loading about
   1 M rows through the web upload is slow, and a bulk-load path may be needed in M8.
+- **CI.** GitHub Actions run 47279083240 on commit f5c8658: backend ✅, frontend ✅.
 
 ## Still simulated / not implemented
 
