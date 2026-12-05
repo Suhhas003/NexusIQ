@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Badge, Button, type Tone } from "@/components/ui";
-import type { Page, RowIssue } from "@/lib/api";
+import type { DataMix, Page, RowIssue } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 
 const STATUS_TONE: Record<string, Tone> = {
   uploaded: "amber", validated: "brand", committing: "amber", committed: "green", failed: "red",
@@ -13,8 +14,27 @@ export function StatusBadge({ status }: { status: string }) {
   return <Badge tone={STATUS_TONE[status] ?? "slate"}>{status}</Badge>;
 }
 
-export function SyntheticBadge({ synthetic }: { synthetic: boolean }) {
-  return synthetic ? <Badge tone="violet">Synthetic data</Badge> : null;
+/**
+ * The label for a synthetic flag, given the organization's data mix. In an organization whose sales are real and whose
+ * finance side was rebuilt under assumptions, "Synthetic data" would undersell the real sales, so results say
+ * "Real sales + rebuilt finance" and a rebuilt dataset says "Rebuilt (assumed)".
+ */
+export function syntheticLabel(mix: DataMix | null | undefined, scope: "result" | "dataset" = "result"):
+  { text: string; tone: Tone; title?: string } {
+  if (mix?.label === "real_sales_rebuilt_finance") {
+    return scope === "dataset"
+      ? { text: "Rebuilt (assumed)", tone: "amber", title: "Reconstructed from the real sales under stated assumptions; not the real firm's records." }
+      : { text: mix.text, tone: "amber", title: mix.detail ?? undefined };
+  }
+  if (mix?.label === "mixed") return { text: mix.text, tone: "violet", title: mix.detail ?? undefined };
+  return { text: "Synthetic data", tone: "violet", title: mix?.detail ?? undefined };
+}
+
+export function SyntheticBadge({ synthetic, scope = "result" }: { synthetic: boolean; scope?: "result" | "dataset" }) {
+  const { currentOrg } = useAuth();
+  if (!synthetic) return null;
+  const l = syntheticLabel(currentOrg?.data_mix, scope);
+  return <Badge tone={l.tone} title={l.title}>{l.text}</Badge>;
 }
 
 export const fmtDate = (s: string | null | undefined) => (s ? new Date(s).toLocaleString() : "—");

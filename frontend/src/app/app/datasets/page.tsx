@@ -40,7 +40,7 @@ export default function DatasetCataloguePage() {
                   <tr key={d.id}>
                     <Td>
                       <Link className="font-medium text-brand-700 underline" href={`/app/datasets/${d.id}`}>{d.name}</Link>{" "}
-                      <SyntheticBadge synthetic={d.is_synthetic} />
+                      <SyntheticBadge synthetic={d.is_synthetic} scope="dataset" />
                     </Td>
                     <Td>{d.kind}</Td>
                     <Td>{d.version_count}</Td>

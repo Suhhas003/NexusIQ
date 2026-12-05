@@ -81,9 +81,28 @@ def test_complete_and_reconcile(client, db_session_factory, tmp_path):
     plan = client.get(f"/api/v1/jobs/{j.json()['id']}", headers=h).json()
     assert plan["status"] == "succeeded", plan
     p = client.get(f"/api/v1/plans/{plan['result']['plan_id']}", headers=h).json()
-    assert p["is_synthetic"]  # reconstructed inputs keep the SYNTHETIC label on the plan
+    assert p["is_synthetic"]  # reconstructed inputs keep the synthetic flag on the plan
+
+    # ... but the organization is named for what it is: real sales, rebuilt finance
+    me = client.get("/api/v1/auth/me", headers=owner["headers"]).json()
+    mix = next(m for m in me["memberships"] if m["organization_id"] == oid)["data_mix"]
+    assert mix["label"] == "real_sales_rebuilt_finance" and mix["text"] == "Real sales + rebuilt finance"
+    assert mix["real_kinds"] == ["customers", "products", "sales_orders"] and "payments" in mix["synthetic_kinds"]
+    rep = client.get("/api/v1/reports/inventory_position?format=json", headers=h).json()
+    assert rep["meta"]["data_label"] == "REAL_SALES_REBUILT_FINANCE"
     st = next(a for a in p["result"]["alternatives"] if a["key"] == "balanced")["settings"]
     assert st["order_cost"] == default_order_cost("GBP") == 10.0
+
+
+def test_data_mix_classification():
+    from app.services.datamix import classify
+
+    assert classify(set(), set()) == "empty"
+    assert classify({"sales_orders", "products"}, set()) == "real"
+    assert classify(set(), {"sales_orders", "payments"}) == "synthetic"
+    assert classify({"sales_orders", "products", "customers"}, {"payments", "invoices"}) == "real_sales_rebuilt_finance"
+    assert classify({"sales_orders", "payments"}, {"invoices"}) == "mixed"  # real finance too: not "rebuilt"
+    assert classify({"products"}, {"sales_orders", "payments"}) == "mixed"  # sales not real
 
 
 def test_erp_activity_names_are_recognised():

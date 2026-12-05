@@ -411,7 +411,7 @@ function VoiSection({ c }: { c: EvidenceContent }) {
   return (
     <>
       <Card title="Value of information" icon={Sigma}
-        actions={<Badge tone="amber">Predictive simulation{c.is_synthetic ? " · synthetic data" : ""}</Badge>}>
+        actions={<><Badge tone="amber">Predictive simulation</Badge><SyntheticBadge synthetic={!!c.is_synthetic} /></>}>
         <p className="mb-3 text-sm text-slate-600">
           How much better the order decision would be, on average, if this uncertain input were known before ordering.
           Expected utility of deciding now: <span className="font-medium text-ink tnum">{fmtMoney(m.expected_utility_now ?? 0)}</span>.

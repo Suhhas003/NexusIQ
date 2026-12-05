@@ -184,6 +184,27 @@ No decision requests were created in the demo organization during the check; the
 
 **CI.** GitHub Actions run 47276746419 on commit 5835f96: backend ✅ (PostgreSQL 16, migrations up/down/up), frontend ✅.
 
+## Data label for real sales with rebuilt finance (2026-12-05)
+
+Organizations loaded from a completed public dataset used to show a bare "Synthetic data" badge, which hid that their
+sales are real. The backend now names an organization's data mix (`app/services/datamix.py`, from the committed
+datasets' kinds and synthetic flags) and returns it with each membership from `/auth/me`; reports use it for their data
+label.
+
+* **Screens:** results in such an organization show **"Real sales + rebuilt finance"** (amber, with a hover text saying
+  what was rebuilt); reconstructed datasets show **"Rebuilt (assumed)"**; real datasets show no badge. A fully generated
+  organization still shows "Synthetic data". The Process & finance run badge and the value-of-information card now use
+  the same badge.
+* **Reports:** `data_label` is `REAL_SALES_REBUILT_FINANCE` for these organizations (`MIXED_REAL_AND_SYNTHETIC` for
+  any other mix), highlighted like `SYNTHETIC`.
+* **Unchanged:** the per-record `is_synthetic` flags and every gate that depends on them (for example the
+  synthetic-data approval gate).
+* **Tests:** `classify` cases; the toy completion test checks `/auth/me` and the report label; a frontend unit test
+  checks the badge text. All backend and frontend tests, lint and type checks pass.
+* **Checked in the browser** (dev database): both real organizations show the new label on the dataset catalogue and
+  the reconciliation run; the `inventory_position` report says `REAL_SALES_REBUILT_FINANCE` for both and `SYNTHETIC`
+  for the ABC Retail demo.
+
 ## Real data: filling the gaps and evaluating on it (after M8, 2026-12-05)
 
 The public retail datasets lack suppliers, purchasing, stock, invoices, payments and cash. NexusIQ now reconstructs
@@ -476,7 +497,7 @@ order). Run it with `python -m app.services.adapters <dataset>`. Rules and resul
 
 ## Known limitations and technical debt
 
-* Reconstructed finance (suppliers, purchasing, stock, invoices, payments, cash) for the public retail datasets is an assumption; organizations built on it show the SYNTHETIC label even though their sales are real. A dedicated "real sales + reconstructed finance" label would be clearer.
+* Reconstructed finance (suppliers, purchasing, stock, invoices, payments, cash) for the public retail datasets is an assumption; organizations built on it are labelled "Real sales + rebuilt finance" (reports: `REAL_SALES_REBUILT_FINANCE`). The organization's data mix is read when the user signs in or the page reloads, so a badge can lag behind an upload made in the same session until the next reload.
 * C1 conformance uses one reference process per flow; it does not read per-item policies such as SAP item categories, so it over-flags allowed variants (E8: 3.1 % precision on BPI 2019).
 * C3's automatic checks cannot detect reverse causation such as volume-tier pricing (E9); the analyst's confirmation step is the only guard.
 * Memory: a 240,000-row reconciliation peaked at 2.6 GB in the experiment process (E10), beyond Render's free tier.

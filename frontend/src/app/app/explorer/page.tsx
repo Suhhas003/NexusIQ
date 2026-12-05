@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { StatusBadge, fmtDate } from "@/components/data";
+import { StatusBadge, SyntheticBadge, fmtDate } from "@/components/data";
 import { Play } from "lucide-react";
 import { Accent } from "@/components/brand";
 import { Alert, Badge, Button, PageHeader, Skeleton } from "@/components/ui";
@@ -86,7 +86,7 @@ export default function ExplorerPage() {
             <span>· period {run.period_start} to {run.period_end} (exclusive)</span>
             <span>· {run.source_version_count} dataset versions</span>
             <code className="text-xs" title="Fingerprint of the committed dataset versions used">{run.data_fingerprint.slice(0, 12)}…</code>
-            {run.is_synthetic && <Badge tone="violet">Synthetic data</Badge>}
+            <SyntheticBadge synthetic={!!run.is_synthetic} />
             {run.summary.trial_balance.balanced ? <Badge tone="green">Ledger balanced</Badge> : <Badge tone="red">Ledger NOT balanced</Badge>}
           </div>
           {run.stale && (

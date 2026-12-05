@@ -91,10 +91,12 @@ def to_json(meta: dict, body: Any) -> str:
     return json.dumps({"meta": meta, "report": body}, indent=2, default=str)
 
 
-def meta(spec: ReportSpec, org_name: str, fingerprint: str | None, synthetic: bool | None) -> dict:
+def meta(spec: ReportSpec, org_name: str, fingerprint: str | None, synthetic: bool | None,
+         label: str | None = None) -> dict:
+    """``label`` (from ``datamix.report_label``) names the data mix; without it the flag alone decides."""
     return {"report": spec.title, "key": spec.key, "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "organization": org_name, "data_fingerprint": fingerprint,
-            "data_label": None if synthetic is None else ("SYNTHETIC" if synthetic else "OBSERVED_DATA"),
+            "data_label": label or (None if synthetic is None else ("SYNTHETIC" if synthetic else "OBSERVED_DATA")),
             "generator": "NexusIQ Reports Centre (no language model involved)"}
 
 
@@ -141,7 +143,8 @@ def table(columns: list[tuple[str, str]], rows: list[dict], numeric: set[str] | 
 
 def page(title: str, m: dict, sections: list[str]) -> str:
     label = m.get("data_label")
-    lab = f"<span class='label{' bad' if label == 'SYNTHETIC' else ''}'>{e(label)}</span>" if label else ""
+    lab = (f"<span class='label{' bad' if label in ('SYNTHETIC', 'REAL_SALES_REBUILT_FINANCE', 'MIXED_REAL_AND_SYNTHETIC') else ''}'>"
+           f"{e(label)}</span>") if label else ""
     return (f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>{e(title)}</title>"
             f"<meta name='viewport' content='width=device-width,initial-scale=1'><style>{_CSS}</style></head><body>"
             f"<h1>{e(title)}</h1><div class='meta'>{lab}{e(m['organization'])} · generated {e(m['generated_at'])}"
