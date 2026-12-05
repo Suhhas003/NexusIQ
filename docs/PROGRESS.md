@@ -222,7 +222,7 @@ On both, evidence readiness is CONDITIONAL and the planner finds FEASIBLE plans.
 | E9 Price cuts on real sales | All automatic checks behave. On Online Retail, all 10 products pass placebo and overlap. | The Online Retail effects are 4× normal sales: wholesale price tiers (reverse causation) that the checks cannot see. M5's top 40 products had only 1 price-cut candidate. |
 | E10 Olist order-to-cash, 3 months (241,053 rows) | 0 rows rejected; 1.4 min to load, 1.5 min to reconcile; all 88 known billed-but-never-shipped orders found, with no false ones. | Peak memory was 2.6 GB, far above Render's free 512 MB. The full 1.1 M rows were not timed. |
 
-Backend: **165 tests**. The full suite ran with 164 passing and 1 failing (the E8 smoke test: its tiny sample had no violations, and the proportion helper then omitted its count field). After the fix, the experiment smoke tests, the gap-filling tests and the foundation tests were rerun: 26 passed. Frontend: `tsc` and `eslint` clean, `vitest` 20 passed.
+Backend: **165 tests**. The full suite ran with 164 passing and 1 failing (the E8 smoke test: its tiny sample had no violations, and the proportion helper then omitted its count field). After the fix, the experiment smoke tests, the gap-filling tests and the foundation tests were rerun: 26 passed. Frontend: `tsc` and `eslint` clean, `vitest` 20 passed. CI: GitHub Actions run 47501132776 on commit db2f3f3, backend ✅, frontend ✅ (the real-data experiments report themselves skipped in CI, where the datasets are absent).
 
 ## M8 verification (2026-12-04, local Windows machine)
 
