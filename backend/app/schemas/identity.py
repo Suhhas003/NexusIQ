@@ -61,6 +61,7 @@ class OrgMembershipOut(BaseModel):
     organization_id: uuid.UUID
     organization_name: str
     base_currency: str = "INR"
+    data_mix: dict | None = None  # see app.services.datamix
     role: Role
     permissions: list[str]
 

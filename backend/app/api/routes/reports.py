@@ -14,6 +14,7 @@ from app.api.routes import reconciliation as rec_routes
 from app.core.errors import AppError, forbidden
 from app.core.rbac import Permission, has_permission
 from app.models import AuditLog, Decision, Organization, Product, ReconciliationException
+from app.services import datamix
 from app.services import audit
 from app.services.c1 import run as c1run
 from app.services.c1.state import current_fingerprint, load_state
@@ -149,18 +150,20 @@ def export(key: str, db: DbSession, ctx: Exporter, format_: Annotated[Literal["c
     if key == "decision_record":
         view = _decision_view(db, ctx, decision_id)
         # header fingerprint = data at generation time, as in every report; the record keeps its own
-        m = cat.meta(spec, org.name, fp, view["is_synthetic"])
+        m = cat.meta(spec, org.name, fp, view["is_synthetic"],
+                     datamix.report_label(db, ctx.org_id, view["is_synthetic"]))
         content = cat.decision_html(view, m) if format_ == "html" else cat.to_json(m, view)
         name = f"{view['ref'].replace(' ', '-')}"
     elif key == "executive_summary":
         body = executive_body(db, ctx)
         k = body["kpis"]
-        m = cat.meta(spec, org.name, fp, k.get("is_synthetic") if k and k.get("available") else None)
+        syn = k.get("is_synthetic") if k and k.get("available") else None
+        m = cat.meta(spec, org.name, fp, syn, datamix.report_label(db, ctx.org_id, syn))
         content = cat.executive_html(body, m) if format_ == "html" else cat.to_json(m, body)
         name = "executive-summary"
     else:
         cols, rows, body, synthetic = _rows(db, ctx, key, decision_id)
-        m = cat.meta(spec, org.name, fp, synthetic)
+        m = cat.meta(spec, org.name, fp, synthetic, datamix.report_label(db, ctx.org_id, synthetic))
         content = cat.to_csv(cols, rows, m) if format_ == "csv" else cat.to_json(m, body)
         name = key.replace("_", "-")
     audit.record(db, action="report.exported", organization_id=ctx.org_id, actor_user_id=ctx.user.id,

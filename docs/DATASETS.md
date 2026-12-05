@@ -108,8 +108,14 @@ It keeps the `--top` products by revenue in the window. The output goes to `data
 - **Not modelled:** operating expenses, wages, rent, tax, returns, damaged stock, short deliveries and discounts.
 
 Because the reconstructed files are flagged synthetic, every reconciliation, plan, outcome and report built on them
-carries the SYNTHETIC label. The demand, prices and customers in those results are real; the financial side is an
-assumption.
+keeps the synthetic flag. The demand, prices and customers in those results are real; the financial side is an
+assumption. So that this is not mistaken for a wholly generated demo company, the app names the mix
+(`app/services/datamix.py`): an organization whose committed real datasets are only products, customers and sales
+orders, and whose finance-side datasets are synthetic, is labelled **"Real sales + rebuilt finance"** on its screens
+(a hover text says what was rebuilt), each reconstructed dataset is marked **"Rebuilt (assumed)"**, and reports carry
+the data label `REAL_SALES_REBUILT_FINANCE` instead of `SYNTHETIC`. Any other combination of real and synthetic data
+is labelled "Mixed real and synthetic data" (`MIXED_REAL_AND_SYNTHETIC`); a fully generated organization still says
+"Synthetic data" (`SYNTHETIC`).
 
 ### Loading into an organization
 

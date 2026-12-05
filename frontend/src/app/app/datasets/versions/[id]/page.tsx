@@ -103,7 +103,7 @@ export default function VersionPage() {
         <Link className="hover:text-brand-700" href={`/app/datasets/${d.dataset.id}`}>{d.dataset.name}</Link>
       </nav>
       <PageHeader
-        eyebrow={<><StatusBadge status={v.status} /><Badge tone="brand">{d.dataset.kind}</Badge><SyntheticBadge synthetic={d.dataset.is_synthetic} /></>}
+        eyebrow={<><StatusBadge status={v.status} /><Badge tone="brand">{d.dataset.kind}</Badge><SyntheticBadge synthetic={d.dataset.is_synthetic} scope="dataset" /></>}
         title={`Version ${v.version_no}`}
         subtitle={<>{v.source_filename} · {fmtBytes(v.file_size_bytes)} · uploaded {fmtDate(v.created_at)} ·{" "}
           <code className="text-xs" title="SHA-256 of the uploaded file">{v.file_sha256.slice(0, 16)}…</code></>}

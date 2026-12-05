@@ -28,7 +28,7 @@ export default function DatasetPage() {
         <Link className="hover:text-brand-700" href="/app/datasets">Dataset catalogue</Link> <span aria-hidden>/</span>
       </nav>
       <PageHeader
-        eyebrow={<><Badge tone="brand">{ds.kind}</Badge><SyntheticBadge synthetic={ds.is_synthetic} /></>}
+        eyebrow={<><Badge tone="brand">{ds.kind}</Badge><SyntheticBadge synthetic={ds.is_synthetic} scope="dataset" /></>}
         title={ds.name}
         subtitle={ds.description ?? undefined}
       />

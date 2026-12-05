@@ -105,7 +105,7 @@ export const Skeleton = ({ className = "h-24" }: { className?: string }) => (
 
 export type Tone = "slate" | "brand" | "amber" | "red" | "green" | "violet";
 
-export function Badge({ children, tone = "slate" }: { children: ReactNode; tone?: Tone }) {
+export function Badge({ children, tone = "slate", title }: { children: ReactNode; tone?: Tone; title?: string }) {
   const c = {
     slate: "bg-slate-100 text-slate-700",
     brand: "bg-brand-50 text-brand-800 ring-1 ring-brand-100",
@@ -114,7 +114,7 @@ export function Badge({ children, tone = "slate" }: { children: ReactNode; tone?
     green: "bg-brand-50 text-brand-800 ring-1 ring-brand-100",
     violet: "bg-violet-50 text-violet-800 ring-1 ring-violet-100",
   }[tone];
-  return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${c}`}>{children}</span>;
+  return <span title={title} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${c}`}>{children}</span>;
 }
 
 /** Page title block: title, subtitle and right-aligned actions. */

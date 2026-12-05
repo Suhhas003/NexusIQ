@@ -14,10 +14,20 @@ export interface User {
   created_at: string;
 }
 
+/** What an organization's committed data is made of (backend app.services.datamix). */
+export interface DataMix {
+  label: "empty" | "real" | "synthetic" | "real_sales_rebuilt_finance" | "mixed";
+  text: string;
+  detail: string | null;
+  real_kinds: string[];
+  synthetic_kinds: string[];
+}
+
 export interface OrgMembership {
   organization_id: string;
   organization_name: string;
   base_currency?: string;
+  data_mix?: DataMix | null;
   role: Role;
   permissions: string[];
 }

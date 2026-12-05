@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Request, status
 from sqlalchemy import func, select
 
+from app.services import datamix
 from app.api.deps import CurrentUser, DbSession
 from app.core.errors import AppError, conflict
 from app.core.rbac import Role, permissions_for
@@ -62,6 +63,7 @@ def me(user: CurrentUser, db: DbSession) -> MeResponse:
                 organization_id=m.organization_id,
                 organization_name=m.organization.name,
                 base_currency=m.organization.base_currency,
+                data_mix=datamix.data_mix(db, m.organization_id),
                 role=Role(m.role),
                 permissions=permissions_for(m.role),
             )
