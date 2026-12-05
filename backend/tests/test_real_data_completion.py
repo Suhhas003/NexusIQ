@@ -1,0 +1,100 @@
+"""Filling the gaps of a real retail dataset (adapters.complete) and loading it like a user upload.
+
+A tiny converted dataset in the adapters' output format is completed; the result must:
+* keep the real sales unchanged and flagged real, and flag every reconstructed file synthetic;
+* reconcile exactly in C1 (stock and cash roll-forwards, three-way and order-to-cash matching, conformance);
+* be plannable end to end, with the currency's default order cost.
+"""
+
+import json
+import uuid
+from datetime import date, timedelta
+
+import pandas as pd
+
+from app.models import Organization
+from app.services.adapters.complete import Assumptions, complete
+from app.services.adapters.load import load_dir
+from app.services.c1 import process
+from app.services.planner.problem import default_order_cost
+from tests.conftest import org_headers, register_and_login
+
+START = date(2024, 1, 1)
+
+
+def _toy(src):
+    src.mkdir()
+    (src / "manifest.json").write_text(json.dumps({
+        "dataset": "toy", "title": "Toy shop (test)", "licence": "test", "organization_currency": "GBP",
+        "organization_timezone": "Europe/London", "upload_order": []}), encoding="utf-8")
+    pd.DataFrame([["A1", "RED BAG LARGE", "", "6.00", "10.00", "unit"],
+                  ["A2", "RED BAG SMALL", "", "3.00", "5.00", "unit"],
+                  ["B1", "TEA CUP", "", "1.40", "2.00", "unit"]],
+                 columns=["sku", "name", "category", "unit_cost", "unit_price", "uom"]).to_csv(
+        src / "toy_products.csv", index=False)
+    pd.DataFrame([["C1", "Customer 1", "", "UK", ""], ["GUEST", "Guest customers", "", "", ""]],
+                 columns=["customer_code", "name", "segment", "region", "payment_terms_days"]).to_csv(
+        src / "toy_customers.csv", index=False)
+    rows, n = [], 0
+    for t in range(90):
+        d = (START + timedelta(days=t)).isoformat()
+        for cust in ("C1", "GUEST"):
+            n += 1
+            for sku, q in (("A1", 3 + t % 4), ("A2", 2 + (t * 7) % 5), ("B1", 40 if t == 50 else 1 + t % 2)):
+                rows.append([f"SO{n}", cust, sku, str(q), "10.00" if sku == "A1" else "5.00" if sku == "A2" else
+                             "2.00", "", d, "", "GBP"])
+    pd.DataFrame(rows, columns=["so_number", "customer_code", "sku", "quantity", "unit_price", "discount_pct",
+                                "order_date", "promised_date", "currency"]).to_csv(src / "toy_sales_orders.csv",
+                                                                                   index=False)
+
+
+def test_complete_and_reconcile(client, db_session_factory, tmp_path):
+    src, out = tmp_path / "toy", tmp_path / "toy_completed"
+    _toy(src)
+    m = complete(src, out, start=START, end=START + timedelta(days=90), top=3, a=Assumptions(n_suppliers=2))
+
+    kinds = {f["kind"]: f["synthetic"] for f in m["upload_order"]}
+    assert kinds["sales_orders"] is False and kinds["products"] is False and kinds["customers"] is False
+    assert all(kinds[k] for k in ("suppliers", "purchase_orders", "goods_receipts", "fulfilments", "invoices",
+                                  "payments", "inventory_snapshot", "cash_balance", "event_log"))
+    real = pd.read_csv(src / "toy_sales_orders.csv", dtype=str, keep_default_na=False)
+    done = pd.read_csv(out / "toy_sales_orders.csv", dtype=str, keep_default_na=False)
+    assert len(done) == len(real) and set(done["so_number"]) == set(real["so_number"])  # real sales kept as is
+    assert m["derived_links"]["substitute"] == {"A1": "A2", "A2": "A1"}  # same name family
+    assert m["reconstruction"]["expedited_lines"] >= 1  # the 40-unit spike on day 50 needed an expedite
+
+    owner = register_and_login(client)
+    r = client.post("/api/v1/organizations", json={"name": "Toy (real + reconstructed)", "base_currency": "GBP",
+                                                   "timezone": "Europe/London"}, headers=owner["headers"])
+    oid = r.json()["id"]
+    h = org_headers(owner, oid)
+    with db_session_factory() as db:
+        org = db.get(Organization, uuid.UUID(oid))
+        res = load_dir(db, org, None, out)
+    assert all(x["rejected"] == 0 for x in res)
+
+    j = client.post("/api/v1/reconciliation/runs", headers=h).json()
+    run = client.get(f"/api/v1/jobs/{j['id']}", headers=h).json()["result"]
+    assert run["balanced"] and run["exceptions"]["error"] == 0 and run["exceptions"]["warning"] == 0, run
+
+    j = client.post("/api/v1/plans/optimize", headers=h, json={"horizon_days": 28})
+    plan = client.get(f"/api/v1/jobs/{j.json()['id']}", headers=h).json()
+    assert plan["status"] == "succeeded", plan
+    p = client.get(f"/api/v1/plans/{plan['result']['plan_id']}", headers=h).json()
+    assert p["is_synthetic"]  # reconstructed inputs keep the SYNTHETIC label on the plan
+    st = next(a for a in p["result"]["alternatives"] if a["key"] == "balanced")["settings"]
+    assert st["order_cost"] == default_order_cost("GBP") == 10.0
+
+
+def test_erp_activity_names_are_recognised():
+    from datetime import UTC, datetime
+    from types import SimpleNamespace as NS
+
+    t = datetime(2018, 1, 1, tzinfo=UTC)
+    ev = [NS(case_id="c1", activity=a, timestamp=t + timedelta(hours=i), event_id=f"e{i}", process="P2P")
+          for i, a in enumerate(["Create Purchase Order Item", "Record Invoice Receipt", "Record Goods Receipt",
+                                 "Clear Invoice"])]
+    mined, findings = process.mine(NS(events=ev))
+    assert mined["processes"]["P2P"]["completed_cases"] == 1
+    assert [(f.details["earlier"], f.details["later"]) for f in findings] == [
+        ("Record Goods Receipt", "Receive Supplier Invoice")]

@@ -30,9 +30,10 @@ Creator = Annotated[OrgContext, Depends(require(Permission.DECISION_CREATE))]
 Factory = Annotated[sessionmaker, Depends(get_session_factory)]
 
 
-def _settings(body: OptimizeIn) -> pb.Settings:
+def _settings(body: OptimizeIn, org: Organization) -> pb.Settings:
+    oc = body.order_cost if body.order_cost is not None else pb.default_order_cost(org.base_currency)
     return pb.Settings(service_level=body.service_level, cash_buffer=body.cash_buffer, budget=body.budget,
-                       order_cost=body.order_cost, holding_rate=body.holding_rate,
+                       order_cost=oc, holding_rate=body.holding_rate,
                        shortage_penalty=body.shortage_penalty, cover_days=body.cover_days)
 
 
@@ -67,7 +68,7 @@ def inputs(db: DbSession, ctx: Reader, horizon_days: Annotated[int, Query(ge=14,
     org = db.get(Organization, ctx.org_id)
     body = OptimizeIn(horizon_days=horizon_days, demand_uplift=demand_uplift, min_cash=min_cash)
     p = _build(db, org, body)
-    return {**engine.inputs_summary(p, _settings(body)), "assumptions": p.assumptions, "warnings": p.warnings,
+    return {**engine.inputs_summary(p, _settings(body, org)), "assumptions": p.assumptions, "warnings": p.warnings,
             "excluded": p.excluded, "is_synthetic": p.is_synthetic}
 
 
@@ -88,7 +89,7 @@ def optimize(body: OptimizeIn, db: DbSession, ctx: Creator, tasks: BackgroundTas
         t0 = time.perf_counter()
         try:
             prob = _build(s, org, body)
-            content = engine.clean(engine.optimize(prob, _settings(body)))
+            content = engine.clean(engine.optimize(prob, _settings(body, org)))
         except Exception as e:
             s.rollback()
             pl = s.get(Plan, pid)

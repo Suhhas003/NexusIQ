@@ -64,6 +64,81 @@ To load a dataset:
 The currency is checked row by row. Loading a BRL file into an INR organization rejects every row; amounts are never
 converted.
 
+## Filling the gaps: real sales, reconstructed finance
+
+The retail datasets (Online Retail II, M5) have real products, customers, orders and prices, but no suppliers,
+purchase orders, receipts, stock counts, invoices, payments or cash. Without these, reconciliation, the planner and
+the decision workflow have nothing to work on. `complete` reconstructs that missing side from the real sales, under
+named assumptions, and keeps the two apart:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.services.adapters complete online_retail_ii --start 2011-03-01 --end 2011-12-01 --top 40
+.\.venv\Scripts\python.exe -m app.services.adapters complete m5 --start 2015-08-01 --end 2016-05-01 --top 40
+```
+
+It keeps the `--top` products by revenue in the window. The output goes to `data/converted/<dataset>_completed/`.
+
+| Part | Files | Flag | Source |
+|---|---|---|---|
+| Real | products, customers, sales orders | `is_synthetic = false` | the source (unit cost: the assumed margin above) |
+| Derived from real data | substitute and complement links on products | real file | substitute: same name family, closest price; complement: co-purchase lift ≥ 1.5 over ≥ 20 orders (not for M5, whose orders are whole store-days) |
+| Reconstructed | suppliers, purchase orders, goods receipts, shipments, invoices, payments, stock and cash snapshots, event log | `is_synthetic = true` | the rules below |
+
+**Reconstruction rules.** Every one is written into the manifest (`assumption_text`) with its parameters:
+
+- **Suppliers.** Products are spread over 4 suppliers by revenue rank, with lead times of 7, 10, 14 and 21 days and
+  payment terms of 30, 30, 45 and 60 days.
+- **Purchasing.** Each product is reviewed every 7 days and ordered up to (lead + review + 7 days) × the trailing
+  28-day mean of real demand, plus 1.65 × its daily standard deviation × √(lead + review). That is about 95 % cycle
+  service.
+- **Stockouts.** The real business shipped every real order. When the reconstructed stock would not cover one, an
+  expedited same-day purchase is recorded and counted. This covers 10 % of units for Online Retail II, whose single
+  wholesale orders reach 4,300 units, and 1.6 % for M5.
+- **Shipments and invoices.**
+  - Every real order line ships in full on the order day.
+  - Customer invoices are raised at shipment. Account customers pay after 30 days; guest and walk-in customers pay on
+    the day.
+  - Supplier invoices are raised at receipt and paid on their due date.
+- **Stock and cash.**
+  - Opening stock is each product's order-up-to level.
+  - Opening cash is 30 days of average purchase cost, raised if needed so that trade flows alone never fall below
+    the reserve.
+  - The reserve is 10 days of purchase cost.
+  - Closing stock and cash are exact roll-forwards, so C1 reconciles them.
+- **Not modelled:** operating expenses, wages, rent, tax, returns, damaged stock, short deliveries and discounts.
+
+Because the reconstructed files are flagged synthetic, every reconciliation, plan, outcome and report built on them
+carries the SYNTHETIC label. The demand, prices and customers in those results are real; the financial side is an
+assumption.
+
+### Loading into an organization
+
+```powershell
+.\.venv\Scripts\python.exe -m app.services.adapters load ..\data\converted\m5_completed --owner-email you@example.com --org-name "M5 Walmart CA_1 FOODS_3 (real sales, reconstructed finance)"
+```
+
+This creates the organization for an existing user, if that user has none of that name, with the manifest's
+currency and timezone. It then uploads and commits every file through the normal ingestion pipeline, in upload order,
+and runs C1 reconciliation.
+
+**Verification (2026-12-04, local PostgreSQL).**
+
+| Organization | Rows | Rejected | Reconciliation |
+|---|---|---|---|
+| Online Retail II, 2011-03-01 to 2011-12-01, top 40 products | 146,405 records; 34,228 real order lines from 3,168 real customers | 0 | ledger balanced; 0 errors, 0 warnings |
+| M5 CA_1 FOODS_3, 2015-08-01 to 2016-05-01, top 40 products | 26,847 records; 9,845 real order lines | 0 | ledger balanced; 0 errors, 0 warnings |
+
+On both, evidence readiness comes out CONDITIONAL and the planner finds a FEASIBLE plan.
+
+The planner's default admin cost per purchase-order line now follows the organization's currency: INR 1,000, USD
+12, GBP 10, EUR 10, BRL 60. Before this change it was 1,000 in every currency, which made ordering look far too
+expensive in GBP or USD.
+
+**ERP activity names.** C1 conformance recognises common SAP-style names for the reference steps, as used in BPI
+2019: Create Purchase Order Item, Record Invoice Receipt, Clear Invoice, and the O2C equivalents.
+
+The real-data experiments that use all of this are E7–E10 in [EXPERIMENTS.md](EXPERIMENTS.md).
+
 ## Mapping rules
 
 Values that are not in a source are not invented. When a template requires a missing field, the adapter fills it from
@@ -137,9 +212,9 @@ The full Olist data has 617 orders that were never handed to a carrier. C1 shoul
 ## Limitations
 
 - Unit costs are assumed (see above). Gross margin on these datasets is a sensitivity input, not a finding.
-- No dataset has stock counts, supplier master data or cash balances, so C1 inventory and cash roll-forwards and C2
-  readiness show those items as missing. That is the correct outcome for these sources. The synthetic company covers
-  them.
+- No dataset has stock counts, supplier master data or cash balances. Loaded as converted, C1 inventory and cash
+  roll-forwards and C2 readiness show those items as missing, which is the correct outcome for these sources. The
+  completed datasets fill them by reconstruction (above), labelled synthetic.
 - Online Retail II and M5 contain no receivables, shipments or payments, so their C1 runs cover sales only.
 - The BPI 2019 sample approximates, but does not equal, the variant frequencies of the full log.
 - Olist (CC BY-NC-SA) and M5 restrict commercial use. This project is academic.

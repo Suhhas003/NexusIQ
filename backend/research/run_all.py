@@ -5,7 +5,8 @@
     python -m research.run_all --only E1,E4     # a subset
     python -m research.run_all --scale smoke    # tiny sizes, for a quick check
 
-Results are SIMULATED on SYNTHETIC data with known ground truth; nothing here is a measured business result.
+E1-E6 are SIMULATED on SYNTHETIC data with known ground truth. E7-E10 use the real public datasets in the git-ignored
+data/converted/ (they report themselves as skipped when the data is absent); see docs/EXPERIMENTS.md for labels.
 """
 
 from __future__ import annotations
@@ -19,11 +20,13 @@ import warnings
 
 from research.common import RESULTS_DIR, ROOT
 from research.experiments import (e1_missingness, e2_reconciliation, e3_spillover, e4_cash, e5_disruption,
-                                  e6_outcomes)
+                                  e6_outcomes, e7_real_backtest, e8_real_p2p, e9_real_causal, e10_real_scale)
 from research.planning import POLICY_NAMES
 
 EXPERIMENTS = {"E1": e1_missingness, "E2": e2_reconciliation, "E3": e3_spillover, "E4": e4_cash,
-               "E5": e5_disruption, "E6": e6_outcomes}
+               "E5": e5_disruption, "E6": e6_outcomes, "E7": e7_real_backtest, "E8": e8_real_p2p,
+               "E9": e9_real_causal, "E10": e10_real_scale}
+SYNTHETIC = ("E1", "E2", "E3", "E4", "E5", "E6")
 
 ABLATIONS = [
     ("No financial reconciliation graph (C1)", "E2, E4",
@@ -39,13 +42,18 @@ ABLATIONS = [
 
 
 def render(results: list[dict], scale: str) -> str:
-    out = ["# NexusIQ — Research evaluation (Milestone 8)", "",
-           "> **Label: SIMULATED on SYNTHETIC data.** Every number below comes from seeded simulations of synthetic "
-           "worlds with known ground truth, run by `python -m research.run_all`. None of it is a measured business "
-           "result, and none of it should be quoted as real-world impact.", "",
-           f"Generated {results[0]['generated_at'] if results else ''} at scale `{scale}`. Raw results (every case, "
-           "every seed) are in [`docs/results/`](results/). Re-running the command reproduces them exactly on the "
-           "same software versions.", "",
+    out = ["# NexusIQ — Research evaluation", "",
+           "The evaluation has two parts, and every experiment states its data label.", "",
+           "* **Part A (E1–E6): SIMULATED on SYNTHETIC data.** Seeded simulations of synthetic worlds with known "
+           "ground truth, so accuracy can be measured. None of it is a measured business result.",
+           "* **Part B (E7–E10): REAL public data** (Online Retail II, M5, BPI Challenge 2019, Olist; see "
+           "[DATASETS.md](DATASETS.md)). Demand, prices, orders and events are real; where a dataset lacks costs, "
+           "suppliers, stock or cash, those are reconstructed under stated assumptions and say so. Real data has no "
+           "answer key for most questions, so Part B tests behaviour on real patterns, and accuracy only where the "
+           "data itself provides a reference (E8, E10).", "",
+           f"Generated {results[0]['generated_at'] if results else ''} at scale `{scale}` by `python -m "
+           "research.run_all`. Raw results (every case) are in [`docs/results/`](results/). Part A reproduces "
+           "exactly on the same software versions; Part B needs the downloaded datasets.", "",
            "## Baselines", "", "| Key | Baseline | Information it uses |", "|---|---|---|",
            "| B0 | Traditional BI | KPIs and reports only; it makes no recommendation, so its outcome is the status quo |",
            "| B1 | Predictive analytics | Demand forecast → order-up-to quantity; no optimiser, no cash view (E4); "
@@ -59,11 +67,19 @@ def render(results: list[dict], scale: str) -> str:
            "## Ablations", "", "| Module removed | Experiment | How it is removed |", "|---|---|---|"]
     out += [f"| {a} | {e} | {how} |" for a, e, how in ABLATIONS]
     out += ["", "## Summary of findings", ""]
-    for r in results:
-        out.append(f"**{r['key']} {r['title']}.** " + " ".join(r["findings"]))
-        out.append("")
+    for part, keys in (("Part A — synthetic, known ground truth", SYNTHETIC),
+                       ("Part B — real public data", tuple(k for k in EXPERIMENTS if k not in SYNTHETIC))):
+        rs = [r for r in results if r["key"] in keys]
+        if not rs:
+            continue
+        out += [f"### {part}", ""]
+        for r in rs:
+            out.append(f"**{r['key']} {r['title']}.** " + " ".join(r["findings"]))
+            out.append("")
     for r in results:
         out += ["", f"## {r['key']} — {r['title']}", "", f"*Question:* {r['question']}", "",
+                f"*Data label:* `{r.get('label', '')}`" + (f". *Status:* {r['status']}" if r.get("status", "ran")
+                                                            != "ran" else ""), "",
                 f"*Runtime:* {r['seconds']} s. *Parameters:* `{json.dumps(_short(r['params']))}`", ""]
         for t in r["tables"]:
             out += [f"**{t['title']}**", "", "| " + " | ".join(t["columns"]) + " |",
@@ -80,7 +96,9 @@ def render(results: list[dict], scale: str) -> str:
             "* Policies are compared on the same worlds and the same random demand and disruption draws (common "
             "random numbers); paired differences use the Wilcoxon signed-rank test.",
             "* Unfavourable results are reported as they come out; findings are generated from the numbers, not "
-            "written by hand.", ""]
+            "written by hand.",
+            "* Real-data experiments (Part B) have one realised history: their intervals describe variation across "
+            "products, origins or cases, not across repeated draws of the world.", ""]
     return "\n".join(out)
 
 

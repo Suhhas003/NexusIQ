@@ -56,6 +56,15 @@ class Supplier:
     sources: dict = field(default_factory=dict)
 
 
+# Default admin cost per purchase-order line when the user sets none, in the organization's currency (roughly the
+# same real cost; an assumption the user can override per plan). Other currencies fall back to the INR figure.
+DEFAULT_ORDER_COST = {"INR": 1000.0, "USD": 12.0, "GBP": 10.0, "EUR": 10.0, "BRL": 60.0}
+
+
+def default_order_cost(currency: str) -> float:
+    return DEFAULT_ORDER_COST.get((currency or "").upper(), DEFAULT_ORDER_COST["INR"])
+
+
 @dataclass
 class Settings:
     """What the decision maker sets. One alternative plan = one ``Settings``."""

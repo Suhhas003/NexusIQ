@@ -17,6 +17,7 @@ export interface User {
 export interface OrgMembership {
   organization_id: string;
   organization_name: string;
+  base_currency?: string;
   role: Role;
   permissions: string[];
 }

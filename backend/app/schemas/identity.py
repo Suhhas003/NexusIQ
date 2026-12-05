@@ -60,6 +60,7 @@ class UserOut(BaseModel):
 class OrgMembershipOut(BaseModel):
     organization_id: uuid.UUID
     organization_name: str
+    base_currency: str = "INR"
     role: Role
     permissions: list[str]
 

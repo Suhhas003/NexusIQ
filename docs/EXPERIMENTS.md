@@ -1,8 +1,11 @@
-# NexusIQ — Research evaluation (Milestone 8)
+# NexusIQ — Research evaluation
 
-> **Label: SIMULATED on SYNTHETIC data.** Every number below comes from seeded simulations of synthetic worlds with known ground truth, run by `python -m research.run_all`. None of it is a measured business result, and none of it should be quoted as real-world impact.
+The evaluation has two parts, and every experiment states its data label.
 
-Generated 2026-12-04T11:24:29+00:00 at scale `full`. Raw results (every case, every seed) are in [`docs/results/`](results/). Re-running the command reproduces them exactly on the same software versions.
+* **Part A (E1–E6): SIMULATED on SYNTHETIC data.** Seeded simulations of synthetic worlds with known ground truth, so accuracy can be measured. None of it is a measured business result.
+* **Part B (E7–E10): REAL public data** (Online Retail II, M5, BPI Challenge 2019, Olist; see [DATASETS.md](DATASETS.md)). Demand, prices, orders and events are real; where a dataset lacks costs, suppliers, stock or cash, those are reconstructed under stated assumptions and say so. Real data has no answer key for most questions, so Part B tests behaviour on real patterns, and accuracy only where the data itself provides a reference (E8, E10).
+
+Generated 2026-12-04T11:24:29+00:00 at scale `full` by `python -m research.run_all`. Raw results (every case) are in [`docs/results/`](results/). Part A reproduces exactly on the same software versions; Part B needs the downloaded datasets.
 
 ## Baselines
 
@@ -27,6 +30,8 @@ Generated 2026-12-04T11:24:29+00:00 at scale `full`. Raw results (every case, ev
 
 ## Summary of findings
 
+### Part A — synthetic, known ground truth
+
 **E1 Data-missingness stress.** Poor decisions over all cases: 81/300 without the evidence engine vs 22/300 with C2. C2 spent 245 on information per decision on average, against 900 for confirming every uncertain item. C2 abstained in 0 case(s): with acquirable items and a 7-day deadline, missing evidence leads to requests rather than abstention.
 
 **E2 Process-finance reconciliation.** C1 detected 30/30 injected defects above tolerance with the exact code and object; the 0.3 % invoice variance was detected in 0/3 companies (it is inside the 0.5 % matching tolerance by design). The altered stock count was flagged as disputed by C2 in 3/3 companies. Committing data after reconciliation made the evidence INSUFFICIENT in 3/3 companies (the reconciliation gate fails until reconciliation is re-run). Without C1 (ablation) none of these checks exist: detection is zero by construction and the planner reads the altered count as true.
@@ -39,10 +44,22 @@ Generated 2026-12-04T11:24:29+00:00 at scale `full`. Raw results (every case, ev
 
 **E6 Outcome verification.** The C5 20-run interval covered the 400-run difference in 139/150 estimates. Tampering detected in 100/100 edits of the record, cited artifacts or trail entries. Deleting the newest trail entry was detected in 20/20 trials, through the chain anchor (head hash and length) kept on the decision row. Before the anchor was added (first M8 run) this was 0/20. Deleting the newest entry and also moving the anchor back to match was detected in 0/10 trials: an attacker who can rewrite both tables consistently is not caught inside the database. Only a copy of the anchor held outside it (for example an exported DAR) would show it.
 
+### Part B — real public data
+
+**E7 Replenishment backtest on real demand.** Online Retail II (UK wholesaler, GBP): NexusIQ utility minus the reorder-point rule (B2) averaged -265 [-381, -150] per cell (9 wins, 26 losses). NexusIQ breached the reserve in 0/35 cells. The 8-week mean forecast had a weighted absolute error of 41% over 28 days. M5 Walmart store CA_1, FOODS_3 (USD): NexusIQ utility minus the reorder-point rule (B2) averaged 8 [-17, 33] per cell (26 wins, 9 losses). NexusIQ breached the reserve in 0/35 cells. The 8-week mean forecast had a weighted absolute error of 23% over 28 days. No policy breached the cash reserve in any cell, including B4, which ignores cash: with the assumed 30-60 day supplier terms almost no purchase is paid inside the 28-day horizon, so the cash constraint did not bind and E7 says nothing about liquidity (E4 does).
+
+**E8 Purchase-to-pay conformance on a real ERP log (BPI Challenge 2019).** NexusIQ reconstructed 5,035 real purchase-order items into 660 variants, recognising the SAP activity names through aliases. It flagged 11/11 items that violate their own matching policy (recall 100 %), but only 3.1 % of its 354 flags are violations under the item's policy: its single reference process treats 'invoice before goods receipt' as an error even where the company allows it. A policy-aware rule set (reading the item category) would be needed before using these flags for compliance on this kind of log.
+
+**E9 Price-cut effects on real sales.** M5 Walmart CA_1 FOODS_3 (weekly shelf prices): a price cut raised own sales in 1/1 products; 0/1 passed every automatic check (placebo, overlap, group sizes) and would carry the CAUSAL label once an analyst confirms the adjustment set. Online Retail II (per-order wholesale prices): a price cut raised own sales in 10/10 products; 10/10 passed every automatic check (placebo, overlap, group sizes) and would carry the CAUSAL label once an analyst confirms the adjustment set. 10 estimates are more than double the product's normal daily sales. On Online Retail II this is what wholesale price tiers produce (large orders get lower prices), not a promotion effect: the automatic checks pass, yet the estimates are almost certainly biased. Check-based labelling cannot detect this kind of reverse causation; only the analyst's confirmation step can. Without ground truth these results show whether the estimates are plausible and stable, not whether they are right; E3 measures accuracy on synthetic data with known effects.
+
+**E10 Real data at size: Olist order-to-cash, three months.** Three months of Olist (241,053 rows) loaded with 0 rejected rows in 1.4 min, and reconciliation with process mining took 1.5 min on a temporary SQLite database; peak process memory was 2,617 MB. C1 reported 88 orders as billed but not shipped; 88 of the 88 known cases were found, 0 missed and 0 reported without being expected. Peak memory (2,617 MB) is above the 512 MB of Render's free instance: a dataset of this size needs a larger instance or a smaller upload window.
+
 
 ## E1 — Data-missingness stress
 
 *Question:* Does evidence readiness with value of information reduce poor decisions, and when does it abstain?
+
+*Data label:* `SIMULATED_ON_SYNTHETIC_DATA`
 
 *Runtime:* 53.7 s. *Parameters:* `{"missingness_levels": [0.0, 0.25, 0.5, 0.75, 1.0], "cases_per_level": 60, "horizon_days": 42, "voi_threshold": 500.0, "deadline_days": 7, "ablation_defaults": {"lead_time": 7, "payment_terms": 30, "stock": 0}, "poor_decision": "regret above 10% of the best utility, or a reserve breach", "acquire_all_cost": 900}`
 
@@ -97,6 +114,8 @@ Generated 2026-12-04T11:24:29+00:00 at scale `full`. Raw results (every case, ev
 ## E2 — Process-finance reconciliation
 
 *Question:* Do the ledger and graph validators detect inconsistent P2P/O2C/ledger values and stop invalid recommendations?
+
+*Data label:* `SIMULATED_ON_SYNTHETIC_DATA`
 
 *Runtime:* 56.5 s. *Parameters:* `{"generator_seeds": [42, 43, 44], "database": "temporary SQLite, real ingestion + reconciliation pipeline"}`
 
@@ -159,6 +178,8 @@ Generated 2026-12-04T11:24:29+00:00 at scale `full`. Raw results (every case, ev
 ## E3 — Cross-product intervention (spillovers)
 
 *Question:* Does portfolio evaluation capture the net category impact better than a single-item scenario?
+
+*Data label:* `SIMULATED_ON_SYNTHETIC_DATA`
 
 *Runtime:* 440.5 s. *Parameters:* `{"effect_grid": {"target": [0.15, 0.45], "substitute": [-0.4, -0.15, 0.0], "complement": [0.0, 0.3]}, "seeds": [31, 32, 33], "stores": 40, "weeks": 52, "confounding": 1.0, "discount": 0.1, "decision_rule": "promote if median net margin change > 0", "unit": "margin change per store-week"}`
 
@@ -238,6 +259,8 @@ Generated 2026-12-04T11:24:29+00:00 at scale `full`. Raw results (every case, ev
 
 *Question:* Do plans keep the minimum cash reserve while meeting service goals?
 
+*Data label:* `SIMULATED_ON_SYNTHETIC_DATA`
+
 *Runtime:* 259.3 s. *Parameters:* `{"grid": {"cash_level": [0.4, 0.8, 1.4], "payables": [0.0, 0.6], "timing": [["favourable", 7, 1.5], ["unfavourable", 21, 0.5]]}, "seeds": [11, 12, 13], "runs_per_world": 8, "items": 4, "horizon_days": 28, "scenario": "base (Poisson demand noise only)"}`
 
 **All 36 worlds: mean over worlds (95 % CI)**
@@ -305,6 +328,8 @@ Generated 2026-12-04T11:24:29+00:00 at scale `full`. Raw results (every case, ev
 
 *Question:* Does replanning improve plan feasibility and utility when execution deviates?
 
+*Data label:* `SIMULATED_ON_SYNTHETIC_DATA`
+
 *Runtime:* 48.4 s. *Parameters:* `{"seeds": [21, 22, 23, 24, 25, 26], "runs_per_scenario": 5, "scenarios": ["base", "supplier_delay", "partial_delivery", "order_rejected", "late_collection", "demand_surge", "combined", "random_mix"], "cash_level": 1.0, "payables": 0.4, "items": 4, "horizon_days": 28, "replanning": "up to 3 replans per run, CP-SAT work limit 3 per replan (C4 simulator)"}`
 
 **NexusIQ plan: as planned vs with replanning (paired, same draws)**
@@ -350,6 +375,8 @@ Generated 2026-12-04T11:24:29+00:00 at scale `full`. Raw results (every case, ev
 ## E6 — Outcome verification
 
 *Question:* Does the decision ledger record and assess outcomes accurately?
+
+*Data label:* `SIMULATED_ON_SYNTHETIC_DATA`
 
 *Runtime:* 14.0 s. *Parameters:* `{"part_a": {"seeds": [61, 62, 63, 64, 65], "replications": 10, "scenarios": ["base", "combined", "random_mix"], "runs_per_estimate": 20, "truth_runs": 400, "decision": "NexusIQ recommended plan", "baseline": "B2 reorder point"}, "part_b": {"record_value_trials": 40, "database": "temporary SQLite; tampering by direct SQL"}}`
 
@@ -414,8 +441,227 @@ Generated 2026-12-04T11:24:29+00:00 at scale `full`. Raw results (every case, ev
 * Outcomes are simulated on synthetic worlds; observed outcomes on real data cannot be scored against a known truth.
 * Tampering is simulated inside one database; an attacker who can also rewrite hashes consistently is out of scope without an external anchor.
 
+## E7 — Replenishment backtest on real demand
+
+*Question:* Played against the demand that really happened, do NexusIQ plans beat the baselines and keep the cash reserve?
+
+*Data label:* `REAL_DEMAND_AND_PRICES__ASSUMED_COSTS_AND_CASH`
+
+*Runtime:* 37.6 s. *Parameters:* `{"datasets": ["online_retail_ii_completed", "m5_completed"], "history_days": 56, "horizon_days": 28, "origin_step_days": 28, "product_groups": 5, "cash_levels": {"tight": 0.4}, "order_cost_per_line": "app default for the currency"}`
+
+**Online Retail II (UK wholesaler, GBP): policies on real demand (35 cells = origins x product groups)**
+
+| Policy | Utility | Profit | Fill rate | Cells breaching reserve | Mean largest shortfall |
+|---|---|---|---|---|---|
+| B0 Traditional BI (no recommendation) | 12,059 [10,923, 13,195] | 12,059 [10,923, 13,195] | 42.3 % [38.5 %, 46.2 %] | 0 % [0 %, 10 %] | 0 |
+| B1 Predictive only (forecast order-up-to) | 14,166 [12,851, 15,481] | 14,166 [12,851, 15,481] | 70.4 % [65.2 %, 75.7 %] | 0 % [0 %, 10 %] | 0 |
+| B2 Rule-based (reorder point) | 14,708 [13,338, 16,078] | 14,708 [13,338, 16,078] | 77.1 % [71.6 %, 82.5 %] | 0 % [0 %, 10 %] | 0 |
+| B4 Process-only optimiser (no financial constraints) | 14,457 [13,132, 15,782] | 14,457 [13,132, 15,782] | 73.7 % [68.4 %, 79.0 %] | 0 % [0 %, 10 %] | 0 |
+| NexusIQ full (reconciled cash state) | 14,443 [13,116, 15,770] | 14,443 [13,116, 15,770] | 73.5 % [68.2 %, 78.7 %] | 0 % [0 %, 10 %] | 0 |
+
+*Utility = profit - 5 x largest shortfall below the reserve. Profit uses assumed costs.*
+
+**M5 Walmart store CA_1, FOODS_3 (USD): policies on real demand (35 cells = origins x product groups)**
+
+| Policy | Utility | Profit | Fill rate | Cells breaching reserve | Mean largest shortfall |
+|---|---|---|---|---|---|
+| B0 Traditional BI (no recommendation) | 4,487 [4,156, 4,819] | 4,487 [4,156, 4,819] | 50.7 % [48.8 %, 52.6 %] | 0 % [0 %, 10 %] | 0 |
+| B1 Predictive only (forecast order-up-to) | 5,054 [4,679, 5,429] | 5,054 [4,679, 5,429] | 87.2 % [85.0 %, 89.3 %] | 0 % [0 %, 10 %] | 0 |
+| B2 Rule-based (reorder point) | 5,203 [4,821, 5,586] | 5,203 [4,821, 5,586] | 90.9 % [89.1 %, 92.7 %] | 0 % [0 %, 10 %] | 0 |
+| B4 Process-only optimiser (no financial constraints) | 5,210 [4,834, 5,586] | 5,210 [4,834, 5,586] | 89.1 % [87.3 %, 91.0 %] | 0 % [0 %, 10 %] | 0 |
+| NexusIQ full (reconciled cash state) | 5,212 [4,836, 5,587] | 5,212 [4,836, 5,587] | 89.2 % [87.3 %, 91.1 %] | 0 % [0 %, 10 %] | 0 |
+
+*Utility = profit - 5 x largest shortfall below the reserve. Profit uses assumed costs.*
+
+**Paired utility difference on real demand**
+
+| Data | Comparison | Cash | Mean [95 % CI] | Wins/losses/ties | Wilcoxon p |
+|---|---|---|---|---|---|
+| Online Retail II (UK wholesaler, GBP) | NexusIQ - B2 | tight | -265 [-381, -150] | 9/26/0 | 0.000 |
+| Online Retail II (UK wholesaler, GBP) | NexusIQ - B1 | tight | 277 [190, 364] | 32/3/0 | 0.000 |
+| Online Retail II (UK wholesaler, GBP) | NexusIQ - B4 | tight | -14 [-40, 12] | 10/16/9 | 0.261 |
+| M5 Walmart store CA_1, FOODS_3 (USD) | NexusIQ - B2 | tight | 8 [-17, 33] | 26/9/0 | 0.021 |
+| M5 Walmart store CA_1, FOODS_3 (USD) | NexusIQ - B1 | tight | 158 [136, 180] | 35/0/0 | 0.000 |
+| M5 Walmart store CA_1, FOODS_3 (USD) | NexusIQ - B4 | tight | 2 [-0, 4] | 7/13/15 | 0.399 |
+
+*Findings:*
+
+* Online Retail II (UK wholesaler, GBP): NexusIQ utility minus the reorder-point rule (B2) averaged -265 [-381, -150] per cell (9 wins, 26 losses). NexusIQ breached the reserve in 0/35 cells. The 8-week mean forecast had a weighted absolute error of 41% over 28 days.
+* M5 Walmart store CA_1, FOODS_3 (USD): NexusIQ utility minus the reorder-point rule (B2) averaged 8 [-17, 33] per cell (26 wins, 9 losses). NexusIQ breached the reserve in 0/35 cells. The 8-week mean forecast had a weighted absolute error of 23% over 28 days.
+* No policy breached the cash reserve in any cell, including B4, which ignores cash: with the assumed 30-60 day supplier terms almost no purchase is paid inside the 28-day horizon, so the cash constraint did not bind and E7 says nothing about liquidity (E4 does).
+
+*Limitations:*
+
+* Demand and selling prices are real; unit costs, lead times, payment terms, opening stock and cash are assumptions (docs/DATASETS.md), so profits are not the real firms' profits.
+* Plans are played once against the realised demand (no noise draws): one history per origin. Origins 28 days apart overlap in their 8-week history, so cells are not fully independent.
+* Lost sales are counted when the plan's stock runs out; the real firms did ship those orders.
+* Admin cost per order line is the app's default for the currency (GBP 10, USD 12), an assumption; it trades off order frequency against stock.
+* B3 is omitted: without real open payables and receivables it is identical to NexusIQ here.
+
+## E8 — Purchase-to-pay conformance on a real ERP log (BPI Challenge 2019)
+
+*Question:* On a real purchasing log, what does process reconstruction find, and how do its conformance flags compare with each item's own matching policy?
+
+*Data label:* `REAL_DATA`
+
+*Runtime:* 72.7 s. *Parameters:* `{"sample": "every 50th purchase-order item (adapter default)", "scale": "full"}`
+
+**Process reconstruction (NexusIQ C1 on the real log)**
+
+| Measure | Value |
+|---|---|
+| Purchase-order items (cases) | 5,035 |
+| Events | 30,693 |
+| Distinct activities | 33 |
+| Variants (PM4Py) | 660 |
+| Cases covered by the 10 most frequent variants | 60.3 % |
+| Cases ending with payment (Clear Invoice) | 3,639 |
+| Median case duration (days) | 63.7 |
+| Load through the ingestion pipeline (s) | 54.1 |
+| Reconstruction and conformance (s) | 12.8 |
+| Peak process memory (MB) | 443 |
+| Rows rejected on load | 0 |
+
+**Invoice before goods receipt, by the item's matching policy**
+
+| Item category | Items | Invoice recorded before GR (from the log) | Flagged by NexusIQ (GR before invoice rule) | Real violations under the item's policy |
+|---|---|---|---|---|
+| 2-way match | 21 | 61.9 % [40.9 %, 79.2 %] | 61.9 % [40.9 %, 79.2 %] | 0 |
+| 3-way match, invoice after GR | 314 | 0.0 % [0.0 %, 1.2 %] | 0.0 % [0.0 %, 1.2 %] | 0 |
+| 3-way match, invoice before GR | 4400 | 7.6 % [6.8 %, 8.4 %] | 7.6 % [6.8 %, 8.4 %] | 11 |
+| Consignment | 300 | 0.0 % [0.0 %, 1.3 %] | 0.0 % [0.0 %, 1.3 %] | 0 |
+
+*Real violations: invoice before GR for 'invoice after GR' items; clearing before GR for 'invoice before GR' items.*
+
+**NexusIQ flags against the items' own policies**
+
+| Measure | Value |
+|---|---|
+| Items with a real violation | 11 |
+| Items NexusIQ flagged (any rule) | 354 |
+| Recall: real violations flagged | 100.0 % [74.1 %, 100.0 %] |
+| Precision: flags that are real violations | 3.1 % [1.7 %, 5.5 %] |
+| Flags on 'invoice before GR' items whose invoice came first (allowed by policy) | 333 |
+| Items flagged for clearing an invoice that was never recorded | 8 |
+
+*Findings:*
+
+* NexusIQ reconstructed 5,035 real purchase-order items into 660 variants, recognising the SAP activity names through aliases.
+* It flagged 11/11 items that violate their own matching policy (recall 100 %), but only 3.1 % of its 354 flags are violations under the item's policy: its single reference process treats 'invoice before goods receipt' as an error even where the company allows it.
+* A policy-aware rule set (reading the item category) would be needed before using these flags for compliance on this kind of log.
+
+*Limitations:*
+
+* A deterministic sample (every 50th item) of the 251,734 items, not the full log.
+* Item categories describe the intended policy; the 'real violation' rules above are our reading of the BPI 2019 documentation, applied to first occurrences of each activity.
+* Amounts are not in the converted log, so value-based checks (price and quantity matching) are not tested.
+
+## E9 — Price-cut effects on real sales
+
+*Question:* On real price variation, do C3 estimates pass their own checks and show the expected sign?
+
+*Data label:* `REAL_DATA__NO_GROUND_TRUTH`
+
+*Runtime:* 80.7 s. *Parameters:* `{"products_per_dataset": 10, "price_cut_threshold": 0.05, "adjustment": ["weekday", "trend"]}`
+
+**C3 on real price cuts (target product, double ML)**
+
+| Data | Products | Placebo test passed | Overlap passed | Would be CAUSAL if confirmed | Price cut raises own sales | 95 % CI excludes 0 | Effect / baseline sales | |naive - DML| / baseline |
+|---|---|---|---|---|---|---|---|---|
+| M5 Walmart CA_1 FOODS_3 (weekly shelf prices) | 1 | 100 % [21 %, 100 %] | 0 % [0 %, 79 %] | 0 % [0 %, 79 %] | 100 % [21 %, 100 %] | 0 % [0 %, 79 %] | 95 % [95 %, 95 %] | 16 % [16 %, 16 %] |
+| Online Retail II (per-order wholesale prices) | 10 | 100 % [72 %, 100 %] | 100 % [72 %, 100 %] | 100 % [72 %, 100 %] | 100 % [72 %, 100 %] | 100 % [72 %, 100 %] | 435 % [247 %, 623 %] | 34 % [14 %, 53 %] |
+
+*No ground truth: these are checks of behaviour. Products are the app's own candidates.*
+
+**Per product**
+
+| Data | SKU | Price-cut days | Mean cut | Placebo | Overlap | DML effect, units/day [95 % CI] | Naive | Baseline units/day | App label |
+|---|---|---|---|---|---|---|---|---|---|
+| m5 | FOODS_3_592 | 59 | 7 % | pass | fail | 3.78 [-4.07, 11.62] | 3.15 | 3.97 | PREDICTIVE_ESTIMATE |
+| online | 22178 | 102 | 13 % | pass | pass | 56.66 [13.95, 99.37] | 41.08 | 50.01 | PREDICTIVE_ESTIMATE |
+| online | 85099B | 91 | 10 % | pass | pass | 167.95 [123.17, 212.73] | 183.15 | 71.31 | PREDICTIVE_ESTIMATE |
+| online | 22423 | 87 | 10 % | pass | pass | 28.67 [19.14, 38.21] | 34.59 | 21.60 | PREDICTIVE_ESTIMATE |
+| online | 85099F | 68 | 12 % | pass | pass | 105.99 [75.28, 136.70] | 98.37 | 15.81 | PREDICTIVE_ESTIMATE |
+| online | 22386 | 64 | 11 % | pass | pass | 125.16 [90.99, 159.34] | 120.69 | 32.40 | PREDICTIVE_ESTIMATE |
+| online | 21137 | 62 | 9 % | pass | pass | 50.75 [33.54, 67.95] | 48.91 | 5.61 | PREDICTIVE_ESTIMATE |
+| online | 22197 | 62 | 11 % | pass | pass | 211.72 [104.45, 318.98] | 205.22 | 93.92 | PREDICTIVE_ESTIMATE |
+| online | 85099C | 62 | 10 % | pass | pass | 86.57 [68.41, 104.74] | 86.21 | 17.23 | PREDICTIVE_ESTIMATE |
+| online | 23284 | 56 | 12 % | pass | pass | 54.77 [31.22, 78.33] | 49.73 | 8.13 | PREDICTIVE_ESTIMATE |
+| online | 23084 | 55 | 12 % | pass | pass | 267.43 [148.54, 386.32] | 220.12 | 52.92 | PREDICTIVE_ESTIMATE |
+
+*Findings:*
+
+* M5 Walmart CA_1 FOODS_3 (weekly shelf prices): a price cut raised own sales in 1/1 products; 0/1 passed every automatic check (placebo, overlap, group sizes) and would carry the CAUSAL label once an analyst confirms the adjustment set.
+* Online Retail II (per-order wholesale prices): a price cut raised own sales in 10/10 products; 10/10 passed every automatic check (placebo, overlap, group sizes) and would carry the CAUSAL label once an analyst confirms the adjustment set.
+* 10 estimates are more than double the product's normal daily sales. On Online Retail II this is what wholesale price tiers produce (large orders get lower prices), not a promotion effect: the automatic checks pass, yet the estimates are almost certainly biased. Check-based labelling cannot detect this kind of reverse causation; only the analyst's confirmation step can.
+* Without ground truth these results show whether the estimates are plausible and stable, not whether they are right; E3 measures accuracy on synthetic data with known effects.
+
+*Limitations:*
+
+* Online Retail II prices vary with order size (wholesale price tiers), so 'price-cut days' partly reflect large orders: reverse causation that weekday and trend cannot remove. Its estimates are expected to be biased upward.
+* M5 prices are weekly shelf prices of one store; promotions may coincide with unrecorded displays or flyers.
+* Substitute and complement links on Online Retail II are derived from product names and co-purchase (docs/DATASETS.md); M5 has none.
+
+## E10 — Real data at size: Olist order-to-cash, three months
+
+*Question:* Does the whole C1 pipeline run on a full real dataset, at what cost, and does it find the orders known to be billed but never shipped?
+
+*Data label:* `REAL_DATA`
+
+*Runtime:* 176.4 s. *Parameters:* `{"dataset": "olist", "window": ["2018-01-01", "2018-04-01"], "folder": "data/converted/olist_3m"}`
+
+**Scale and cost (temporary SQLite database, this machine)**
+
+| Measure | Value |
+|---|---|
+| Rows uploaded | 241,053 |
+| Files | 7 |
+| Rows rejected | 0 |
+| Upload, validate and commit (min) | 1.4 |
+| Ledger, reconciliation and process mining (min) | 1.5 |
+| Journal entries | 85,253 |
+| Ledger balanced | yes |
+| Peak process memory after load (MB) | 1,338 |
+| Peak process memory after reconciliation (MB) | 2,617 |
+
+**Known defect: orders billed but never handed to a carrier**
+
+| Measure | Value |
+|---|---|
+| Expected from the converted files | 88 |
+| Reported by C1 as billing_variance | 88 |
+| Found and expected | 88 |
+| Reported but not expected | 0 |
+| Expected but missed | 0 |
+| Recall | 100.0 % [95.8 %, 100.0 %] |
+| Precision | 100.0 % [95.8 %, 100.0 %] |
+
+**All reconciliation exceptions in the window**
+
+| Check | Code | Severity | Count |
+|---|---|---|---|
+| payments | overpayment | error | 95 |
+| order_to_cash | billing_variance | error | 88 |
+| payments | overdue_receivable | warning | 34 |
+| inventory_rollforward | insufficient_snapshots | warning | 1 |
+| cash_rollforward | insufficient_snapshots | warning | 1 |
+| order_to_cash | open_sales_orders | info | 1 |
+
+*Findings:*
+
+* Three months of Olist (241,053 rows) loaded with 0 rejected rows in 1.4 min, and reconciliation with process mining took 1.5 min on a temporary SQLite database; peak process memory was 2,617 MB.
+* C1 reported 88 orders as billed but not shipped; 88 of the 88 known cases were found, 0 missed and 0 reported without being expected.
+* Peak memory (2,617 MB) is above the 512 MB of Render's free instance: a dataset of this size needs a larger instance or a smaller upload window.
+
+*Limitations:*
+
+* A three-month window, not the full 1.1 million rows; time and memory for the full set were not measured.
+* Timings are from one run on a Windows laptop with SQLite; PostgreSQL and other hardware will differ.
+* Peak memory is that of the whole experiment process, including the test web app and libraries.
+
 ## Statistical reporting
 
 * Intervals are t-based 95 % confidence intervals of the mean over worlds or cases (the unit of analysis), and Wilson intervals for proportions.
 * Policies are compared on the same worlds and the same random demand and disruption draws (common random numbers); paired differences use the Wilcoxon signed-rank test.
 * Unfavourable results are reported as they come out; findings are generated from the numbers, not written by hand.
+* Real-data experiments (Part B) have one realised history: their intervals describe variation across products, origins or cases, not across repeated draws of the world.

@@ -1,0 +1,173 @@
+{
+ "key": "E8",
+ "title": "Purchase-to-pay conformance on a real ERP log (BPI Challenge 2019)",
+ "question": "On a real purchasing log, what does process reconstruction find, and how do its conformance flags compare with each item's own matching policy?",
+ "label": "REAL_DATA",
+ "status": "ran",
+ "params": {
+  "sample": "every 50th purchase-order item (adapter default)",
+  "scale": "full"
+ },
+ "tables": [
+  {
+   "title": "Process reconstruction (NexusIQ C1 on the real log)",
+   "columns": [
+    "Measure",
+    "Value"
+   ],
+   "rows": [
+    [
+     "Purchase-order items (cases)",
+     "5,035"
+    ],
+    [
+     "Events",
+     "30,693"
+    ],
+    [
+     "Distinct activities",
+     33
+    ],
+    [
+     "Variants (PM4Py)",
+     "660"
+    ],
+    [
+     "Cases covered by the 10 most frequent variants",
+     "60.3 %"
+    ],
+    [
+     "Cases ending with payment (Clear Invoice)",
+     "3,639"
+    ],
+    [
+     "Median case duration (days)",
+     "63.7"
+    ],
+    [
+     "Load through the ingestion pipeline (s)",
+     "54.1"
+    ],
+    [
+     "Reconstruction and conformance (s)",
+     "12.8"
+    ],
+    [
+     "Peak process memory (MB)",
+     "443"
+    ],
+    [
+     "Rows rejected on load",
+     0
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "Invoice before goods receipt, by the item's matching policy",
+   "columns": [
+    "Item category",
+    "Items",
+    "Invoice recorded before GR (from the log)",
+    "Flagged by NexusIQ (GR before invoice rule)",
+    "Real violations under the item's policy"
+   ],
+   "rows": [
+    [
+     "2-way match",
+     21,
+     "61.9 % [40.9 %, 79.2 %]",
+     "61.9 % [40.9 %, 79.2 %]",
+     0
+    ],
+    [
+     "3-way match, invoice after GR",
+     314,
+     "0.0 % [0.0 %, 1.2 %]",
+     "0.0 % [0.0 %, 1.2 %]",
+     0
+    ],
+    [
+     "3-way match, invoice before GR",
+     4400,
+     "7.6 % [6.8 %, 8.4 %]",
+     "7.6 % [6.8 %, 8.4 %]",
+     11
+    ],
+    [
+     "Consignment",
+     300,
+     "0.0 % [0.0 %, 1.3 %]",
+     "0.0 % [0.0 %, 1.3 %]",
+     0
+    ]
+   ],
+   "note": "Real violations: invoice before GR for 'invoice after GR' items; clearing before GR for 'invoice before GR' items."
+  },
+  {
+   "title": "NexusIQ flags against the items' own policies",
+   "columns": [
+    "Measure",
+    "Value"
+   ],
+   "rows": [
+    [
+     "Items with a real violation",
+     11
+    ],
+    [
+     "Items NexusIQ flagged (any rule)",
+     354
+    ],
+    [
+     "Recall: real violations flagged",
+     "100.0 % [74.1 %, 100.0 %]"
+    ],
+    [
+     "Precision: flags that are real violations",
+     "3.1 % [1.7 %, 5.5 %]"
+    ],
+    [
+     "Flags on 'invoice before GR' items whose invoice came first (allowed by policy)",
+     333
+    ],
+    [
+     "Items flagged for clearing an invoice that was never recorded",
+     8
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "findings": [
+  "NexusIQ reconstructed 5,035 real purchase-order items into 660 variants, recognising the SAP activity names through aliases.",
+  "It flagged 11/11 items that violate their own matching policy (recall 100 %), but only 3.1 % of its 354 flags are violations under the item's policy: its single reference process treats 'invoice before goods receipt' as an error even where the company allows it.",
+  "A policy-aware rule set (reading the item category) would be needed before using these flags for compliance on this kind of log."
+ ],
+ "limitations": [
+  "A deterministic sample (every 50th item) of the 251,734 items, not the full log.",
+  "Item categories describe the intended policy; the 'real violation' rules above are our reading of the BPI 2019 documentation, applied to first occurrences of each activity.",
+  "Amounts are not in the converted log, so value-based checks (price and quantity matching) are not tested."
+ ],
+ "raw": {
+  "truth_counts": {
+   "3-way match, invoice before GR": 4400,
+   "3-way match, invoice after GR": 314,
+   "Consignment": 300,
+   "2-way match": 21
+  },
+  "flags_by_rule": {
+   "Record Goods Receipt -> Receive Supplier Invoice": 346,
+   "Receive Supplier Invoice -> Pay Supplier Invoice": 8
+  },
+  "tp": 11,
+  "fp": 343,
+  "fn": 0
+ },
+ "seconds": 72.7,
+ "generated_at": "2026-12-04T13:15:32+00:00",
+ "environment": {
+  "python": "3.12.10",
+  "platform": "Windows-11"
+ }
+}

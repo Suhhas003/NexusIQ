@@ -1,0 +1,4006 @@
+{
+ "key": "E7",
+ "title": "Replenishment backtest on real demand",
+ "question": "Played against the demand that really happened, do NexusIQ plans beat the baselines and keep the cash reserve?",
+ "label": "REAL_DEMAND_AND_PRICES__ASSUMED_COSTS_AND_CASH",
+ "status": "ran",
+ "params": {
+  "datasets": [
+   "online_retail_ii_completed",
+   "m5_completed"
+  ],
+  "history_days": 56,
+  "horizon_days": 28,
+  "origin_step_days": 28,
+  "product_groups": 5,
+  "cash_levels": {
+   "tight": 0.4
+  },
+  "policies": {
+   "B0": "B0 Traditional BI (no recommendation)",
+   "B1": "B1 Predictive only (forecast order-up-to)",
+   "B2": "B2 Rule-based (reorder point)",
+   "B4": "B4 Process-only optimiser (no financial constraints)",
+   "NexusIQ": "NexusIQ full (reconciled cash state)"
+  },
+  "order_cost_per_line": "app default for the currency"
+ },
+ "tables": [
+  {
+   "title": "Online Retail II (UK wholesaler, GBP): policies on real demand (35 cells = origins x product groups)",
+   "columns": [
+    "Policy",
+    "Utility",
+    "Profit",
+    "Fill rate",
+    "Cells breaching reserve",
+    "Mean largest shortfall"
+   ],
+   "rows": [
+    [
+     "B0 Traditional BI (no recommendation)",
+     "12,059 [10,923, 13,195]",
+     "12,059 [10,923, 13,195]",
+     "42.3 % [38.5 %, 46.2 %]",
+     "0 % [0 %, 10 %]",
+     "0"
+    ],
+    [
+     "B1 Predictive only (forecast order-up-to)",
+     "14,166 [12,851, 15,481]",
+     "14,166 [12,851, 15,481]",
+     "70.4 % [65.2 %, 75.7 %]",
+     "0 % [0 %, 10 %]",
+     "0"
+    ],
+    [
+     "B2 Rule-based (reorder point)",
+     "14,708 [13,338, 16,078]",
+     "14,708 [13,338, 16,078]",
+     "77.1 % [71.6 %, 82.5 %]",
+     "0 % [0 %, 10 %]",
+     "0"
+    ],
+    [
+     "B4 Process-only optimiser (no financial constraints)",
+     "14,457 [13,132, 15,782]",
+     "14,457 [13,132, 15,782]",
+     "73.7 % [68.4 %, 79.0 %]",
+     "0 % [0 %, 10 %]",
+     "0"
+    ],
+    [
+     "NexusIQ full (reconciled cash state)",
+     "14,443 [13,116, 15,770]",
+     "14,443 [13,116, 15,770]",
+     "73.5 % [68.2 %, 78.7 %]",
+     "0 % [0 %, 10 %]",
+     "0"
+    ]
+   ],
+   "note": "Utility = profit - 5 x largest shortfall below the reserve. Profit uses assumed costs."
+  },
+  {
+   "title": "M5 Walmart store CA_1, FOODS_3 (USD): policies on real demand (35 cells = origins x product groups)",
+   "columns": [
+    "Policy",
+    "Utility",
+    "Profit",
+    "Fill rate",
+    "Cells breaching reserve",
+    "Mean largest shortfall"
+   ],
+   "rows": [
+    [
+     "B0 Traditional BI (no recommendation)",
+     "4,487 [4,156, 4,819]",
+     "4,487 [4,156, 4,819]",
+     "50.7 % [48.8 %, 52.6 %]",
+     "0 % [0 %, 10 %]",
+     "0"
+    ],
+    [
+     "B1 Predictive only (forecast order-up-to)",
+     "5,054 [4,679, 5,429]",
+     "5,054 [4,679, 5,429]",
+     "87.2 % [85.0 %, 89.3 %]",
+     "0 % [0 %, 10 %]",
+     "0"
+    ],
+    [
+     "B2 Rule-based (reorder point)",
+     "5,203 [4,821, 5,586]",
+     "5,203 [4,821, 5,586]",
+     "90.9 % [89.1 %, 92.7 %]",
+     "0 % [0 %, 10 %]",
+     "0"
+    ],
+    [
+     "B4 Process-only optimiser (no financial constraints)",
+     "5,210 [4,834, 5,586]",
+     "5,210 [4,834, 5,586]",
+     "89.1 % [87.3 %, 91.0 %]",
+     "0 % [0 %, 10 %]",
+     "0"
+    ],
+    [
+     "NexusIQ full (reconciled cash state)",
+     "5,212 [4,836, 5,587]",
+     "5,212 [4,836, 5,587]",
+     "89.2 % [87.3 %, 91.1 %]",
+     "0 % [0 %, 10 %]",
+     "0"
+    ]
+   ],
+   "note": "Utility = profit - 5 x largest shortfall below the reserve. Profit uses assumed costs."
+  },
+  {
+   "title": "Paired utility difference on real demand",
+   "columns": [
+    "Data",
+    "Comparison",
+    "Cash",
+    "Mean [95 % CI]",
+    "Wins/losses/ties",
+    "Wilcoxon p"
+   ],
+   "rows": [
+    [
+     "Online Retail II (UK wholesaler, GBP)",
+     "NexusIQ - B2",
+     "tight",
+     "-265 [-381, -150]",
+     "9/26/0",
+     "0.000"
+    ],
+    [
+     "Online Retail II (UK wholesaler, GBP)",
+     "NexusIQ - B1",
+     "tight",
+     "277 [190, 364]",
+     "32/3/0",
+     "0.000"
+    ],
+    [
+     "Online Retail II (UK wholesaler, GBP)",
+     "NexusIQ - B4",
+     "tight",
+     "-14 [-40, 12]",
+     "10/16/9",
+     "0.261"
+    ],
+    [
+     "M5 Walmart store CA_1, FOODS_3 (USD)",
+     "NexusIQ - B2",
+     "tight",
+     "8 [-17, 33]",
+     "26/9/0",
+     "0.021"
+    ],
+    [
+     "M5 Walmart store CA_1, FOODS_3 (USD)",
+     "NexusIQ - B1",
+     "tight",
+     "158 [136, 180]",
+     "35/0/0",
+     "0.000"
+    ],
+    [
+     "M5 Walmart store CA_1, FOODS_3 (USD)",
+     "NexusIQ - B4",
+     "tight",
+     "2 [-0, 4]",
+     "7/13/15",
+     "0.399"
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "findings": [
+  "Online Retail II (UK wholesaler, GBP): NexusIQ utility minus the reorder-point rule (B2) averaged -265 [-381, -150] per cell (9 wins, 26 losses). NexusIQ breached the reserve in 0/35 cells. The 8-week mean forecast had a weighted absolute error of 41% over 28 days.",
+  "M5 Walmart store CA_1, FOODS_3 (USD): NexusIQ utility minus the reorder-point rule (B2) averaged 8 [-17, 33] per cell (26 wins, 9 losses). NexusIQ breached the reserve in 0/35 cells. The 8-week mean forecast had a weighted absolute error of 23% over 28 days.",
+  "No policy breached the cash reserve in any cell, including B4, which ignores cash: with the assumed 30-60 day supplier terms almost no purchase is paid inside the 28-day horizon, so the cash constraint did not bind and E7 says nothing about liquidity (E4 does)."
+ ],
+ "limitations": [
+  "Demand and selling prices are real; unit costs, lead times, payment terms, opening stock and cash are assumptions (docs/DATASETS.md), so profits are not the real firms' profits.",
+  "Plans are played once against the realised demand (no noise draws): one history per origin. Origins 28 days apart overlap in their 8-week history, so cells are not fully independent.",
+  "Lost sales are counted when the plan's stock runs out; the real firms did ship those orders.",
+  "Admin cost per order line is the app's default for the currency (GBP 10, USD 12), an assumption; it trades off order frequency against stock.",
+  "B3 is omitted: without real open payables and receivables it is identical to NexusIQ here."
+ ],
+ "raw": {
+  "cells": [
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-04-26",
+    "group": 0,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 9966.486810192348,
+      "utility": 9966.486810192348,
+      "fill_rate": 0.3665393960430406,
+      "lost_units": 3650.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 12743.245434028984,
+      "utility": 12743.245434028984,
+      "fill_rate": 0.7400208261020479,
+      "lost_units": 1498.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 14
+     },
+     "B2": {
+      "profit": 12831.133568475178,
+      "utility": 12831.133568475178,
+      "fill_rate": 0.7832349878514405,
+      "lost_units": 1249.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9
+     },
+     "B4": {
+      "profit": 12568.167299329101,
+      "utility": 12568.167299329101,
+      "fill_rate": 0.7488719194724054,
+      "lost_units": 1447.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 7
+     },
+     "NexusIQ": {
+      "profit": 12411.296995161614,
+      "utility": 12411.296995161614,
+      "fill_rate": 0.7415827837556404,
+      "lost_units": 1489.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 7,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-04-26",
+    "group": 1,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 10595.79354180966,
+      "utility": 10595.79354180966,
+      "fill_rate": 0.3757149554617909,
+      "lost_units": 6658.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 13935.228668305781,
+      "utility": 13935.228668305781,
+      "fill_rate": 0.7203000468823254,
+      "lost_units": 2983.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 17
+     },
+     "B2": {
+      "profit": 15285.531824434805,
+      "utility": 15285.531824434805,
+      "fill_rate": 0.8123769338959212,
+      "lost_units": 2001.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 11
+     },
+     "B4": {
+      "profit": 14699.526091822954,
+      "utility": 14699.526091822954,
+      "fill_rate": 0.7741209563994375,
+      "lost_units": 2409.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 14651.447302043705,
+      "utility": 14651.447302043705,
+      "fill_rate": 0.7717768401312705,
+      "lost_units": 2434.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-04-26",
+    "group": 2,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 10693.904291545641,
+      "utility": 10693.904291545641,
+      "fill_rate": 0.5153694581280788,
+      "lost_units": 4919.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 12444.881610561699,
+      "utility": 12444.881610561699,
+      "fill_rate": 0.843743842364532,
+      "lost_units": 1586.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 17
+     },
+     "B2": {
+      "profit": 12658.321146335868,
+      "utility": 12658.321146335868,
+      "fill_rate": 0.8683743842364532,
+      "lost_units": 1336.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 11
+     },
+     "B4": {
+      "profit": 12605.729863588698,
+      "utility": 12605.729863588698,
+      "fill_rate": 0.8543842364532019,
+      "lost_units": 1478.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 12601.366282218836,
+      "utility": 12601.366282218836,
+      "fill_rate": 0.8543842364532019,
+      "lost_units": 1478.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-04-26",
+    "group": 3,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 6253.615067453228,
+      "utility": 6253.615067453228,
+      "fill_rate": 0.24849296718017413,
+      "lost_units": 5610.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 7182.050633630483,
+      "utility": 7182.050633630483,
+      "fill_rate": 0.4054922973878098,
+      "lost_units": 4438.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 10
+     },
+     "B2": {
+      "profit": 7471.303426150868,
+      "utility": 7471.303426150868,
+      "fill_rate": 0.4245144005358339,
+      "lost_units": 4296.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 7
+     },
+     "B4": {
+      "profit": 7509.003596359635,
+      "utility": 7509.003596359635,
+      "fill_rate": 0.4243804420629605,
+      "lost_units": 4297.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 5
+     },
+     "NexusIQ": {
+      "profit": 7509.003596359635,
+      "utility": 7509.003596359635,
+      "fill_rate": 0.4243804420629605,
+      "lost_units": 4297.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 5,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-04-26",
+    "group": 4,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 3515.032011115439,
+      "utility": 3515.032011115439,
+      "fill_rate": 0.16900933318340267,
+      "lost_units": 7390.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 3844.303490679737,
+      "utility": 3844.303490679737,
+      "fill_rate": 0.24592376026087934,
+      "lost_units": 6706.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "B2": {
+      "profit": 4030.1038778146612,
+      "utility": 4030.1038778146612,
+      "fill_rate": 0.2777465422242213,
+      "lost_units": 6423.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 5
+     },
+     "B4": {
+      "profit": 4088.965204371386,
+      "utility": 4088.965204371386,
+      "fill_rate": 0.2824693579219611,
+      "lost_units": 6381.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 4
+     },
+     "NexusIQ": {
+      "profit": 4088.4337194398795,
+      "utility": 4088.4337194398795,
+      "fill_rate": 0.2824693579219611,
+      "lost_units": 6381.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 4,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-05-24",
+    "group": 0,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 10927.276885892881,
+      "utility": 10927.276885892881,
+      "fill_rate": 0.2819023025607919,
+      "lost_units": 6674.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 12410.324601369834,
+      "utility": 12410.324601369834,
+      "fill_rate": 0.47385409941898,
+      "lost_units": 4890.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 16
+     },
+     "B2": {
+      "profit": 12620.121003604972,
+      "utility": 12620.121003604972,
+      "fill_rate": 0.48816440714439424,
+      "lost_units": 4757.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 10
+     },
+     "B4": {
+      "profit": 12630.168587885202,
+      "utility": 12630.168587885202,
+      "fill_rate": 0.47934151065203356,
+      "lost_units": 4839.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 12631.443121583832,
+      "utility": 12631.443121583832,
+      "fill_rate": 0.47934151065203356,
+      "lost_units": 4839.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 7,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-05-24",
+    "group": 1,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 15019.002927509817,
+      "utility": 15019.002927509817,
+      "fill_rate": 0.5121282429867117,
+      "lost_units": 4626.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 18935.01302568167,
+      "utility": 18935.01302568167,
+      "fill_rate": 0.9125711875131829,
+      "lost_units": 829.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 19185.248903666496,
+      "utility": 19185.248903666496,
+      "fill_rate": 0.9493777684032905,
+      "lost_units": 480.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 19228.34237806793,
+      "utility": 19228.34237806793,
+      "fill_rate": 0.9368276734866062,
+      "lost_units": 599.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9
+     },
+     "NexusIQ": {
+      "profit": 19096.915715595525,
+      "utility": 19096.915715595525,
+      "fill_rate": 0.9302889685720312,
+      "lost_units": 661.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 10,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-05-24",
+    "group": 2,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 9718.440097540364,
+      "utility": 9718.440097540364,
+      "fill_rate": 0.3679591511089836,
+      "lost_units": 7922.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 11852.078512480797,
+      "utility": 11852.078512480797,
+      "fill_rate": 0.6296473591830222,
+      "lost_units": 4642.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 17
+     },
+     "B2": {
+      "profit": 12646.814070581522,
+      "utility": 12646.814070581522,
+      "fill_rate": 0.7158129886708153,
+      "lost_units": 3562.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 11
+     },
+     "B4": {
+      "profit": 12328.632448347744,
+      "utility": 12328.632448347744,
+      "fill_rate": 0.6740864847614488,
+      "lost_units": 4085.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 12328.632448347744,
+      "utility": 12328.632448347744,
+      "fill_rate": 0.6740864847614488,
+      "lost_units": 4085.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-05-24",
+    "group": 3,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 9204.72194930173,
+      "utility": 9204.72194930173,
+      "fill_rate": 0.4834077855775367,
+      "lost_units": 3238.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 10723.660142018316,
+      "utility": 10723.660142018316,
+      "fill_rate": 0.7605296745373324,
+      "lost_units": 1501.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 15
+     },
+     "B2": {
+      "profit": 11354.889840613474,
+      "utility": 11354.889840613474,
+      "fill_rate": 0.8485960433950224,
+      "lost_units": 949.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 10
+     },
+     "B4": {
+      "profit": 11249.413558594488,
+      "utility": 11249.413558594488,
+      "fill_rate": 0.8232291001914487,
+      "lost_units": 1108.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 7
+     },
+     "NexusIQ": {
+      "profit": 11249.413558594488,
+      "utility": 11249.413558594488,
+      "fill_rate": 0.8232291001914487,
+      "lost_units": 1108.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 7,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-05-24",
+    "group": 4,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 6286.558832183435,
+      "utility": 6286.558832183435,
+      "fill_rate": 0.3329701460013075,
+      "lost_units": 6122.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 7894.761396978961,
+      "utility": 7894.761396978961,
+      "fill_rate": 0.6467640008716496,
+      "lost_units": 3242.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 15
+     },
+     "B2": {
+      "profit": 8292.308935988174,
+      "utility": 8292.308935988174,
+      "fill_rate": 0.7074526040531707,
+      "lost_units": 2685.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 10
+     },
+     "B4": {
+      "profit": 8142.89019788031,
+      "utility": 8142.89019788031,
+      "fill_rate": 0.677598605360645,
+      "lost_units": 2959.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 7
+     },
+     "NexusIQ": {
+      "profit": 8142.89019788031,
+      "utility": 8142.89019788031,
+      "fill_rate": 0.677598605360645,
+      "lost_units": 2959.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 7,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-06-21",
+    "group": 0,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 12158.102859557568,
+      "utility": 12158.102859557568,
+      "fill_rate": 0.5264371602701368,
+      "lost_units": 2875.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 13244.264168028847,
+      "utility": 13244.264168028847,
+      "fill_rate": 0.6916488222698073,
+      "lost_units": 1872.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 17
+     },
+     "B2": {
+      "profit": 13386.905668780417,
+      "utility": 13386.905668780417,
+      "fill_rate": 0.7147092735957832,
+      "lost_units": 1732.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 11
+     },
+     "B4": {
+      "profit": 13270.560097181433,
+      "utility": 13270.560097181433,
+      "fill_rate": 0.6865425794761983,
+      "lost_units": 1903.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 13270.149072523896,
+      "utility": 13270.149072523896,
+      "fill_rate": 0.6865425794761983,
+      "lost_units": 1903.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-06-21",
+    "group": 1,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 18269.595573169223,
+      "utility": 18269.595573169223,
+      "fill_rate": 0.6877297144472717,
+      "lost_units": 2209.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 20005.18140631953,
+      "utility": 20005.18140631953,
+      "fill_rate": 0.9430308170766186,
+      "lost_units": 403.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 20033.683575966203,
+      "utility": 20033.683575966203,
+      "fill_rate": 0.9506644048628782,
+      "lost_units": 349.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 20116.620808048585,
+      "utility": 20116.620808048585,
+      "fill_rate": 0.9502403166525304,
+      "lost_units": 352.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 10
+     },
+     "NexusIQ": {
+      "profit": 20126.310511062282,
+      "utility": 20126.310511062282,
+      "fill_rate": 0.9502403166525304,
+      "lost_units": 352.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-06-21",
+    "group": 2,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 12255.756281001532,
+      "utility": 12255.756281001532,
+      "fill_rate": 0.6211656441717791,
+      "lost_units": 3458.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 14039.654347636762,
+      "utility": 14039.654347636762,
+      "fill_rate": 0.9645048203330412,
+      "lost_units": 324.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 14151.320082271162,
+      "utility": 14151.320082271162,
+      "fill_rate": 0.9854294478527608,
+      "lost_units": 133.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 14142.021345506437,
+      "utility": 14142.021345506437,
+      "fill_rate": 0.9718448729184925,
+      "lost_units": 257.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9
+     },
+     "NexusIQ": {
+      "profit": 14142.021345506437,
+      "utility": 14142.021345506437,
+      "fill_rate": 0.9718448729184925,
+      "lost_units": 257.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-06-21",
+    "group": 3,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 11189.263073084816,
+      "utility": 11189.263073084816,
+      "fill_rate": 0.5264529980064407,
+      "lost_units": 3088.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 12892.956975711371,
+      "utility": 12892.956975711371,
+      "fill_rate": 0.8521699125900936,
+      "lost_units": 964.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 13257.420284323638,
+      "utility": 13257.420284323638,
+      "fill_rate": 0.9104431835608036,
+      "lost_units": 584.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 13018.489343129893,
+      "utility": 13018.489343129893,
+      "fill_rate": 0.8592240453918111,
+      "lost_units": 918.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9
+     },
+     "NexusIQ": {
+      "profit": 13024.934986965507,
+      "utility": 13024.934986965507,
+      "fill_rate": 0.8592240453918111,
+      "lost_units": 918.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-06-21",
+    "group": 4,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 8913.477100112346,
+      "utility": 8913.477100112346,
+      "fill_rate": 0.6225375396060063,
+      "lost_units": 2740.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 9883.449417789896,
+      "utility": 9883.449417789896,
+      "fill_rate": 0.8760159801625568,
+      "lost_units": 900.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 15
+     },
+     "B2": {
+      "profit": 10056.5065460079,
+      "utility": 10056.5065460079,
+      "fill_rate": 0.9105937456949993,
+      "lost_units": 649.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 10
+     },
+     "B4": {
+      "profit": 10086.766501569797,
+      "utility": 10086.766501569797,
+      "fill_rate": 0.9083895853423336,
+      "lost_units": 665.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 7
+     },
+     "NexusIQ": {
+      "profit": 9961.503786412595,
+      "utility": 9961.503786412595,
+      "fill_rate": 0.8751894200303072,
+      "lost_units": 906.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 7,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-07-19",
+    "group": 0,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 13153.826378336647,
+      "utility": 13153.826378336647,
+      "fill_rate": 0.35414553167942453,
+      "lost_units": 7003.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 15811.819016944517,
+      "utility": 15811.819016944517,
+      "fill_rate": 0.6923360693535,
+      "lost_units": 3336.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 17
+     },
+     "B2": {
+      "profit": 16919.309220249208,
+      "utility": 16919.309220249208,
+      "fill_rate": 0.8457991330812505,
+      "lost_units": 1672.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 11
+     },
+     "B4": {
+      "profit": 15992.810444721059,
+      "utility": 15992.810444721059,
+      "fill_rate": 0.7899105413630914,
+      "lost_units": 2278.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 16113.55679269902,
+      "utility": 16113.55679269902,
+      "fill_rate": 0.7930462049248364,
+      "lost_units": 2244.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-07-19",
+    "group": 1,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 17284.48085757354,
+      "utility": 17284.48085757354,
+      "fill_rate": 0.4194648207459448,
+      "lost_units": 5619.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 20043.365969801966,
+      "utility": 20043.365969801966,
+      "fill_rate": 0.7496642215104866,
+      "lost_units": 2423.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 21027.413666832803,
+      "utility": 21027.413666832803,
+      "fill_rate": 0.8988531873127389,
+      "lost_units": 979.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 20691.156397581024,
+      "utility": 20691.156397581024,
+      "fill_rate": 0.859282983779316,
+      "lost_units": 1362.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9
+     },
+     "NexusIQ": {
+      "profit": 20911.72585658984,
+      "utility": 20911.72585658984,
+      "fill_rate": 0.8686847814856906,
+      "lost_units": 1271.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 10,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-07-19",
+    "group": 2,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 11977.397888668913,
+      "utility": 11977.397888668913,
+      "fill_rate": 0.3608198606507475,
+      "lost_units": 9449.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 14224.897839680321,
+      "utility": 14224.897839680321,
+      "fill_rate": 0.6249746330244199,
+      "lost_units": 5544.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 14835.234498340438,
+      "utility": 14835.234498340438,
+      "fill_rate": 0.692281674896841,
+      "lost_units": 4549.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 13996.806019535297,
+      "utility": 13996.806019535297,
+      "fill_rate": 0.592031387404451,
+      "lost_units": 6031.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9
+     },
+     "NexusIQ": {
+      "profit": 13996.806019535297,
+      "utility": 13996.806019535297,
+      "fill_rate": 0.592031387404451,
+      "lost_units": 6031.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-07-19",
+    "group": 3,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 10792.969286132584,
+      "utility": 10792.969286132584,
+      "fill_rate": 0.35835948005378754,
+      "lost_units": 5726.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 13148.33242462797,
+      "utility": 13148.33242462797,
+      "fill_rate": 0.6144105782160466,
+      "lost_units": 3441.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 13667.315830809725,
+      "utility": 13667.315830809725,
+      "fill_rate": 0.6652846257283729,
+      "lost_units": 2987.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 13301.668972385929,
+      "utility": 13301.668972385929,
+      "fill_rate": 0.61665172568355,
+      "lost_units": 3421.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 13300.494848130607,
+      "utility": 13300.494848130607,
+      "fill_rate": 0.6165396683101748,
+      "lost_units": 3422.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-07-19",
+    "group": 4,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 8125.432987091241,
+      "utility": 8125.432987091241,
+      "fill_rate": 0.3175406871609403,
+      "lost_units": 7548.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 9943.370873574997,
+      "utility": 9943.370873574997,
+      "fill_rate": 0.5936708860759494,
+      "lost_units": 4494.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 15
+     },
+     "B2": {
+      "profit": 10484.906426035144,
+      "utility": 10484.906426035144,
+      "fill_rate": 0.6599457504520796,
+      "lost_units": 3761.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 10
+     },
+     "B4": {
+      "profit": 10607.149531807805,
+      "utility": 10607.149531807805,
+      "fill_rate": 0.6688065099457504,
+      "lost_units": 3663.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 7
+     },
+     "NexusIQ": {
+      "profit": 10606.243291807805,
+      "utility": 10606.243291807805,
+      "fill_rate": 0.6688065099457504,
+      "lost_units": 3663.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 7,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-08-16",
+    "group": 0,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 15447.373765432892,
+      "utility": 15447.373765432892,
+      "fill_rate": 0.516316721477359,
+      "lost_units": 3824.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 17301.85007837512,
+      "utility": 17301.85007837512,
+      "fill_rate": 0.8448014166455856,
+      "lost_units": 1227.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 17
+     },
+     "B2": {
+      "profit": 17876.560549524962,
+      "utility": 17876.560549524962,
+      "fill_rate": 0.9530736149759677,
+      "lost_units": 371.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 11
+     },
+     "B4": {
+      "profit": 17579.429305738184,
+      "utility": 17579.429305738184,
+      "fill_rate": 0.8665570452820642,
+      "lost_units": 1055.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 10
+     },
+     "NexusIQ": {
+      "profit": 17587.86741203955,
+      "utility": 17587.86741203955,
+      "fill_rate": 0.8665570452820642,
+      "lost_units": 1055.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-08-16",
+    "group": 1,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 11690.664215852023,
+      "utility": 11690.664215852023,
+      "fill_rate": 0.43069518716577543,
+      "lost_units": 5323.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 13789.135183657272,
+      "utility": 13789.135183657272,
+      "fill_rate": 0.7559358288770054,
+      "lost_units": 2282.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 13913.511995270843,
+      "utility": 13913.511995270843,
+      "fill_rate": 0.7981818181818182,
+      "lost_units": 1887.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 13984.860966442071,
+      "utility": 13984.860966442071,
+      "fill_rate": 0.8032085561497326,
+      "lost_units": 1840.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9
+     },
+     "NexusIQ": {
+      "profit": 13984.527846442072,
+      "utility": 13984.527846442072,
+      "fill_rate": 0.8032085561497326,
+      "lost_units": 1840.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-08-16",
+    "group": 2,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 12551.941417139453,
+      "utility": 12551.941417139453,
+      "fill_rate": 0.5034529223513559,
+      "lost_units": 5896.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 14864.683851581172,
+      "utility": 14864.683851581172,
+      "fill_rate": 0.8078153949806299,
+      "lost_units": 2282.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 15325.262296530778,
+      "utility": 15325.262296530778,
+      "fill_rate": 0.8629779349839987,
+      "lost_units": 1627.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 15116.68142897044,
+      "utility": 15116.68142897044,
+      "fill_rate": 0.8297961933636516,
+      "lost_units": 2021.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9
+     },
+     "NexusIQ": {
+      "profit": 15116.68142897044,
+      "utility": 15116.68142897044,
+      "fill_rate": 0.8297961933636516,
+      "lost_units": 2021.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-08-16",
+    "group": 3,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 12661.232186865494,
+      "utility": 12661.232186865494,
+      "fill_rate": 0.48268533566695837,
+      "lost_units": 4138.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 14620.46035375472,
+      "utility": 14620.46035375472,
+      "fill_rate": 0.7757219652456557,
+      "lost_units": 1794.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 15158.304151225359,
+      "utility": 15158.304151225359,
+      "fill_rate": 0.8352294036754594,
+      "lost_units": 1318.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 14657.607862722893,
+      "utility": 14657.607862722893,
+      "fill_rate": 0.7793474184273034,
+      "lost_units": 1765.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9
+     },
+     "NexusIQ": {
+      "profit": 14658.684798613303,
+      "utility": 14658.684798613303,
+      "fill_rate": 0.7793474184273034,
+      "lost_units": 1765.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-08-16",
+    "group": 4,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 9213.131510901621,
+      "utility": 9213.131510901621,
+      "fill_rate": 0.3684549183624226,
+      "lost_units": 7852.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 10838.596557227056,
+      "utility": 10838.596557227056,
+      "fill_rate": 0.5979248773425561,
+      "lost_units": 4999.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 15
+     },
+     "B2": {
+      "profit": 11075.399586498661,
+      "utility": 11075.399586498661,
+      "fill_rate": 0.618917397249256,
+      "lost_units": 4738.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 10
+     },
+     "B4": {
+      "profit": 11182.968161570734,
+      "utility": 11182.968161570734,
+      "fill_rate": 0.626719214992359,
+      "lost_units": 4641.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 11183.792801570733,
+      "utility": 11183.792801570733,
+      "fill_rate": 0.626719214992359,
+      "lost_units": 4641.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-09-13",
+    "group": 0,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 15621.614117400852,
+      "utility": 15621.614117400852,
+      "fill_rate": 0.39069688192196284,
+      "lost_units": 7152.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 18546.25644348976,
+      "utility": 18546.25644348976,
+      "fill_rate": 0.7249105469415573,
+      "lost_units": 3229.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 18998.974342846424,
+      "utility": 18998.974342846424,
+      "fill_rate": 0.7784971886181632,
+      "lost_units": 2600.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 18494.41292327831,
+      "utility": 18494.41292327831,
+      "fill_rate": 0.7282330891122849,
+      "lost_units": 3190.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9
+     },
+     "NexusIQ": {
+      "profit": 18494.41292327831,
+      "utility": 18494.41292327831,
+      "fill_rate": 0.7282330891122849,
+      "lost_units": 3190.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-09-13",
+    "group": 1,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 11954.568977293138,
+      "utility": 11954.568977293138,
+      "fill_rate": 0.4206645344705046,
+      "lost_units": 6521.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 13591.325504939126,
+      "utility": 13591.325504939126,
+      "fill_rate": 0.7209488272921108,
+      "lost_units": 3141.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 13912.430933332298,
+      "utility": 13912.430933332298,
+      "fill_rate": 0.779406538734897,
+      "lost_units": 2483.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 13983.775734773279,
+      "utility": 13983.775734773279,
+      "fill_rate": 0.8025941719971571,
+      "lost_units": 2222.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9
+     },
+     "NexusIQ": {
+      "profit": 13983.48824764999,
+      "utility": 13983.48824764999,
+      "fill_rate": 0.8025941719971571,
+      "lost_units": 2222.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-09-13",
+    "group": 2,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 14297.771408472809,
+      "utility": 14297.771408472809,
+      "fill_rate": 0.3435405711929065,
+      "lost_units": 12734.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 17592.615083897945,
+      "utility": 17592.615083897945,
+      "fill_rate": 0.6104753067326528,
+      "lost_units": 7556.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 19264.51758885958,
+      "utility": 19264.51758885958,
+      "fill_rate": 0.737395607794618,
+      "lost_units": 5094.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 18344.7293508613,
+      "utility": 18344.7293508613,
+      "fill_rate": 0.6641406330549541,
+      "lost_units": 6515.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 10
+     },
+     "NexusIQ": {
+      "profit": 18110.46095576037,
+      "utility": 18110.46095576037,
+      "fill_rate": 0.6441901226930612,
+      "lost_units": 6902.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-09-13",
+    "group": 3,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 13807.461327219698,
+      "utility": 13807.461327219698,
+      "fill_rate": 0.39077804472371097,
+      "lost_units": 6593.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 16136.83704270222,
+      "utility": 16136.83704270222,
+      "fill_rate": 0.6558861578266494,
+      "lost_units": 3724.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 16492.46514615472,
+      "utility": 16492.46514615472,
+      "fill_rate": 0.714470523008686,
+      "lost_units": 3090.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 16279.965145518056,
+      "utility": 16279.965145518056,
+      "fill_rate": 0.6688227684346701,
+      "lost_units": 3584.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9
+     },
+     "NexusIQ": {
+      "profit": 16274.00321017559,
+      "utility": 16274.00321017559,
+      "fill_rate": 0.6688227684346701,
+      "lost_units": 3584.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-09-13",
+    "group": 4,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 12129.457939951646,
+      "utility": 12129.457939951646,
+      "fill_rate": 0.44979642006606746,
+      "lost_units": 7162.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 14490.808146578453,
+      "utility": 14490.808146578453,
+      "fill_rate": 0.7683798110163632,
+      "lost_units": 3015.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 15385.577823971693,
+      "utility": 15385.577823971693,
+      "fill_rate": 0.8555734808327572,
+      "lost_units": 1880.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 14973.66739486761,
+      "utility": 14973.66739486761,
+      "fill_rate": 0.8051010217408004,
+      "lost_units": 2537.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9
+     },
+     "NexusIQ": {
+      "profit": 14828.377336211324,
+      "utility": 14828.377336211324,
+      "fill_rate": 0.7814396558346778,
+      "lost_units": 2845.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-10-11",
+    "group": 0,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 16624.455669888095,
+      "utility": 16624.455669888095,
+      "fill_rate": 0.29592574734811955,
+      "lost_units": 11682.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 20606.46358738942,
+      "utility": 20606.46358738942,
+      "fill_rate": 0.5619575699132112,
+      "lost_units": 7268.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 21578.817267105613,
+      "utility": 21578.817267105613,
+      "fill_rate": 0.6653206364513018,
+      "lost_units": 5553.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 21124.930596552644,
+      "utility": 21124.930596552644,
+      "fill_rate": 0.6284956605593057,
+      "lost_units": 6164.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 10
+     },
+     "NexusIQ": {
+      "profit": 21124.930596552644,
+      "utility": 21124.930596552644,
+      "fill_rate": 0.6284956605593057,
+      "lost_units": 6164.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 10,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-10-11",
+    "group": 1,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 13178.840650803935,
+      "utility": 13178.840650803935,
+      "fill_rate": 0.4400517911091929,
+      "lost_units": 6487.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 15050.229775623102,
+      "utility": 15050.229775623102,
+      "fill_rate": 0.7708243418213206,
+      "lost_units": 2655.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 15584.690189347906,
+      "utility": 15584.690189347906,
+      "fill_rate": 0.9276650841605525,
+      "lost_units": 838.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 15438.430493344766,
+      "utility": 15438.430493344766,
+      "fill_rate": 0.8501510574018127,
+      "lost_units": 1736.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9
+     },
+     "NexusIQ": {
+      "profit": 15430.79383142696,
+      "utility": 15430.79383142696,
+      "fill_rate": 0.8501510574018127,
+      "lost_units": 1736.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-10-11",
+    "group": 2,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 17453.121729981027,
+      "utility": 17453.121729981027,
+      "fill_rate": 0.5689563162308454,
+      "lost_units": 5654.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 19820.27584090373,
+      "utility": 19820.27584090373,
+      "fill_rate": 0.8759624914233437,
+      "lost_units": 1627.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 20094.806461888693,
+      "utility": 20094.806461888693,
+      "fill_rate": 0.9090493253030418,
+      "lost_units": 1193.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 20152.550678788946,
+      "utility": 20152.550678788946,
+      "fill_rate": 0.9056186628039948,
+      "lost_units": 1238.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 11
+     },
+     "NexusIQ": {
+      "profit": 20152.765074405386,
+      "utility": 20152.765074405386,
+      "fill_rate": 0.9056186628039948,
+      "lost_units": 1238.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 11,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-10-11",
+    "group": 3,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 14814.84377809186,
+      "utility": 14814.84377809186,
+      "fill_rate": 0.41397298556124823,
+      "lost_units": 6291.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 17196.451821013656,
+      "utility": 17196.451821013656,
+      "fill_rate": 0.6926874708896135,
+      "lost_units": 3299.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 18687.450690030408,
+      "utility": 18687.450690030408,
+      "fill_rate": 0.8540288775034932,
+      "lost_units": 1567.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 17581.89328037937,
+      "utility": 17581.89328037937,
+      "fill_rate": 0.7191429902189101,
+      "lost_units": 3015.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 17576.677887502658,
+      "utility": 17576.677887502658,
+      "fill_rate": 0.7191429902189101,
+      "lost_units": 3015.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "origin": "2011-10-11",
+    "group": 4,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 14327.44563140572,
+      "utility": 14327.44563140572,
+      "fill_rate": 0.3546814976205493,
+      "lost_units": 11255.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 16157.651482445584,
+      "utility": 16157.651482445584,
+      "fill_rate": 0.5059916289203601,
+      "lost_units": 8616.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 17237.43273719182,
+      "utility": 17237.43273719182,
+      "fill_rate": 0.5776044951550943,
+      "lost_units": 7367.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 16826.322682200847,
+      "utility": 16826.322682200847,
+      "fill_rate": 0.542572100223611,
+      "lost_units": 7978.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9
+     },
+     "NexusIQ": {
+      "profit": 16833.93836220085,
+      "utility": 16833.93836220085,
+      "fill_rate": 0.542572100223611,
+      "lost_units": 7978.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-09-26",
+    "group": 0,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 7518.900129315066,
+      "utility": 7518.900129315066,
+      "fill_rate": 0.5518769551616267,
+      "lost_units": 1719.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 8472.136159999991,
+      "utility": 8472.136159999991,
+      "fill_rate": 0.9027632950990615,
+      "lost_units": 373.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 17
+     },
+     "B2": {
+      "profit": 8507.973430136979,
+      "utility": 8507.973430136979,
+      "fill_rate": 0.9066736183524504,
+      "lost_units": 358.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 11
+     },
+     "B4": {
+      "profit": 8562.031500273963,
+      "utility": 8562.031500273963,
+      "fill_rate": 0.9027632950990615,
+      "lost_units": 373.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 8558.82090520547,
+      "utility": 8558.82090520547,
+      "fill_rate": 0.9027632950990615,
+      "lost_units": 373.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-09-26",
+    "group": 1,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 4254.881473972602,
+      "utility": 4254.881473972602,
+      "fill_rate": 0.5162409334594765,
+      "lost_units": 1534.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 4543.913216438355,
+      "utility": 4543.913216438355,
+      "fill_rate": 0.760327972248502,
+      "lost_units": 760.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 4752.417416986302,
+      "utility": 4752.417416986302,
+      "fill_rate": 0.8013245033112583,
+      "lost_units": 630.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 4708.573932054792,
+      "utility": 4708.573932054792,
+      "fill_rate": 0.7751497950173447,
+      "lost_units": 713.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 4708.573932054792,
+      "utility": 4708.573932054792,
+      "fill_rate": 0.7751497950173447,
+      "lost_units": 713.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-09-26",
+    "group": 2,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 4458.852346301371,
+      "utility": 4458.852346301371,
+      "fill_rate": 0.5031742299553257,
+      "lost_units": 2113.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 5113.989945205479,
+      "utility": 5113.989945205479,
+      "fill_rate": 0.9075946390782976,
+      "lost_units": 393.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 17
+     },
+     "B2": {
+      "profit": 5246.666243287669,
+      "utility": 5246.666243287669,
+      "fill_rate": 0.9341641194450976,
+      "lost_units": 280.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 11
+     },
+     "B4": {
+      "profit": 5266.7853852054795,
+      "utility": 5266.7853852054795,
+      "fill_rate": 0.9266400188102516,
+      "lost_units": 312.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 7
+     },
+     "NexusIQ": {
+      "profit": 5266.7853852054795,
+      "utility": 5266.7853852054795,
+      "fill_rate": 0.9266400188102516,
+      "lost_units": 312.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 7,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-09-26",
+    "group": 3,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 4745.071984761317,
+      "utility": 4745.071984761317,
+      "fill_rate": 0.5302217036172695,
+      "lost_units": 2013.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 5266.176401370172,
+      "utility": 5266.176401370172,
+      "fill_rate": 0.8695449241540256,
+      "lost_units": 559.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 5349.12230498371,
+      "utility": 5349.12230498371,
+      "fill_rate": 0.8954492415402567,
+      "lost_units": 448.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 5405.35523423206,
+      "utility": 5405.35523423206,
+      "fill_rate": 0.8917152858809801,
+      "lost_units": 464.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 5404.4270062868545,
+      "utility": 5404.4270062868545,
+      "fill_rate": 0.8917152858809801,
+      "lost_units": 464.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-09-26",
+    "group": 4,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 3973.905315068494,
+      "utility": 3973.905315068494,
+      "fill_rate": 0.5444531864673485,
+      "lost_units": 1158.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 4370.025925479452,
+      "utility": 4370.025925479452,
+      "fill_rate": 0.8709677419354839,
+      "lost_units": 328.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 4577.1128098630115,
+      "utility": 4577.1128098630115,
+      "fill_rate": 0.9319433516915814,
+      "lost_units": 173.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 4560.7930728767105,
+      "utility": 4560.7930728767105,
+      "fill_rate": 0.9040125885129819,
+      "lost_units": 244.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 4558.645618630136,
+      "utility": 4558.645618630136,
+      "fill_rate": 0.9040125885129819,
+      "lost_units": 244.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-10-24",
+    "group": 0,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 6725.056795616438,
+      "utility": 6725.056795616438,
+      "fill_rate": 0.5391483516483516,
+      "lost_units": 1342.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 6989.4039868493155,
+      "utility": 6989.4039868493155,
+      "fill_rate": 0.8135302197802198,
+      "lost_units": 543.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 7047.5301742465745,
+      "utility": 7047.5301742465745,
+      "fill_rate": 0.832760989010989,
+      "lost_units": 487.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 7077.132067945205,
+      "utility": 7077.132067945205,
+      "fill_rate": 0.8125,
+      "lost_units": 546.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9
+     },
+     "NexusIQ": {
+      "profit": 7073.826932602738,
+      "utility": 7073.826932602738,
+      "fill_rate": 0.8125,
+      "lost_units": 546.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 9,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-10-24",
+    "group": 1,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 5032.494185205481,
+      "utility": 5032.494185205481,
+      "fill_rate": 0.530896150113232,
+      "lost_units": 1450.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 5603.1305610958925,
+      "utility": 5603.1305610958925,
+      "fill_rate": 0.8511808476221288,
+      "lost_units": 460.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 5908.898372602742,
+      "utility": 5908.898372602742,
+      "fill_rate": 0.9226787447428016,
+      "lost_units": 239.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 5876.450410958906,
+      "utility": 5876.450410958906,
+      "fill_rate": 0.8929149142672275,
+      "lost_units": 331.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 5876.422301369865,
+      "utility": 5876.422301369865,
+      "fill_rate": 0.8929149142672275,
+      "lost_units": 331.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-10-24",
+    "group": 2,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 4536.658192328769,
+      "utility": 4536.658192328769,
+      "fill_rate": 0.5337078651685393,
+      "lost_units": 1826.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 5052.057787344448,
+      "utility": 5052.057787344448,
+      "fill_rate": 0.9290091930541369,
+      "lost_units": 278.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 5180.154378029377,
+      "utility": 5180.154378029377,
+      "fill_rate": 0.9542900919305414,
+      "lost_units": 179.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 5189.116877755407,
+      "utility": 5189.116877755407,
+      "fill_rate": 0.9392236976506639,
+      "lost_units": 238.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 5189.116877755407,
+      "utility": 5189.116877755407,
+      "fill_rate": 0.9392236976506639,
+      "lost_units": 238.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-10-24",
+    "group": 3,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 4449.75282003489,
+      "utility": 4449.75282003489,
+      "fill_rate": 0.5470085470085471,
+      "lost_units": 1802.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 4851.351841677011,
+      "utility": 4851.351841677011,
+      "fill_rate": 0.9012066365007542,
+      "lost_units": 393.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 4907.464518937285,
+      "utility": 4907.464518937285,
+      "fill_rate": 0.9057315233785822,
+      "lost_units": 375.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 4958.018261403039,
+      "utility": 4958.018261403039,
+      "fill_rate": 0.901458019105078,
+      "lost_units": 392.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 4956.674208800299,
+      "utility": 4956.674208800299,
+      "fill_rate": 0.901458019105078,
+      "lost_units": 392.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-10-24",
+    "group": 4,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 4031.1070498630147,
+      "utility": 4031.1070498630147,
+      "fill_rate": 0.48971344599559147,
+      "lost_units": 1389.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 4602.994412054791,
+      "utility": 4602.994412054791,
+      "fill_rate": 0.8809698750918442,
+      "lost_units": 324.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 4702.668598356162,
+      "utility": 4702.668598356162,
+      "fill_rate": 0.9063188831741367,
+      "lost_units": 255.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 4740.071726027393,
+      "utility": 4740.071726027393,
+      "fill_rate": 0.899338721528288,
+      "lost_units": 274.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 4740.071726027393,
+      "utility": 4740.071726027393,
+      "fill_rate": 0.899338721528288,
+      "lost_units": 274.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-11-21",
+    "group": 0,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 5623.3018739726,
+      "utility": 5623.3018739726,
+      "fill_rate": 0.589098532494759,
+      "lost_units": 1176.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 6253.215514520544,
+      "utility": 6253.215514520544,
+      "fill_rate": 0.9898672257162823,
+      "lost_units": 29.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 6291.267197808214,
+      "utility": 6291.267197808214,
+      "fill_rate": 0.9923130677847659,
+      "lost_units": 22.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 6356.40048876712,
+      "utility": 6356.40048876712,
+      "fill_rate": 0.9923130677847659,
+      "lost_units": 22.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 6356.40048876712,
+      "utility": 6356.40048876712,
+      "fill_rate": 0.9923130677847659,
+      "lost_units": 22.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-11-21",
+    "group": 1,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 5208.229089315074,
+      "utility": 5208.229089315074,
+      "fill_rate": 0.4872353673723537,
+      "lost_units": 1647.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 6089.053943013704,
+      "utility": 6089.053943013704,
+      "fill_rate": 0.9184308841843088,
+      "lost_units": 262.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 6199.536920547951,
+      "utility": 6199.536920547951,
+      "fill_rate": 0.9486301369863014,
+      "lost_units": 165.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 6223.328649863018,
+      "utility": 6223.328649863018,
+      "fill_rate": 0.9333748443337484,
+      "lost_units": 214.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 6233.051855342471,
+      "utility": 6233.051855342471,
+      "fill_rate": 0.9380448318804483,
+      "lost_units": 199.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-11-21",
+    "group": 2,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 4480.051769506072,
+      "utility": 4480.051769506072,
+      "fill_rate": 0.6717663421418637,
+      "lost_units": 944.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 4630.6939788211375,
+      "utility": 4630.6939788211375,
+      "fill_rate": 0.9002086230876217,
+      "lost_units": 287.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 4702.279068136207,
+      "utility": 4702.279068136207,
+      "fill_rate": 0.9120305980528511,
+      "lost_units": 253.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 4756.601088958124,
+      "utility": 4756.601088958124,
+      "fill_rate": 0.9085535465924895,
+      "lost_units": 263.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 4756.601088958124,
+      "utility": 4756.601088958124,
+      "fill_rate": 0.9085535465924895,
+      "lost_units": 263.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-11-21",
+    "group": 3,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 3963.956789041097,
+      "utility": 3963.956789041097,
+      "fill_rate": 0.5024330900243309,
+      "lost_units": 2045.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 4443.413251506852,
+      "utility": 4443.413251506852,
+      "fill_rate": 0.8481751824817518,
+      "lost_units": 624.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 4582.33498410959,
+      "utility": 4582.33498410959,
+      "fill_rate": 0.8807785888077859,
+      "lost_units": 490.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 4570.283820273974,
+      "utility": 4570.283820273974,
+      "fill_rate": 0.8557177615571776,
+      "lost_units": 593.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 4569.350226849317,
+      "utility": 4569.350226849317,
+      "fill_rate": 0.8557177615571776,
+      "lost_units": 593.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-11-21",
+    "group": 4,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 4054.4609808219207,
+      "utility": 4054.4609808219207,
+      "fill_rate": 0.5272,
+      "lost_units": 1182.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 4561.570072328764,
+      "utility": 4561.570072328764,
+      "fill_rate": 0.9308,
+      "lost_units": 173.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 4652.719273424654,
+      "utility": 4652.719273424654,
+      "fill_rate": 0.9664,
+      "lost_units": 84.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 4668.4294367123275,
+      "utility": 4668.4294367123275,
+      "fill_rate": 0.9388,
+      "lost_units": 153.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 4668.171887123286,
+      "utility": 4668.171887123286,
+      "fill_rate": 0.9388,
+      "lost_units": 153.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-12-19",
+    "group": 0,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 4460.926478904109,
+      "utility": 4460.926478904109,
+      "fill_rate": 0.4109432886862354,
+      "lost_units": 2067.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 5225.269330410955,
+      "utility": 5225.269330410955,
+      "fill_rate": 0.7817041892277002,
+      "lost_units": 766.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 5602.030546849309,
+      "utility": 5602.030546849309,
+      "fill_rate": 0.8637788543744657,
+      "lost_units": 478.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 5491.226398904105,
+      "utility": 5491.226398904105,
+      "fill_rate": 0.8216015958962667,
+      "lost_units": 626.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 5497.645250410955,
+      "utility": 5497.645250410955,
+      "fill_rate": 0.8247363921345112,
+      "lost_units": 615.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-12-19",
+    "group": 1,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 5072.383349041098,
+      "utility": 5072.383349041098,
+      "fill_rate": 0.5423553719008265,
+      "lost_units": 1329.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 5841.6265917808305,
+      "utility": 5841.6265917808305,
+      "fill_rate": 0.9304407713498623,
+      "lost_units": 202.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 5886.994376986309,
+      "utility": 5886.994376986309,
+      "fill_rate": 0.9335399449035813,
+      "lost_units": 193.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 5936.725644931513,
+      "utility": 5936.725644931513,
+      "fill_rate": 0.9294077134986226,
+      "lost_units": 205.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 5935.0864120548,
+      "utility": 5935.0864120548,
+      "fill_rate": 0.9294077134986226,
+      "lost_units": 205.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-12-19",
+    "group": 2,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 3559.0979156164394,
+      "utility": 3559.0979156164394,
+      "fill_rate": 0.5137404580152671,
+      "lost_units": 1274.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 3804.3828723287666,
+      "utility": 3804.3828723287666,
+      "fill_rate": 0.7824427480916031,
+      "lost_units": 570.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 3910.5388010958904,
+      "utility": 3910.5388010958904,
+      "fill_rate": 0.816412213740458,
+      "lost_units": 481.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 3934.774218082192,
+      "utility": 3934.774218082192,
+      "fill_rate": 0.7889312977099237,
+      "lost_units": 553.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 3933.81648,
+      "utility": 3933.81648,
+      "fill_rate": 0.7889312977099237,
+      "lost_units": 553.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-12-19",
+    "group": 3,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 3861.1321950684946,
+      "utility": 3861.1321950684946,
+      "fill_rate": 0.5344964314036479,
+      "lost_units": 1761.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 4358.969733698632,
+      "utility": 4358.969733698632,
+      "fill_rate": 0.9164684113137721,
+      "lost_units": 316.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 4474.240335342469,
+      "utility": 4474.240335342469,
+      "fill_rate": 0.9347079037800687,
+      "lost_units": 247.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 4511.001573698632,
+      "utility": 4511.001573698632,
+      "fill_rate": 0.9299497753106001,
+      "lost_units": 265.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 4525.364644383563,
+      "utility": 4525.364644383563,
+      "fill_rate": 0.9333862014274386,
+      "lost_units": 252.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2015-12-19",
+    "group": 4,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 3940.879196671542,
+      "utility": 3940.879196671542,
+      "fill_rate": 0.5222088835534213,
+      "lost_units": 1194.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 4500.8545752146565,
+      "utility": 4500.8545752146565,
+      "fill_rate": 0.9227691076430572,
+      "lost_units": 193.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 4632.997898574388,
+      "utility": 4632.997898574388,
+      "fill_rate": 0.9519807923169268,
+      "lost_units": 120.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 4605.226630009178,
+      "utility": 4605.226630009178,
+      "fill_rate": 0.9227691076430572,
+      "lost_units": 193.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 4605.226630009178,
+      "utility": 4605.226630009178,
+      "fill_rate": 0.9227691076430572,
+      "lost_units": 193.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2016-01-16",
+    "group": 0,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 5253.213676712329,
+      "utility": 5253.213676712329,
+      "fill_rate": 0.4524552937837071,
+      "lost_units": 1929.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 6245.646854794522,
+      "utility": 6245.646854794522,
+      "fill_rate": 0.8768095373261425,
+      "lost_units": 434.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 6512.105690958905,
+      "utility": 6512.105690958905,
+      "fill_rate": 0.9443655975021289,
+      "lost_units": 196.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 6557.825916712327,
+      "utility": 6557.825916712327,
+      "fill_rate": 0.9364178257167187,
+      "lost_units": 224.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 6557.825916712327,
+      "utility": 6557.825916712327,
+      "fill_rate": 0.9364178257167187,
+      "lost_units": 224.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2016-01-16",
+    "group": 1,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 4887.018555616438,
+      "utility": 4887.018555616438,
+      "fill_rate": 0.5230050323508267,
+      "lost_units": 1327.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 5669.246588493154,
+      "utility": 5669.246588493154,
+      "fill_rate": 0.9194823867721064,
+      "lost_units": 224.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 5861.165025753424,
+      "utility": 5861.165025753424,
+      "fill_rate": 0.9532710280373832,
+      "lost_units": 130.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 5887.874204931506,
+      "utility": 5887.874204931506,
+      "fill_rate": 0.9464414090582315,
+      "lost_units": 149.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 5885.885821369861,
+      "utility": 5885.885821369861,
+      "fill_rate": 0.9464414090582315,
+      "lost_units": 149.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2016-01-16",
+    "group": 2,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 3212.3238906135016,
+      "utility": 3212.3238906135016,
+      "fill_rate": 0.3989762119843421,
+      "lost_units": 1996.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 3556.127823923326,
+      "utility": 3556.127823923326,
+      "fill_rate": 0.7049081601927131,
+      "lost_units": 980.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 3795.163623071571,
+      "utility": 3795.163623071571,
+      "fill_rate": 0.8048780487804879,
+      "lost_units": 648.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 3801.2462726922577,
+      "utility": 3801.2462726922577,
+      "fill_rate": 0.7816922613670582,
+      "lost_units": 725.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 3801.2462726922577,
+      "utility": 3801.2462726922577,
+      "fill_rate": 0.7816922613670582,
+      "lost_units": 725.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2016-01-16",
+    "group": 3,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 3863.633859074101,
+      "utility": 3863.633859074101,
+      "fill_rate": 0.5348521833468945,
+      "lost_units": 1715.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 4336.71883330198,
+      "utility": 4336.71883330198,
+      "fill_rate": 0.9343639815568212,
+      "lost_units": 242.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 4404.310149466365,
+      "utility": 4404.310149466365,
+      "fill_rate": 0.9389747762408462,
+      "lost_units": 225.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 4463.288643712939,
+      "utility": 4463.288643712939,
+      "fill_rate": 0.9389747762408462,
+      "lost_units": 225.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 4463.887880973213,
+      "utility": 4463.887880973213,
+      "fill_rate": 0.9389747762408462,
+      "lost_units": 225.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2016-01-16",
+    "group": 4,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 3741.0608389041117,
+      "utility": 3741.0608389041117,
+      "fill_rate": 0.5691302161890397,
+      "lost_units": 857.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 4161.899086860175,
+      "utility": 4161.899086860175,
+      "fill_rate": 0.9688285570638512,
+      "lost_units": 62.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 4222.426972887573,
+      "utility": 4222.426972887573,
+      "fill_rate": 0.9793866264454499,
+      "lost_units": 41.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 4281.5339756273,
+      "utility": 4281.5339756273,
+      "fill_rate": 0.9793866264454499,
+      "lost_units": 41.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 4281.5339756273,
+      "utility": 4281.5339756273,
+      "fill_rate": 0.9793866264454499,
+      "lost_units": 41.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2016-02-13",
+    "group": 0,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 5866.959007123285,
+      "utility": 5866.959007123285,
+      "fill_rate": 0.5128429655575014,
+      "lost_units": 1669.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 6483.697558356162,
+      "utility": 6483.697558356162,
+      "fill_rate": 0.8774080560420315,
+      "lost_units": 420.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 6818.816755068488,
+      "utility": 6818.816755068488,
+      "fill_rate": 0.9649737302977233,
+      "lost_units": 120.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 6548.342620273967,
+      "utility": 6548.342620273967,
+      "fill_rate": 0.87594862813777,
+      "lost_units": 425.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 6548.342620273967,
+      "utility": 6548.342620273967,
+      "fill_rate": 0.87594862813777,
+      "lost_units": 425.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2016-02-13",
+    "group": 1,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 4751.113075068493,
+      "utility": 4751.113075068493,
+      "fill_rate": 0.45850480109739367,
+      "lost_units": 1579.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 5627.65930191781,
+      "utility": 5627.65930191781,
+      "fill_rate": 0.8943758573388203,
+      "lost_units": 308.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 5721.3576821917795,
+      "utility": 5721.3576821917795,
+      "fill_rate": 0.9135802469135802,
+      "lost_units": 252.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 5775.418898630136,
+      "utility": 5775.418898630136,
+      "fill_rate": 0.9108367626886146,
+      "lost_units": 260.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 5774.103665753423,
+      "utility": 5774.103665753423,
+      "fill_rate": 0.9108367626886146,
+      "lost_units": 260.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2016-02-13",
+    "group": 2,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 3552.101507945206,
+      "utility": 3552.101507945206,
+      "fill_rate": 0.4470517448856799,
+      "lost_units": 1838.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 4037.20990136986,
+      "utility": 4037.20990136986,
+      "fill_rate": 0.8071600481347774,
+      "lost_units": 641.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 16
+     },
+     "B2": {
+      "profit": 4196.600335342464,
+      "utility": 4196.600335342464,
+      "fill_rate": 0.8790613718411552,
+      "lost_units": 402.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 11
+     },
+     "B4": {
+      "profit": 4220.6656471232845,
+      "utility": 4220.6656471232845,
+      "fill_rate": 0.8631167268351384,
+      "lost_units": 455.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 7
+     },
+     "NexusIQ": {
+      "profit": 4239.380235616436,
+      "utility": 4239.380235616436,
+      "fill_rate": 0.8697352587244284,
+      "lost_units": 433.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 7,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2016-02-13",
+    "group": 3,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 3630.22969258541,
+      "utility": 3630.22969258541,
+      "fill_rate": 0.5271565495207667,
+      "lost_units": 1628.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 3963.1007420911246,
+      "utility": 3963.1007420911246,
+      "fill_rate": 0.8350275922160906,
+      "lost_units": 568.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 4032.826803460989,
+      "utility": 4032.826803460989,
+      "fill_rate": 0.8451931455126344,
+      "lost_units": 533.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 4091.637613324002,
+      "utility": 4091.637613324002,
+      "fill_rate": 0.8451931455126344,
+      "lost_units": 533.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 4091.637613324002,
+      "utility": 4091.637613324002,
+      "fill_rate": 0.8451931455126344,
+      "lost_units": 533.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2016-02-13",
+    "group": 4,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 3484.178620273974,
+      "utility": 3484.178620273974,
+      "fill_rate": 0.47464114832535886,
+      "lost_units": 1098.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 3990.607452054792,
+      "utility": 3990.607452054792,
+      "fill_rate": 0.9090909090909091,
+      "lost_units": 190.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 4095.3380109589007,
+      "utility": 4095.3380109589007,
+      "fill_rate": 0.9425837320574163,
+      "lost_units": 120.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 4130.106987397259,
+      "utility": 4130.106987397259,
+      "fill_rate": 0.9239234449760766,
+      "lost_units": 159.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 4130.106987397259,
+      "utility": 4130.106987397259,
+      "fill_rate": 0.9239234449760766,
+      "lost_units": 159.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2016-03-12",
+    "group": 0,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 5592.247625205483,
+      "utility": 5592.247625205483,
+      "fill_rate": 0.4682689711045099,
+      "lost_units": 1969.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 6510.14032876713,
+      "utility": 6510.14032876713,
+      "fill_rate": 0.8333783418849582,
+      "lost_units": 617.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 7040.286029589044,
+      "utility": 7040.286029589044,
+      "fill_rate": 0.9557115852011883,
+      "lost_units": 164.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 6845.54210410959,
+      "utility": 6845.54210410959,
+      "fill_rate": 0.8873886038347286,
+      "lost_units": 417.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 6845.54210410959,
+      "utility": 6845.54210410959,
+      "fill_rate": 0.8873886038347286,
+      "lost_units": 417.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2016-03-12",
+    "group": 1,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 4851.043757808221,
+      "utility": 4851.043757808221,
+      "fill_rate": 0.44797963728921414,
+      "lost_units": 1735.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 5782.350158904109,
+      "utility": 5782.350158904109,
+      "fill_rate": 0.881641743557111,
+      "lost_units": 372.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 6017.74782575342,
+      "utility": 6017.74782575342,
+      "fill_rate": 0.9605472478523703,
+      "lost_units": 124.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 5966.832244383561,
+      "utility": 5966.832244383561,
+      "fill_rate": 0.9309576837416481,
+      "lost_units": 217.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 5966.531915616438,
+      "utility": 5966.531915616438,
+      "fill_rate": 0.9309576837416481,
+      "lost_units": 217.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2016-03-12",
+    "group": 2,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 3720.70592286392,
+      "utility": 3720.70592286392,
+      "fill_rate": 0.4043330087633885,
+      "lost_units": 2447.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 4395.248438478373,
+      "utility": 4395.248438478373,
+      "fill_rate": 0.7811587147030185,
+      "lost_units": 899.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 4496.47137275718,
+      "utility": 4496.47137275718,
+      "fill_rate": 0.8069620253164557,
+      "lost_units": 793.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 4525.118544070637,
+      "utility": 4525.118544070637,
+      "fill_rate": 0.7960077896786758,
+      "lost_units": 838.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 4525.118544070637,
+      "utility": 4525.118544070637,
+      "fill_rate": 0.7960077896786758,
+      "lost_units": 838.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2016-03-12",
+    "group": 3,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 3453.8835589041123,
+      "utility": 3453.8835589041123,
+      "fill_rate": 0.5001401738155312,
+      "lost_units": 1783.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 3828.434613150684,
+      "utility": 3828.434613150684,
+      "fill_rate": 0.8452481076534903,
+      "lost_units": 552.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 3942.60523890411,
+      "utility": 3942.60523890411,
+      "fill_rate": 0.8643117465657415,
+      "lost_units": 484.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 3967.6060027397248,
+      "utility": 3967.6060027397248,
+      "fill_rate": 0.8567423605270535,
+      "lost_units": 511.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 3991.4571457534244,
+      "utility": 3991.4571457534244,
+      "fill_rate": 0.8623493131483039,
+      "lost_units": 491.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   },
+   {
+    "dataset": "m5_completed",
+    "origin": "2016-03-12",
+    "group": 4,
+    "cash": "tight",
+    "policies": {
+     "B0": {
+      "profit": 3248.477434617042,
+      "utility": 3248.477434617042,
+      "fill_rate": 0.4368421052631579,
+      "lost_units": 1284.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 0
+     },
+     "B1": {
+      "profit": 3727.556902476092,
+      "utility": 3727.556902476092,
+      "fill_rate": 0.8298245614035088,
+      "lost_units": 388.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 18
+     },
+     "B2": {
+      "profit": 3850.027482202121,
+      "utility": 3850.027482202121,
+      "fill_rate": 0.875,
+      "lost_units": 285.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 12
+     },
+     "B4": {
+      "profit": 3889.8265145308865,
+      "utility": 3889.8265145308865,
+      "fill_rate": 0.8609649122807017,
+      "lost_units": 317.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8
+     },
+     "NexusIQ": {
+      "profit": 3890.602352339106,
+      "utility": 3890.602352339106,
+      "fill_rate": 0.8609649122807017,
+      "lost_units": 317.0,
+      "breach": false,
+      "shortfall": 0.0,
+      "orders": 8,
+      "status": "FEASIBLE"
+     }
+    }
+   }
+  ],
+  "forecast_wape": {
+   "online_retail_ii_completed": 0.4114118090287636,
+   "m5_completed": 0.2345393017549144
+  }
+ },
+ "seconds": 37.6,
+ "generated_at": "2026-12-05T08:43:47+00:00",
+ "environment": {
+  "python": "3.12.10",
+  "platform": "Windows-11"
+ }
+}

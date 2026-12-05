@@ -1,5 +1,6 @@
 "use client";
 
+import { setDisplayCurrency } from "@/components/chart";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -45,6 +46,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }, [api, currentOrg, canFinance, pathname]);
 
   if (loading || !me || !currentOrg) return <Loader />;
+  // Money is shown in the selected organization's currency (set before the pages render).
+  setDisplayCurrency(currentOrg.base_currency);
 
   const active = (slug: string) => (slug === "" ? pathname === "/app" : pathname.startsWith(`/app/${slug}`));
 
@@ -124,7 +127,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           onMenu={() => setMenuOpen((o) => !o)} menuOpen={menuOpen}
           onSignOut={() => { logout(); router.replace("/login"); }}
         />
-        <main className="min-w-0 flex-1 px-4 pb-10 pt-6 md:px-8">{children}</main>
+        {/* keyed by organization: switching remounts the page, so it loads that organization's data */}
+        <main key={currentOrg.organization_id} className="min-w-0 flex-1 px-4 pb-10 pt-6 md:px-8">{children}</main>
       </div>
     </div>
   );
