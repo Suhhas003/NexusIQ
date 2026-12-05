@@ -18,6 +18,11 @@ import {
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
+const POLICY_NAME: Record<string, string> = {
+  THREE_WAY_AFTER_GR: "3-way, invoice after receipt", THREE_WAY_BEFORE_GR: "3-way, invoice before receipt",
+  TWO_WAY: "2-way", CONSIGNMENT: "consignment", REFERENCE: "no policy (reference model)",
+};
+
 const CHECK_LABELS: Record<string, string> = {
   ledger_balance: "Ledger balances",
   inventory_rollforward: "Inventory roll-forward",
@@ -346,6 +351,10 @@ export function ProcessTab({ onOpenCase }: { onOpenCase: () => void }) {
         <p className="mt-2 text-xs text-slate-500">
           Reference model: {info.reference_model?.join(" → ") ?? "none"}. Cases still in progress at the end of the data
           end early; they are not violations.
+          {info.conformance.policies && Object.keys(info.conformance.policies).some((p) => p !== "REFERENCE") && (
+            <> Cases with a matching policy are checked against the order that policy requires:{" "}
+              {Object.entries(info.conformance.policies).map(([p, n]) => `${POLICY_NAME[p] ?? p} ${n}`).join(", ")}.</>
+          )}
         </p>
       </Card>
       <Card title="Transitions">

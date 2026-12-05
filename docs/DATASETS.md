@@ -141,7 +141,9 @@ The planner's default admin cost per purchase-order line now follows the organiz
 expensive in GBP or USD.
 
 **ERP activity names.** C1 conformance recognises common SAP-style names for the reference steps, as used in BPI
-2019: Create Purchase Order Item, Record Invoice Receipt, Clear Invoice, and the O2C equivalents.
+2019: Create Purchase Order Item, Record Invoice Receipt, Clear Invoice, and the O2C equivalents. It also checks each
+P2P case against its own matching policy when the event log gives one (see
+[RECONCILIATION.md](RECONCILIATION.md#process-conformance-and-matching-policies)).
 
 The real-data experiments that use all of this are E7–E10 in [EXPERIMENTS.md](EXPERIMENTS.md).
 
@@ -189,6 +191,9 @@ from it are therefore assumptions, not observations.
 - The log is too large for one upload, so a deterministic sample is taken: every k-th case in file order (default 50,
   giving 5,035 cases and 30,693 events).
 - Case attributes go to `extras/cases.csv`.
+- Each event carries its item's matching policy (`matching_policy`), mapped from the item category:
+  `3-way match, invoice after GR` → THREE_WAY_AFTER_GR, `3-way match, invoice before GR` → THREE_WAY_BEFORE_GR,
+  `2-way match` → TWO_WAY, `Consignment` → CONSIGNMENT.
 
 ## Verification (2026-12-04)
 

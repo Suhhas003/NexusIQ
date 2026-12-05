@@ -277,4 +277,5 @@ Business key: `event_id`
 | `sku` | str |  |  | product_id |  |
 | `quantity` | decimal |  |  | qty |  |
 | `amount` | decimal |  |  |  |  |
+| `matching_policy` | enum |  | THREE_WAY_AFTER_GR | THREE_WAY_BEFORE_GR | TWO_WAY | CONSIGNMENT | match_policy, matching_type | P2P only: the case's invoice matching policy. Conformance checks the order the policy requires; blank means the standard three-way match with the invoice after the goods receipt. |
 

@@ -75,7 +75,8 @@ TARGETS: dict[str, list[Target]] = {
                                   ("sku", "warehouse", "as_of"), (("warehouse", "MAIN"),))],
     "cash_balance": [Target(CashBalance, _same("as_of", "amount", "min_cash_reserve", "currency"), ("as_of",))],
     "event_log": [Target(ProcessEvent, _same("event_id", "case_id", "process", "activity", "timestamp", "resource",
-                                             "object_type", "object_id", "sku", "quantity", "amount"), ("event_id",))],
+                                             "object_type", "object_id", "sku", "quantity", "amount",
+                                             "matching_policy"), ("event_id",))],
 }
 
 # Business-key column used when another template references this kind.

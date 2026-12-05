@@ -212,6 +212,11 @@ TEMPLATES: dict[str, Template] = {t.kind: t for t in [
             F("sku", "str", synonyms=("product_id",)),
             F("quantity", "decimal", synonyms=("qty",)),
             F("amount", "decimal"),
+            F("matching_policy", "enum", choices=("THREE_WAY_AFTER_GR", "THREE_WAY_BEFORE_GR", "TWO_WAY", "CONSIGNMENT"),
+              synonyms=("match_policy", "matching_type"),
+              description="P2P only: the case's invoice matching policy. Conformance checks the order the policy "
+                          "requires; blank means the standard three-way match with the invoice after the goods "
+                          "receipt."),
         ),
         key=("event_id",),
     ),

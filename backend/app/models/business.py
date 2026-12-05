@@ -196,3 +196,5 @@ class ProcessEvent(IdMixin, LineageMixin, Base):
     sku: Mapped[str | None] = mapped_column(String(100), nullable=True)
     quantity: Mapped[Decimal | None] = mapped_column(Qty, nullable=True)
     amount: Mapped[Decimal | None] = mapped_column(Money, nullable=True)
+    # P2P matching policy of the case (THREE_WAY_AFTER_GR, THREE_WAY_BEFORE_GR, TWO_WAY, CONSIGNMENT); see c1.process
+    matching_policy: Mapped[str | None] = mapped_column(String(30), nullable=True)

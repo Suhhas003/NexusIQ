@@ -4,6 +4,9 @@
 * PM4Py discovers variants and the directly-follows graph (frequency and performance) per process (P2P, O2C).
 * Conformance uses precedence rules of the reference processes below; violations become findings. Common ERP
   names for the same steps (``ALIASES``) are recognised.
+* P2P conformance is policy-aware: a case may carry its invoice matching policy (``matching_policy`` in the event
+  log), and is then checked against the order that policy requires (``POLICY_PRECEDENCE``), not the single
+  reference process. A case without a policy is checked against the reference process.
 * Supplier lead times and customer payment behaviour are *observed* from records. They are evidence for later
   phases (e.g. a supplier whose lead time was never declared still has an observed one).
 """
@@ -41,6 +44,31 @@ PRECEDENCE = {
     "O2C": [("Create Sales Order", "Ship Goods"), ("Ship Goods", "Issue Sales Invoice"),
             ("Issue Sales Invoice", "Receive Customer Payment")],
 }
+
+# Precedence rules per P2P matching policy. Three-way, invoice after GR is the reference process. Three-way, invoice
+# before GR allows the invoice to be recorded first but not paid before the goods arrive. Two-way matching has no
+# goods receipt. Consignment stock is invoiced in periodic settlements, not per item, so only the receipt is checked.
+POLICY_PRECEDENCE = {
+    "THREE_WAY_AFTER_GR": PRECEDENCE["P2P"],
+    "THREE_WAY_BEFORE_GR": [("Create Purchase Order", "Record Goods Receipt"),
+                            ("Create Purchase Order", "Receive Supplier Invoice"),
+                            ("Record Goods Receipt", "Pay Supplier Invoice"),
+                            ("Receive Supplier Invoice", "Pay Supplier Invoice")],
+    "TWO_WAY": [("Create Purchase Order", "Receive Supplier Invoice"),
+                ("Receive Supplier Invoice", "Pay Supplier Invoice")],
+    "CONSIGNMENT": [("Create Purchase Order", "Record Goods Receipt")],
+}
+
+
+def case_policy(proc: str, events: list) -> str | None:
+    """The case's matching policy: the first one recorded on its events (P2P only)."""
+    if proc != "P2P":
+        return None
+    return next((p for e in events if (p := getattr(e, "matching_policy", None))), None)
+
+
+def rules_for(proc: str, policy: str | None) -> list[tuple[str, str]]:
+    return POLICY_PRECEDENCE.get(policy, PRECEDENCE.get(proc, [])) if policy else PRECEDENCE.get(proc, [])
 
 
 def _pct(values: list[float], q: float) -> float | None:
@@ -102,18 +130,23 @@ def mine(s: State) -> tuple[dict, list[Finding]]:
         ref = REFERENCE.get(proc)
         complete = sum(1 for c in cases.values() if ref and ALIASES.get(c[-1].activity, c[-1].activity) == ref[-1])
         violations = Counter()
+        policies = Counter()
         for case_id, c in sorted(cases.items()):
             first: dict = {}
             for e in c:
                 first.setdefault(ALIASES.get(e.activity, e.activity), e.timestamp)
-            for earlier, later in PRECEDENCE.get(proc, []):
+            policy = case_policy(proc, c)
+            if proc == "P2P":
+                policies[policy or "REFERENCE"] += 1
+            for earlier, later in rules_for(proc, policy):
                 if later in first and (earlier not in first or first[later] < first[earlier]):
-                    violations[(earlier, later)] += 1
+                    violations[(earlier, later, policy)] += 1
                     findings.append(Finding(
                         "process_conformance", "precedence_violation", "warning", "case", case_id,
                         f"{proc} case {case_id}: '{later}' occurs " +
-                        (f"before '{earlier}'" if earlier in first else f"without '{earlier}'"),
-                        details={"process": proc, "earlier": earlier, "later": later}))
+                        (f"before '{earlier}'" if earlier in first else f"without '{earlier}'") +
+                        (f" (policy {policy})" if policy else ""),
+                        details={"process": proc, "earlier": earlier, "later": later, "policy": policy}))
         info = {
             "cases": len(cases), "events": len(evs), "reference_model": ref,
             "completed_cases": complete,
@@ -121,7 +154,9 @@ def mine(s: State) -> tuple[dict, list[Finding]]:
             "case_duration_days": _stats(durations),
             "conformance": {"cases_with_violations": len({f.object_key for f in findings
                                                            if f.details.get("process") == proc}),
-                            "violations": [{"earlier": a, "later": b, "cases": n} for (a, b), n in violations.items()]},
+                            "policies": dict(policies),
+                            "violations": [{"earlier": a, "later": b, "policy": pol, "cases": n}
+                                           for (a, b, pol), n in violations.items()]},
         }
         rows = [{"case:concept:name": e.case_id, "concept:name": e.activity,
                  "time:timestamp": e.timestamp.isoformat()} for e in evs]

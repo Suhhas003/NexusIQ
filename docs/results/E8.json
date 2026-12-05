@@ -25,6 +25,10 @@
      "30,693"
     ],
     [
+     "Events carrying a matching policy",
+     "30,693"
+    ],
+    [
      "Distinct activities",
      33
     ],
@@ -46,15 +50,15 @@
     ],
     [
      "Load through the ingestion pipeline (s)",
-     "54.1"
+     "24.2"
     ],
     [
      "Reconstruction and conformance (s)",
-     "12.8"
+     "6.2"
     ],
     [
      "Peak process memory (MB)",
-     "443"
+     "448"
     ],
     [
      "Rows rejected on load",
@@ -69,7 +73,8 @@
     "Item category",
     "Items",
     "Invoice recorded before GR (from the log)",
-    "Flagged by NexusIQ (GR before invoice rule)",
+    "Flagged 'invoice before GR', single reference process",
+    "Flagged 'invoice before GR', policy-aware",
     "Real violations under the item's policy"
    ],
    "rows": [
@@ -78,11 +83,13 @@
      21,
      "61.9 % [40.9 %, 79.2 %]",
      "61.9 % [40.9 %, 79.2 %]",
+     "0.0 % [0.0 %, 15.5 %]",
      0
     ],
     [
      "3-way match, invoice after GR",
      314,
+     "0.0 % [0.0 %, 1.2 %]",
      "0.0 % [0.0 %, 1.2 %]",
      "0.0 % [0.0 %, 1.2 %]",
      0
@@ -92,11 +99,13 @@
      4400,
      "7.6 % [6.8 %, 8.4 %]",
      "7.6 % [6.8 %, 8.4 %]",
+     "0.0 % [0.0 %, 0.1 %]",
      11
     ],
     [
      "Consignment",
      300,
+     "0.0 % [0.0 %, 1.3 %]",
      "0.0 % [0.0 %, 1.3 %]",
      "0.0 % [0.0 %, 1.3 %]",
      0
@@ -105,48 +114,79 @@
    "note": "Real violations: invoice before GR for 'invoice after GR' items; clearing before GR for 'invoice before GR' items."
   },
   {
-   "title": "NexusIQ flags against the items' own policies",
+   "title": "NexusIQ flags against the items' own policies (ablation: without the policy)",
    "columns": [
-    "Measure",
-    "Value"
+    "Rule set",
+    "Items flagged",
+    "Real violations flagged",
+    "Flags that are not violations",
+    "Missed",
+    "Recall",
+    "Precision"
    ],
    "rows": [
     [
-     "Items with a real violation",
-     11
-    ],
-    [
-     "Items NexusIQ flagged (any rule)",
-     354
-    ],
-    [
-     "Recall: real violations flagged",
-     "100.0 % [74.1 %, 100.0 %]"
-    ],
-    [
-     "Precision: flags that are real violations",
+     "Single reference process, all rules",
+     354,
+     11,
+     343,
+     0,
+     "100.0 % [74.1 %, 100.0 %]",
      "3.1 % [1.7 %, 5.5 %]"
     ],
     [
-     "Flags on 'invoice before GR' items whose invoice came first (allowed by policy)",
-     333
+     "Policy-aware, all rules",
+     12,
+     11,
+     1,
+     0,
+     "100.0 % [74.1 %, 100.0 %]",
+     "91.7 % [64.6 %, 98.5 %]"
     ],
     [
-     "Items flagged for clearing an invoice that was never recorded",
-     8
+     "Single reference process, goods-receipt order rules",
+     346,
+     4,
+     342,
+     7,
+     "36.4 % [15.2 %, 64.6 %]",
+     "1.2 % [0.5 %, 2.9 %]"
+    ],
+    [
+     "Policy-aware, goods-receipt order rules",
+     11,
+     11,
+     0,
+     0,
+     "100.0 % [74.1 %, 100.0 %]",
+     "100.0 % [74.1 %, 100.0 %]"
     ]
    ],
-   "note": null
+   "note": "Goods-receipt order rules: invoice before GR and payment before GR, the two the policies define. 'All rules' adds order creation before receipt or invoice, and invoice before payment."
+  },
+  {
+   "title": "Policy-aware flags outside the policies' own definition of a violation",
+   "columns": [
+    "Rule",
+    "Items"
+   ],
+   "rows": [
+    [
+     "Pay Supplier Invoice before or without Receive Supplier Invoice",
+     1
+    ]
+   ],
+   "note": "These are departures from the policy's order that the 'real violation' reading above does not count, for example an invoice cleared without a recorded invoice receipt."
   }
  ],
  "findings": [
   "NexusIQ reconstructed 5,035 real purchase-order items into 660 variants, recognising the SAP activity names through aliases.",
-  "It flagged 11/11 items that violate their own matching policy (recall 100 %), but only 3.1 % of its 354 flags are violations under the item's policy: its single reference process treats 'invoice before goods receipt' as an error even where the company allows it.",
-  "A policy-aware rule set (reading the item category) would be needed before using these flags for compliance on this kind of log."
+  "Checked against each item's own matching policy, C1 flagged 11/11 real violations (recall 100 %) and 91.7 % of its 12 flagged items are real violations, against 3.1 % of 354 with the single reference process. The flags that were wrong only because the company allows the invoice before the goods receipt are gone. This gain is largely by construction: C1's policy rules and the reference above encode the same reading of the item categories, so the experiment shows that C1 applies a stated policy correctly on a real log, not that the reading is the right one.",
+  "Counting only the two rules the policies define (invoice before GR, payment before GR), recall is 11/11 and precision 100.0 %; the remaining policy-aware flags are other order departures (listed above), which are anomalies worth review but not the violations this reference counts."
  ],
  "limitations": [
   "A deterministic sample (every 50th item) of the 251,734 items, not the full log.",
-  "Item categories describe the intended policy; the 'real violation' rules above are our reading of the BPI 2019 documentation, applied to first occurrences of each activity.",
+  "Item categories describe the intended policy; the 'real violation' rules above are our reading of the BPI 2019 documentation, applied to first occurrences of each activity. The policy rules in C1 encode the same reading, so this measures how well C1 applies a known policy, not whether the reading is right.",
   "Amounts are not in the converted log, so value-based checks (price and quantity matching) are not tested."
  ],
  "raw": {
@@ -157,15 +197,45 @@
    "2-way match": 21
   },
   "flags_by_rule": {
+   "Record Goods Receipt -> Pay Supplier Invoice": 11,
+   "Receive Supplier Invoice -> Pay Supplier Invoice": 8,
+   "Record Goods Receipt -> Receive Supplier Invoice": 0
+  },
+  "flags_by_rule_reference_only": {
    "Record Goods Receipt -> Receive Supplier Invoice": 346,
    "Receive Supplier Invoice -> Pay Supplier Invoice": 8
   },
-  "tp": 11,
-  "fp": 343,
-  "fn": 0
+  "policies": {
+   "THREE_WAY_BEFORE_GR": 4400,
+   "THREE_WAY_AFTER_GR": 314,
+   "CONSIGNMENT": 300,
+   "TWO_WAY": 21
+  },
+  "scores": {
+   "ref_any": {
+    "tp": 11,
+    "fp": 343,
+    "fn": 0
+   },
+   "pol_any": {
+    "tp": 11,
+    "fp": 1,
+    "fn": 0
+   },
+   "ref_order": {
+    "tp": 4,
+    "fp": 342,
+    "fn": 7
+   },
+   "pol_order": {
+    "tp": 11,
+    "fp": 0,
+    "fn": 0
+   }
+  }
  },
- "seconds": 72.7,
- "generated_at": "2026-12-04T13:15:32+00:00",
+ "seconds": 34.9,
+ "generated_at": "2026-12-05T11:42:17+00:00",
  "environment": {
   "python": "3.12.10",
   "platform": "Windows-11"

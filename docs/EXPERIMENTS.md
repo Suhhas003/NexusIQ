@@ -48,7 +48,7 @@ Generated 2026-12-04T11:24:29+00:00 at scale `full` by `python -m research.run_a
 
 **E7 Replenishment backtest on real demand.** Online Retail II (UK wholesaler, GBP): NexusIQ utility minus the reorder-point rule (B2) averaged -265 [-381, -150] per cell (9 wins, 26 losses). NexusIQ breached the reserve in 0/35 cells. The 8-week mean forecast had a weighted absolute error of 41% over 28 days. M5 Walmart store CA_1, FOODS_3 (USD): NexusIQ utility minus the reorder-point rule (B2) averaged 8 [-17, 33] per cell (26 wins, 9 losses). NexusIQ breached the reserve in 0/35 cells. The 8-week mean forecast had a weighted absolute error of 23% over 28 days. No policy breached the cash reserve in any cell, including B4, which ignores cash: with the assumed 30-60 day supplier terms almost no purchase is paid inside the 28-day horizon, so the cash constraint did not bind and E7 says nothing about liquidity (E4 does).
 
-**E8 Purchase-to-pay conformance on a real ERP log (BPI Challenge 2019).** NexusIQ reconstructed 5,035 real purchase-order items into 660 variants, recognising the SAP activity names through aliases. It flagged 11/11 items that violate their own matching policy (recall 100 %), but only 3.1 % of its 354 flags are violations under the item's policy: its single reference process treats 'invoice before goods receipt' as an error even where the company allows it. A policy-aware rule set (reading the item category) would be needed before using these flags for compliance on this kind of log.
+**E8 Purchase-to-pay conformance on a real ERP log (BPI Challenge 2019).** NexusIQ reconstructed 5,035 real purchase-order items into 660 variants, recognising the SAP activity names through aliases. Checked against each item's own matching policy, C1 flagged 11/11 real violations (recall 100 %) and 91.7 % of its 12 flagged items are real violations, against 3.1 % of 354 with the single reference process. The flags that were wrong only because the company allows the invoice before the goods receipt are gone. This gain is largely by construction: C1's policy rules and the reference above encode the same reading of the item categories, so the experiment shows that C1 applies a stated policy correctly on a real log, not that the reading is the right one. Counting only the two rules the policies define (invoice before GR, payment before GR), recall is 11/11 and precision 100.0 %; the remaining policy-aware flags are other order departures (listed above), which are anomalies worth review but not the violations this reference counts.
 
 **E9 Price-cut effects on real sales.** M5 Walmart CA_1 FOODS_3 (weekly shelf prices): a price cut raised own sales in 1/1 products; 0/1 passed every automatic check (placebo, overlap, group sizes) and would carry the CAUSAL label once an analyst confirms the adjustment set. Online Retail II (per-order wholesale prices): a price cut raised own sales in 10/10 products; 10/10 passed every automatic check (placebo, overlap, group sizes) and would carry the CAUSAL label once an analyst confirms the adjustment set. 10 estimates are more than double the product's normal daily sales. On Online Retail II this is what wholesale price tiers produce (large orders get lower prices), not a promotion effect: the automatic checks pass, yet the estimates are almost certainly biased. Check-based labelling cannot detect this kind of reverse causation; only the analyst's confirmation step can. Without ground truth these results show whether the estimates are plausible and stable, not whether they are right; E3 measures accuracy on synthetic data with known effects.
 
@@ -504,7 +504,7 @@ Generated 2026-12-04T11:24:29+00:00 at scale `full` by `python -m research.run_a
 
 *Data label:* `REAL_DATA`
 
-*Runtime:* 72.7 s. *Parameters:* `{"sample": "every 50th purchase-order item (adapter default)", "scale": "full"}`
+*Runtime:* 34.9 s. *Parameters:* `{"sample": "every 50th purchase-order item (adapter default)", "scale": "full"}`
 
 **Process reconstruction (NexusIQ C1 on the real log)**
 
@@ -512,48 +512,57 @@ Generated 2026-12-04T11:24:29+00:00 at scale `full` by `python -m research.run_a
 |---|---|
 | Purchase-order items (cases) | 5,035 |
 | Events | 30,693 |
+| Events carrying a matching policy | 30,693 |
 | Distinct activities | 33 |
 | Variants (PM4Py) | 660 |
 | Cases covered by the 10 most frequent variants | 60.3 % |
 | Cases ending with payment (Clear Invoice) | 3,639 |
 | Median case duration (days) | 63.7 |
-| Load through the ingestion pipeline (s) | 54.1 |
-| Reconstruction and conformance (s) | 12.8 |
-| Peak process memory (MB) | 443 |
+| Load through the ingestion pipeline (s) | 24.2 |
+| Reconstruction and conformance (s) | 6.2 |
+| Peak process memory (MB) | 448 |
 | Rows rejected on load | 0 |
 
 **Invoice before goods receipt, by the item's matching policy**
 
-| Item category | Items | Invoice recorded before GR (from the log) | Flagged by NexusIQ (GR before invoice rule) | Real violations under the item's policy |
-|---|---|---|---|---|
-| 2-way match | 21 | 61.9 % [40.9 %, 79.2 %] | 61.9 % [40.9 %, 79.2 %] | 0 |
-| 3-way match, invoice after GR | 314 | 0.0 % [0.0 %, 1.2 %] | 0.0 % [0.0 %, 1.2 %] | 0 |
-| 3-way match, invoice before GR | 4400 | 7.6 % [6.8 %, 8.4 %] | 7.6 % [6.8 %, 8.4 %] | 11 |
-| Consignment | 300 | 0.0 % [0.0 %, 1.3 %] | 0.0 % [0.0 %, 1.3 %] | 0 |
+| Item category | Items | Invoice recorded before GR (from the log) | Flagged 'invoice before GR', single reference process | Flagged 'invoice before GR', policy-aware | Real violations under the item's policy |
+|---|---|---|---|---|---|
+| 2-way match | 21 | 61.9 % [40.9 %, 79.2 %] | 61.9 % [40.9 %, 79.2 %] | 0.0 % [0.0 %, 15.5 %] | 0 |
+| 3-way match, invoice after GR | 314 | 0.0 % [0.0 %, 1.2 %] | 0.0 % [0.0 %, 1.2 %] | 0.0 % [0.0 %, 1.2 %] | 0 |
+| 3-way match, invoice before GR | 4400 | 7.6 % [6.8 %, 8.4 %] | 7.6 % [6.8 %, 8.4 %] | 0.0 % [0.0 %, 0.1 %] | 11 |
+| Consignment | 300 | 0.0 % [0.0 %, 1.3 %] | 0.0 % [0.0 %, 1.3 %] | 0.0 % [0.0 %, 1.3 %] | 0 |
 
 *Real violations: invoice before GR for 'invoice after GR' items; clearing before GR for 'invoice before GR' items.*
 
-**NexusIQ flags against the items' own policies**
+**NexusIQ flags against the items' own policies (ablation: without the policy)**
 
-| Measure | Value |
+| Rule set | Items flagged | Real violations flagged | Flags that are not violations | Missed | Recall | Precision |
+|---|---|---|---|---|---|---|
+| Single reference process, all rules | 354 | 11 | 343 | 0 | 100.0 % [74.1 %, 100.0 %] | 3.1 % [1.7 %, 5.5 %] |
+| Policy-aware, all rules | 12 | 11 | 1 | 0 | 100.0 % [74.1 %, 100.0 %] | 91.7 % [64.6 %, 98.5 %] |
+| Single reference process, goods-receipt order rules | 346 | 4 | 342 | 7 | 36.4 % [15.2 %, 64.6 %] | 1.2 % [0.5 %, 2.9 %] |
+| Policy-aware, goods-receipt order rules | 11 | 11 | 0 | 0 | 100.0 % [74.1 %, 100.0 %] | 100.0 % [74.1 %, 100.0 %] |
+
+*Goods-receipt order rules: invoice before GR and payment before GR, the two the policies define. 'All rules' adds order creation before receipt or invoice, and invoice before payment.*
+
+**Policy-aware flags outside the policies' own definition of a violation**
+
+| Rule | Items |
 |---|---|
-| Items with a real violation | 11 |
-| Items NexusIQ flagged (any rule) | 354 |
-| Recall: real violations flagged | 100.0 % [74.1 %, 100.0 %] |
-| Precision: flags that are real violations | 3.1 % [1.7 %, 5.5 %] |
-| Flags on 'invoice before GR' items whose invoice came first (allowed by policy) | 333 |
-| Items flagged for clearing an invoice that was never recorded | 8 |
+| Pay Supplier Invoice before or without Receive Supplier Invoice | 1 |
+
+*These are departures from the policy's order that the 'real violation' reading above does not count, for example an invoice cleared without a recorded invoice receipt.*
 
 *Findings:*
 
 * NexusIQ reconstructed 5,035 real purchase-order items into 660 variants, recognising the SAP activity names through aliases.
-* It flagged 11/11 items that violate their own matching policy (recall 100 %), but only 3.1 % of its 354 flags are violations under the item's policy: its single reference process treats 'invoice before goods receipt' as an error even where the company allows it.
-* A policy-aware rule set (reading the item category) would be needed before using these flags for compliance on this kind of log.
+* Checked against each item's own matching policy, C1 flagged 11/11 real violations (recall 100 %) and 91.7 % of its 12 flagged items are real violations, against 3.1 % of 354 with the single reference process. The flags that were wrong only because the company allows the invoice before the goods receipt are gone. This gain is largely by construction: C1's policy rules and the reference above encode the same reading of the item categories, so the experiment shows that C1 applies a stated policy correctly on a real log, not that the reading is the right one.
+* Counting only the two rules the policies define (invoice before GR, payment before GR), recall is 11/11 and precision 100.0 %; the remaining policy-aware flags are other order departures (listed above), which are anomalies worth review but not the violations this reference counts.
 
 *Limitations:*
 
 * A deterministic sample (every 50th item) of the 251,734 items, not the full log.
-* Item categories describe the intended policy; the 'real violation' rules above are our reading of the BPI 2019 documentation, applied to first occurrences of each activity.
+* Item categories describe the intended policy; the 'real violation' rules above are our reading of the BPI 2019 documentation, applied to first occurrences of each activity. The policy rules in C1 encode the same reading, so this measures how well C1 applies a known policy, not whether the reading is right.
 * Amounts are not in the converted log, so value-based checks (price and quantity matching) are not tested.
 
 ## E9 — Price-cut effects on real sales

@@ -384,7 +384,12 @@ export interface ProcessInfo {
   completed_cases: number;
   activities: Record<string, number>;
   case_duration_days: Stats;
-  conformance: { cases_with_violations: number; violations: { earlier: string; later: string; cases: number }[] };
+  conformance: {
+    cases_with_violations: number;
+    /** P2P only: cases per matching policy ("REFERENCE" = no policy recorded, checked against the reference model). */
+    policies?: Record<string, number>;
+    violations: { earlier: string; later: string; policy?: string | null; cases: number }[];
+  };
   engine?: string;
   variants?: { activities: string[]; cases: number }[];
   dfg?: { from: string; to: string; count: number; mean_hours: number | null }[];

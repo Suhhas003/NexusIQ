@@ -217,7 +217,7 @@ def test_bpi2019_sampling_and_validation():
     assert ev[0] == {"case_id": "2000000000_00001", "activity": "Create Purchase Order Item",
                      "timestamp": "2018-01-02T15:44:00.000+01:00", "event_id": "2000000000_00001:0000",
                      "process": "P2P", "resource": "batch_00", "object_type": "purchase_order_item",
-                     "object_id": "2000000000_00001"}
+                     "object_id": "2000000000_00001", "matching_policy": "THREE_WAY_BEFORE_GR"}
     cases = conv.extras["cases"][1]
     assert cases[1]["vendor"] == "vendorID_0002" and cases[1]["goods_receipt"] == "true"
     assert conv.stats["source_cases"] == 5 and conv.stats["source_events"] == 10
