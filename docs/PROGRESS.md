@@ -207,6 +207,9 @@ policy allows the invoice before the goods receipt: only 3.1 % of its 354 flagge
   shows 12 cases violating order and the cases per policy (4,400 invoice before receipt, 314 invoice after receipt,
   300 consignment, 21 two-way).
 
+**CI.** GitHub Actions run 47516105062 on commit 194c714 (migration 0009 up/down/up on PostgreSQL 16): backend ✅,
+frontend ✅.
+
 ## Data label for real sales with rebuilt finance (2026-12-05)
 
 Organizations loaded from a completed public dataset used to show a bare "Synthetic data" badge, which hid that their
