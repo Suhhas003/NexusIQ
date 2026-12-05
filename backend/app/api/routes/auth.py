@@ -61,6 +61,7 @@ def me(user: CurrentUser, db: DbSession) -> MeResponse:
             OrgMembershipOut(
                 organization_id=m.organization_id,
                 organization_name=m.organization.name,
+                base_currency=m.organization.base_currency,
                 role=Role(m.role),
                 permissions=permissions_for(m.role),
             )

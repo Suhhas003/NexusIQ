@@ -1,0 +1,183 @@
+{
+ "key": "E10",
+ "title": "Real data at size: Olist order-to-cash, three months",
+ "question": "Does the whole C1 pipeline run on a full real dataset, at what cost, and does it find the orders known to be billed but never shipped?",
+ "label": "REAL_DATA",
+ "status": "ran",
+ "params": {
+  "dataset": "olist",
+  "window": [
+   "2018-01-01",
+   "2018-04-01"
+  ],
+  "folder": "data/converted/olist_3m"
+ },
+ "tables": [
+  {
+   "title": "Scale and cost (temporary SQLite database, this machine)",
+   "columns": [
+    "Measure",
+    "Value"
+   ],
+   "rows": [
+    [
+     "Rows uploaded",
+     "241,053"
+    ],
+    [
+     "Files",
+     7
+    ],
+    [
+     "Rows rejected",
+     0
+    ],
+    [
+     "Upload, validate and commit (min)",
+     "1.4"
+    ],
+    [
+     "Ledger, reconciliation and process mining (min)",
+     "1.5"
+    ],
+    [
+     "Journal entries",
+     "85,253"
+    ],
+    [
+     "Ledger balanced",
+     "yes"
+    ],
+    [
+     "Peak process memory after load (MB)",
+     "1,338"
+    ],
+    [
+     "Peak process memory after reconciliation (MB)",
+     "2,617"
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "Known defect: orders billed but never handed to a carrier",
+   "columns": [
+    "Measure",
+    "Value"
+   ],
+   "rows": [
+    [
+     "Expected from the converted files",
+     88
+    ],
+    [
+     "Reported by C1 as billing_variance",
+     88
+    ],
+    [
+     "Found and expected",
+     88
+    ],
+    [
+     "Reported but not expected",
+     0
+    ],
+    [
+     "Expected but missed",
+     0
+    ],
+    [
+     "Recall",
+     "100.0 % [95.8 %, 100.0 %]"
+    ],
+    [
+     "Precision",
+     "100.0 % [95.8 %, 100.0 %]"
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "All reconciliation exceptions in the window",
+   "columns": [
+    "Check",
+    "Code",
+    "Severity",
+    "Count"
+   ],
+   "rows": [
+    [
+     "payments",
+     "overpayment",
+     "error",
+     95
+    ],
+    [
+     "order_to_cash",
+     "billing_variance",
+     "error",
+     88
+    ],
+    [
+     "payments",
+     "overdue_receivable",
+     "warning",
+     34
+    ],
+    [
+     "inventory_rollforward",
+     "insufficient_snapshots",
+     "warning",
+     1
+    ],
+    [
+     "cash_rollforward",
+     "insufficient_snapshots",
+     "warning",
+     1
+    ],
+    [
+     "order_to_cash",
+     "open_sales_orders",
+     "info",
+     1
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "findings": [
+  "Three months of Olist (241,053 rows) loaded with 0 rejected rows in 1.4 min, and reconciliation with process mining took 1.5 min on a temporary SQLite database; peak process memory was 2,617 MB.",
+  "C1 reported 88 orders as billed but not shipped; 88 of the 88 known cases were found, 0 missed and 0 reported without being expected.",
+  "Peak memory (2,617 MB) is above the 512 MB of Render's free instance: a dataset of this size needs a larger instance or a smaller upload window."
+ ],
+ "limitations": [
+  "A three-month window, not the full 1.1 million rows; time and memory for the full set were not measured.",
+  "Timings are from one run on a Windows laptop with SQLite; PostgreSQL and other hardware will differ.",
+  "Peak memory is that of the whole experiment process, including the test web app and libraries."
+ ],
+ "raw": {
+  "seconds_load": 85.81441930000437,
+  "seconds_reconcile": 88.96694909999496,
+  "memory_mb": [
+   1338.2,
+   2616.8
+  ],
+  "codes": {
+   "inventory_rollforward/insufficient_snapshots/warning": 1,
+   "cash_rollforward/insufficient_snapshots/warning": 1,
+   "order_to_cash/billing_variance/error": 88,
+   "order_to_cash/open_sales_orders/info": 1,
+   "payments/overpayment/error": 95,
+   "payments/overdue_receivable/warning": 34
+  },
+  "missed": [],
+  "unexpected": []
+ },
+ "seconds": 176.4,
+ "generated_at": "2026-12-05T08:48:04+00:00",
+ "environment": {
+  "python": "3.12.10",
+  "platform": "Windows-11"
+ }
+}

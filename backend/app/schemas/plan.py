@@ -17,7 +17,7 @@ class OptimizeIn(BaseModel):
     cash_buffer: float = Field(default=0.0, ge=0, le=2)
     service_level: float = Field(default=0.95, ge=0.5, le=1.0)
     budget: float | None = Field(default=None, gt=0)
-    order_cost: float = Field(default=1000.0, ge=0)
+    order_cost: float | None = Field(default=None, ge=0)  # None: the default for the organization's currency
     holding_rate: float = Field(default=0.24, ge=0, le=1)
     shortage_penalty: float = Field(default=0.2, ge=0, le=5)
     cover_days: float = Field(default=7.0, ge=0, le=30)

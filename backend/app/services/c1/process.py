@@ -2,7 +2,8 @@
 
 * Events are ordered deterministically by (timestamp, activity rank, event id).
 * PM4Py discovers variants and the directly-follows graph (frequency and performance) per process (P2P, O2C).
-* Conformance uses precedence rules of the reference processes below; violations become findings.
+* Conformance uses precedence rules of the reference processes below; violations become findings. Common ERP
+  names for the same steps (``ALIASES``) are recognised.
 * Supplier lead times and customer payment behaviour are *observed* from records. They are evidence for later
   phases (e.g. a supplier whose lead time was never declared still has an observed one).
 """
@@ -20,7 +21,19 @@ REFERENCE = {
     "P2P": ["Create Purchase Order", "Record Goods Receipt", "Receive Supplier Invoice", "Pay Supplier Invoice"],
     "O2C": ["Create Sales Order", "Ship Goods", "Issue Sales Invoice", "Receive Customer Payment"],
 }
+# Names other systems use for the reference steps (SAP-style logs such as BPI Challenge 2019). Conformance and the
+# completed-case count use the reference name; discovery keeps the recorded name.
+ALIASES = {
+    "Create Purchase Order Item": "Create Purchase Order",
+    "Record Invoice Receipt": "Receive Supplier Invoice",
+    "Clear Invoice": "Pay Supplier Invoice",
+    "Create Sales Order Item": "Create Sales Order",
+    "Post Goods Issue": "Ship Goods",
+    "Create Billing Document": "Issue Sales Invoice",
+    "Clear Customer Invoice": "Receive Customer Payment",
+}
 ACTIVITY_RANK = {a: i for steps in REFERENCE.values() for i, a in enumerate(steps)}
+ACTIVITY_RANK.update({a: ACTIVITY_RANK[r] for a, r in ALIASES.items()})
 # (earlier, later): `later` must not happen before the first `earlier` in a case.
 PRECEDENCE = {
     "P2P": [("Create Purchase Order", "Record Goods Receipt"), ("Record Goods Receipt", "Receive Supplier Invoice"),
@@ -87,12 +100,12 @@ def mine(s: State) -> tuple[dict, list[Finding]]:
             cases[e.case_id].append(e)
         durations = [(c[-1].timestamp - c[0].timestamp).total_seconds() / 86400 for c in cases.values()]
         ref = REFERENCE.get(proc)
-        complete = sum(1 for c in cases.values() if ref and c[-1].activity == ref[-1])
+        complete = sum(1 for c in cases.values() if ref and ALIASES.get(c[-1].activity, c[-1].activity) == ref[-1])
         violations = Counter()
         for case_id, c in sorted(cases.items()):
             first: dict = {}
             for e in c:
-                first.setdefault(e.activity, e.timestamp)
+                first.setdefault(ALIASES.get(e.activity, e.activity), e.timestamp)
             for earlier, later in PRECEDENCE.get(proc, []):
                 if later in first and (earlier not in first or first[later] < first[earlier]):
                     violations[(earlier, later)] += 1

@@ -184,6 +184,46 @@ No decision requests were created in the demo organization during the check; the
 
 **CI.** GitHub Actions run 47276746419 on commit 5835f96: backend ✅ (PostgreSQL 16, migrations up/down/up), frontend ✅.
 
+## Real data: filling the gaps and evaluating on it (after M8, 2026-12-05)
+
+The public retail datasets lack suppliers, purchasing, stock, invoices, payments and cash. NexusIQ now reconstructs
+that missing side from the real sales, under named assumptions, and flags it synthetic (`python -m
+app.services.adapters complete`). It can then load a whole organization through the normal pipeline (`... load`).
+Rules and verification are in [DATASETS.md](DATASETS.md).
+
+**In the app (local PostgreSQL, demo owner account).** The demo organization was not touched.
+
+| Organization | Data | Result |
+|---|---|---|
+| Online Retail II UK wholesaler (real sales, reconstructed finance) | 34,228 real order lines, 3,168 real customers, 40 products, March–November 2011, GBP | 0 rows rejected; ledger balanced; 0 errors, 0 warnings |
+| M5 Walmart CA_1 FOODS_3 (real sales, reconstructed finance) | 9,845 real order lines, 40 products, August 2015 – April 2016, USD | 0 rows rejected; ledger balanced; 0 errors, 0 warnings |
+
+On both, evidence readiness is CONDITIONAL and the planner finds FEASIBLE plans. Both were checked in the browser.
+
+**Fixed along the way:**
+
+- Money was always shown in ₹. It now uses the organization's currency (£, $, €, R$), with matching digit grouping.
+  `/auth/me` returns each organization's `base_currency`.
+- Switching organization kept the previous organization's figures on screen until a reload. Pages now remount on a
+  switch.
+- The planner's default admin cost per order line was 1,000 in every currency. It now follows the currency: INR
+  1,000, USD 12, GBP 10, EUR 10, BRL 60. It can still be overridden per plan.
+- C1 conformance did not recognise SAP-style activity names (Create Purchase Order Item, Record Invoice Receipt,
+  Clear Invoice). It now does, through aliases.
+- Reconstructed event times: same-day payments and receipts are stamped after the steps they follow. A first run
+  produced 1,019 false precedence warnings.
+
+**Real-data experiments.** These are Part B of [EXPERIMENTS.md](EXPERIMENTS.md); each carries its own data label.
+
+| Experiment | Result | Unfavourable or mixed result |
+|---|---|---|
+| E7 Backtest on real demand (Online Retail II, M5) | NexusIQ beat the forecast order-up-to baseline (B1): +277 per cell on Online Retail, +158 on M5. It tied the reorder-point rule (B2) on M5 (+8 [−17, 33]). | It lost to B2 on Online Retail (−265 [−381, −150]; 9 wins, 26 losses), where the 8-week forecast was 41 % off. The cash reserve never bound, so E7 says nothing about liquidity. |
+| E8 Real SAP purchasing log (BPI 2019) | 5,035 items reconstructed into 660 variants; every real policy violation found (11/11). | Only 3.1 % of its 354 flags are violations under each item's own matching policy. One reference process flags "invoice before receipt" even where it is allowed. |
+| E9 Price cuts on real sales | All automatic checks behave. On Online Retail, all 10 products pass placebo and overlap. | The Online Retail effects are 4× normal sales: wholesale price tiers (reverse causation) that the checks cannot see. M5's top 40 products had only 1 price-cut candidate. |
+| E10 Olist order-to-cash, 3 months (241,053 rows) | 0 rows rejected; 1.4 min to load, 1.5 min to reconcile; all 88 known billed-but-never-shipped orders found, with no false ones. | Peak memory was 2.6 GB, far above Render's free 512 MB. The full 1.1 M rows were not timed. |
+
+Backend: **165 tests**. The full suite ran with 164 passing and 1 failing (the E8 smoke test: its tiny sample had no violations, and the proportion helper then omitted its count field). After the fix, the experiment smoke tests, the gap-filling tests and the foundation tests were rerun: 26 passed. Frontend: `tsc` and `eslint` clean, `vitest` 20 passed.
+
 ## M8 verification (2026-12-04, local Windows machine)
 
 The research evaluation, the end-to-end test and the deployment configuration. Results are in
@@ -436,6 +476,10 @@ order). Run it with `python -m app.services.adapters <dataset>`. Rules and resul
 
 ## Known limitations and technical debt
 
+* Reconstructed finance (suppliers, purchasing, stock, invoices, payments, cash) for the public retail datasets is an assumption; organizations built on it show the SYNTHETIC label even though their sales are real. A dedicated "real sales + reconstructed finance" label would be clearer.
+* C1 conformance uses one reference process per flow; it does not read per-item policies such as SAP item categories, so it over-flags allowed variants (E8: 3.1 % precision on BPI 2019).
+* C3's automatic checks cannot detect reverse causation such as volume-tier pricing (E9); the analyst's confirmation step is the only guard.
+* Memory: a 240,000-row reconciliation peaked at 2.6 GB in the experiment process (E10), beyond Render's free tier.
 * DAR chain anchors live in the same database as the trails: an attacker who deletes the newest entry and also moves the anchor back is not detected inside the database (M8 E6, 0/10). Only an exported DAR copy, which prints the anchors, shows it.
 * Plan, stress-run and C3 content hashes include the runtime, so a re-run's hash differs even when its content is identical (outcome hashes were fixed in M8).
 * The deterministic C4 plan keeps cash close to the reserve; under demand noise it breached the reserve in 8 of 28 feasible synthetic worlds (M8 E4).

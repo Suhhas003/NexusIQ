@@ -43,22 +43,35 @@ export function EChart({ option, height = 280, onNodeClick, ariaLabel }: {
   return <div ref={ref} role="img" aria-label={ariaLabel} style={{ height, width: "100%" }} />;
 }
 
-const nf = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2, minimumFractionDigits: 0 });
-const nf2 = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+/* Display currency: set from the selected organization (``setDisplayCurrency``); INR groups digits in lakhs. */
+let displayCurrency = "INR";
+const SYMBOL: Record<string, string> = { INR: "₹", GBP: "£", USD: "$", EUR: "€", BRL: "R$" };
+const locale = () => (displayCurrency === "INR" ? "en-IN" : "en-GB");
+const nf = () => new Intl.NumberFormat(locale(), { maximumFractionDigits: 2, minimumFractionDigits: 0 });
+const nf2 = () => new Intl.NumberFormat(locale(), { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+
+export function setDisplayCurrency(currency: string | null | undefined): void {
+  displayCurrency = (currency || "INR").toUpperCase();
+}
+
+export function getDisplayCurrency(): string {
+  return displayCurrency;
+}
 
 /** Display formatting only: values arrive from the backend as exact decimal strings. */
 export function fmtNum(v: string | number | null | undefined): string {
   if (v === null || v === undefined || v === "") return "—";
   const n = Number(v);
-  return Number.isFinite(n) ? nf.format(n) : String(v);
+  return Number.isFinite(n) ? nf().format(n) : String(v);
 }
 
-export function fmtMoney(v: string | number | null | undefined, currency = "INR"): string {
+export function fmtMoney(v: string | number | null | undefined, currency?: string): string {
   if (v === null || v === undefined || v === "") return "—";
   const n = Number(v);
   if (!Number.isFinite(n)) return String(v);
-  const sym = currency === "INR" ? "₹" : `${currency} `;
-  return `${n < 0 ? "−" : ""}${sym}${nf2.format(Math.abs(n))}`;
+  const c = (currency || displayCurrency).toUpperCase();
+  const sym = SYMBOL[c] ?? `${c} `;
+  return `${n < 0 ? "−" : ""}${sym}${nf2().format(Math.abs(n))}`;
 }
 
 /** Brand palette for charts (mint first; semantic colours for status). */

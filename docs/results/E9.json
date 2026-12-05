@@ -1,0 +1,527 @@
+{
+ "key": "E9",
+ "title": "Price-cut effects on real sales",
+ "question": "On real price variation, do C3 estimates pass their own checks and show the expected sign?",
+ "label": "REAL_DATA__NO_GROUND_TRUTH",
+ "status": "ran",
+ "params": {
+  "products_per_dataset": 10,
+  "price_cut_threshold": 0.05,
+  "adjustment": [
+   "weekday",
+   "trend"
+  ]
+ },
+ "tables": [
+  {
+   "title": "C3 on real price cuts (target product, double ML)",
+   "columns": [
+    "Data",
+    "Products",
+    "Placebo test passed",
+    "Overlap passed",
+    "Would be CAUSAL if confirmed",
+    "Price cut raises own sales",
+    "95 % CI excludes 0",
+    "Effect / baseline sales",
+    "|naive - DML| / baseline"
+   ],
+   "rows": [
+    [
+     "M5 Walmart CA_1 FOODS_3 (weekly shelf prices)",
+     1,
+     "100 % [21 %, 100 %]",
+     "0 % [0 %, 79 %]",
+     "0 % [0 %, 79 %]",
+     "100 % [21 %, 100 %]",
+     "0 % [0 %, 79 %]",
+     "95 % [95 %, 95 %]",
+     "16 % [16 %, 16 %]"
+    ],
+    [
+     "Online Retail II (per-order wholesale prices)",
+     10,
+     "100 % [72 %, 100 %]",
+     "100 % [72 %, 100 %]",
+     "100 % [72 %, 100 %]",
+     "100 % [72 %, 100 %]",
+     "100 % [72 %, 100 %]",
+     "435 % [247 %, 623 %]",
+     "34 % [14 %, 53 %]"
+    ]
+   ],
+   "note": "No ground truth: these are checks of behaviour. Products are the app's own candidates."
+  },
+  {
+   "title": "Per product",
+   "columns": [
+    "Data",
+    "SKU",
+    "Price-cut days",
+    "Mean cut",
+    "Placebo",
+    "Overlap",
+    "DML effect, units/day [95 % CI]",
+    "Naive",
+    "Baseline units/day",
+    "App label"
+   ],
+   "rows": [
+    [
+     "m5",
+     "FOODS_3_592",
+     59,
+     "7 %",
+     "pass",
+     "fail",
+     "3.78 [-4.07, 11.62]",
+     "3.15",
+     "3.97",
+     "PREDICTIVE_ESTIMATE"
+    ],
+    [
+     "online",
+     "22178",
+     102,
+     "13 %",
+     "pass",
+     "pass",
+     "56.66 [13.95, 99.37]",
+     "41.08",
+     "50.01",
+     "PREDICTIVE_ESTIMATE"
+    ],
+    [
+     "online",
+     "85099B",
+     91,
+     "10 %",
+     "pass",
+     "pass",
+     "167.95 [123.17, 212.73]",
+     "183.15",
+     "71.31",
+     "PREDICTIVE_ESTIMATE"
+    ],
+    [
+     "online",
+     "22423",
+     87,
+     "10 %",
+     "pass",
+     "pass",
+     "28.67 [19.14, 38.21]",
+     "34.59",
+     "21.60",
+     "PREDICTIVE_ESTIMATE"
+    ],
+    [
+     "online",
+     "85099F",
+     68,
+     "12 %",
+     "pass",
+     "pass",
+     "105.99 [75.28, 136.70]",
+     "98.37",
+     "15.81",
+     "PREDICTIVE_ESTIMATE"
+    ],
+    [
+     "online",
+     "22386",
+     64,
+     "11 %",
+     "pass",
+     "pass",
+     "125.16 [90.99, 159.34]",
+     "120.69",
+     "32.40",
+     "PREDICTIVE_ESTIMATE"
+    ],
+    [
+     "online",
+     "21137",
+     62,
+     "9 %",
+     "pass",
+     "pass",
+     "50.75 [33.54, 67.95]",
+     "48.91",
+     "5.61",
+     "PREDICTIVE_ESTIMATE"
+    ],
+    [
+     "online",
+     "22197",
+     62,
+     "11 %",
+     "pass",
+     "pass",
+     "211.72 [104.45, 318.98]",
+     "205.22",
+     "93.92",
+     "PREDICTIVE_ESTIMATE"
+    ],
+    [
+     "online",
+     "85099C",
+     62,
+     "10 %",
+     "pass",
+     "pass",
+     "86.57 [68.41, 104.74]",
+     "86.21",
+     "17.23",
+     "PREDICTIVE_ESTIMATE"
+    ],
+    [
+     "online",
+     "23284",
+     56,
+     "12 %",
+     "pass",
+     "pass",
+     "54.77 [31.22, 78.33]",
+     "49.73",
+     "8.13",
+     "PREDICTIVE_ESTIMATE"
+    ],
+    [
+     "online",
+     "23084",
+     55,
+     "12 %",
+     "pass",
+     "pass",
+     "267.43 [148.54, 386.32]",
+     "220.12",
+     "52.92",
+     "PREDICTIVE_ESTIMATE"
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "findings": [
+  "M5 Walmart CA_1 FOODS_3 (weekly shelf prices): a price cut raised own sales in 1/1 products; 0/1 passed every automatic check (placebo, overlap, group sizes) and would carry the CAUSAL label once an analyst confirms the adjustment set.",
+  "Online Retail II (per-order wholesale prices): a price cut raised own sales in 10/10 products; 10/10 passed every automatic check (placebo, overlap, group sizes) and would carry the CAUSAL label once an analyst confirms the adjustment set.",
+  "10 estimates are more than double the product's normal daily sales. On Online Retail II this is what wholesale price tiers produce (large orders get lower prices), not a promotion effect: the automatic checks pass, yet the estimates are almost certainly biased. Check-based labelling cannot detect this kind of reverse causation; only the analyst's confirmation step can.",
+  "Without ground truth these results show whether the estimates are plausible and stable, not whether they are right; E3 measures accuracy on synthetic data with known effects."
+ ],
+ "limitations": [
+  "Online Retail II prices vary with order size (wholesale price tiers), so 'price-cut days' partly reflect large orders: reverse causation that weekday and trend cannot remove. Its estimates are expected to be biased upward.",
+  "M5 prices are weekly shelf prices of one store; promotions may coincide with unrecorded displays or flyers.",
+  "Substitute and complement links on Online Retail II are derived from product names and co-purchase (docs/DATASETS.md); M5 has none."
+ ],
+ "raw": {
+  "products": [
+   {
+    "dataset": "m5_completed",
+    "sku": "FOODS_3_592",
+    "label": "PREDICTIVE_ESTIMATE",
+    "price_cut_days": 59,
+    "panel_days": 213,
+    "discount_depth": 0.06684491978609586,
+    "checks": {
+     "assumptions_confirmed": false,
+     "group_sizes": true,
+     "placebo_refutation": true,
+     "overlap": false,
+     "measured_confounders": true
+    },
+    "causal_if_confirmed": false,
+    "baseline": 3.9675324675324677,
+    "dml": {
+     "ate": 3.77785621657714,
+     "ci_low": -4.067503173536666,
+     "ci_high": 11.623215606690945
+    },
+    "naive": 3.151111600264142,
+    "roles": {
+     "target": "FOODS_3_592"
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "sku": "22178",
+    "label": "PREDICTIVE_ESTIMATE",
+    "price_cut_days": 102,
+    "panel_days": 275,
+    "discount_depth": 0.12614288375659055,
+    "checks": {
+     "assumptions_confirmed": false,
+     "group_sizes": true,
+     "placebo_refutation": true,
+     "overlap": true,
+     "measured_confounders": true
+    },
+    "causal_if_confirmed": true,
+    "baseline": 50.01418439716312,
+    "dml": {
+     "ate": 56.66379552988736,
+     "ci_low": 13.954296657942706,
+     "ci_high": 99.373294401832
+    },
+    "naive": 41.075367841642844,
+    "roles": {
+     "target": "22178",
+     "complement": "22502"
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "sku": "85099B",
+    "label": "PREDICTIVE_ESTIMATE",
+    "price_cut_days": 91,
+    "panel_days": 275,
+    "discount_depth": 0.10490884889921026,
+    "checks": {
+     "assumptions_confirmed": false,
+     "group_sizes": true,
+     "placebo_refutation": true,
+     "overlap": true,
+     "measured_confounders": true
+    },
+    "causal_if_confirmed": true,
+    "baseline": 71.31137724550898,
+    "dml": {
+     "ate": 167.94694110677557,
+     "ci_low": 123.16880181279734,
+     "ci_high": 212.72508040075377
+    },
+    "naive": 183.151585717454,
+    "roles": {
+     "target": "85099B",
+     "substitute": "22386",
+     "complement": "22386"
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "sku": "22423",
+    "label": "PREDICTIVE_ESTIMATE",
+    "price_cut_days": 87,
+    "panel_days": 275,
+    "discount_depth": 0.10368481674959007,
+    "checks": {
+     "assumptions_confirmed": false,
+     "group_sizes": true,
+     "placebo_refutation": true,
+     "overlap": true,
+     "measured_confounders": true
+    },
+    "causal_if_confirmed": true,
+    "baseline": 21.6,
+    "dml": {
+     "ate": 28.674519600219302,
+     "ci_low": 19.138268231490336,
+     "ci_high": 38.21077096894827
+    },
+    "naive": 34.589999999999996,
+    "roles": {
+     "target": "22423",
+     "complement": "23173"
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "sku": "85099F",
+    "label": "PREDICTIVE_ESTIMATE",
+    "price_cut_days": 68,
+    "panel_days": 275,
+    "discount_depth": 0.1156783523794046,
+    "checks": {
+     "assumptions_confirmed": false,
+     "group_sizes": true,
+     "placebo_refutation": true,
+     "overlap": true,
+     "measured_confounders": true
+    },
+    "causal_if_confirmed": true,
+    "baseline": 15.8125,
+    "dml": {
+     "ate": 105.98744173905119,
+     "ci_low": 75.27676200452927,
+     "ci_high": 136.6981214735731
+    },
+    "naive": 98.36931818181819,
+    "roles": {
+     "target": "85099F",
+     "substitute": "22386",
+     "complement": "85099C"
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "sku": "22386",
+    "label": "PREDICTIVE_ESTIMATE",
+    "price_cut_days": 64,
+    "panel_days": 275,
+    "discount_depth": 0.10860820408148353,
+    "checks": {
+     "assumptions_confirmed": false,
+     "group_sizes": true,
+     "placebo_refutation": true,
+     "overlap": true,
+     "measured_confounders": true
+    },
+    "causal_if_confirmed": true,
+    "baseline": 32.39593908629442,
+    "dml": {
+     "ate": 125.16329633360152,
+     "ci_low": 90.98729212518896,
+     "ci_high": 159.3393005420141
+    },
+    "naive": 120.69380450344917,
+    "roles": {
+     "target": "22386",
+     "substitute": "85099B",
+     "complement": "85099C"
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "sku": "21137",
+    "label": "PREDICTIVE_ESTIMATE",
+    "price_cut_days": 62,
+    "panel_days": 266,
+    "discount_depth": 0.08756302664269666,
+    "checks": {
+     "assumptions_confirmed": false,
+     "group_sizes": true,
+     "placebo_refutation": true,
+     "overlap": true,
+     "measured_confounders": true
+    },
+    "causal_if_confirmed": true,
+    "baseline": 5.612244897959184,
+    "dml": {
+     "ate": 50.74759827052152,
+     "ci_low": 33.54216383130682,
+     "ci_high": 67.95303270973622
+    },
+    "naive": 48.908763505402156,
+    "roles": {
+     "target": "21137",
+     "complement": "79321"
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "sku": "22197",
+    "label": "PREDICTIVE_ESTIMATE",
+    "price_cut_days": 62,
+    "panel_days": 275,
+    "discount_depth": 0.11456479256845276,
+    "checks": {
+     "assumptions_confirmed": false,
+     "group_sizes": true,
+     "placebo_refutation": true,
+     "overlap": true,
+     "measured_confounders": true
+    },
+    "causal_if_confirmed": true,
+    "baseline": 93.91534391534391,
+    "dml": {
+     "ate": 211.71631364442584,
+     "ci_low": 104.45200699327447,
+     "ci_high": 318.9806202955772
+    },
+    "naive": 205.22419096837706,
+    "roles": {
+     "target": "22197",
+     "complement": "22502"
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "sku": "85099C",
+    "label": "PREDICTIVE_ESTIMATE",
+    "price_cut_days": 62,
+    "panel_days": 275,
+    "discount_depth": 0.10150076935814112,
+    "checks": {
+     "assumptions_confirmed": false,
+     "group_sizes": true,
+     "placebo_refutation": true,
+     "overlap": true,
+     "measured_confounders": true
+    },
+    "causal_if_confirmed": true,
+    "baseline": 17.22772277227723,
+    "dml": {
+     "ate": 86.57144218611255,
+     "ci_low": 68.40660323592743,
+     "ci_high": 104.73628113629765
+    },
+    "naive": 86.21063339210633,
+    "roles": {
+     "target": "85099C",
+     "substitute": "22386",
+     "complement": "22411"
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "sku": "23284",
+    "label": "PREDICTIVE_ESTIMATE",
+    "price_cut_days": 56,
+    "panel_days": 218,
+    "discount_depth": 0.1168708729469623,
+    "checks": {
+     "assumptions_confirmed": false,
+     "group_sizes": true,
+     "placebo_refutation": true,
+     "overlap": true,
+     "measured_confounders": true
+    },
+    "causal_if_confirmed": true,
+    "baseline": 8.129251700680273,
+    "dml": {
+     "ate": 54.77270166642611,
+     "ci_low": 31.21973665471934,
+     "ci_high": 78.32566667813288
+    },
+    "naive": 49.72990322889719,
+    "roles": {
+     "target": "23284",
+     "complement": "23355"
+    }
+   },
+   {
+    "dataset": "online_retail_ii_completed",
+    "sku": "23084",
+    "label": "PREDICTIVE_ESTIMATE",
+    "price_cut_days": 55,
+    "panel_days": 205,
+    "discount_depth": 0.11842088217312974,
+    "checks": {
+     "assumptions_confirmed": false,
+     "group_sizes": true,
+     "placebo_refutation": true,
+     "overlap": true,
+     "measured_confounders": true
+    },
+    "causal_if_confirmed": true,
+    "baseline": 52.917910447761194,
+    "dml": {
+     "ate": 267.42705078446926,
+     "ci_low": 148.53696990378194,
+     "ci_high": 386.3171316651566
+    },
+    "naive": 220.1243430733656,
+    "roles": {
+     "target": "23084",
+     "complement": "22910"
+    }
+   }
+  ]
+ },
+ "seconds": 80.7,
+ "generated_at": "2026-12-05T08:45:08+00:00",
+ "environment": {
+  "python": "3.12.10",
+  "platform": "Windows-11"
+ }
+}
