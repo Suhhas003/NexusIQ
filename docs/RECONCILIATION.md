@@ -45,7 +45,7 @@ Findings are reported with evidence and never auto-corrected. Severities are `er
 | three_way_match | `price_variance` (invoiced > received value at PO price, beyond the larger of 1.00 and 0.5 %), `receipt_without_po`, `receipt_sku_not_on_po`, `invoice_without_po`, `over_receipt`, `open_purchase_orders` (info) |
 | order_to_cash | `billing_variance`, `shipment_without_order`, `invoice_without_order`, `over_shipment`, `unbilled_shipments`, `open_sales_orders` (info) |
 | payments | `unapplied_payment`, `overpayment`, `overdue_receivable`, `overdue_payable` (per counterparty, at the period end) |
-| process_conformance | `precedence_violation` (a step happened before, or without, its required predecessor) |
+| process_conformance | `precedence_violation` (a step happened before, or without, its required predecessor; for P2P, as the case's matching policy requires) |
 | posting | `before_period`, `after_period`, `unvalued_movement` |
 
 Supplier invoices carry no quantities. Three-way match therefore compares the invoiced **amount** with the received **quantity valued at PO prices**. `discount_pct` on sales order lines is a fraction (0.1 = 10 %).
@@ -101,3 +101,21 @@ Other results:
 - SUP-03's lead time is undeclared but observed.
 
 `tests/test_c1_api.py` asserts all of this.
+
+## Process conformance and matching policies
+
+Conformance checks the order of the reference steps in each case: a step must not happen before, or without, its
+required predecessor. O2C cases use the O2C reference process. A P2P case is checked against its invoice matching
+policy when the event log gives one (`matching_policy`, optional), and against the reference process (three-way
+match, invoice after goods receipt) when it does not.
+
+| Policy | Required order |
+|---|---|
+| THREE_WAY_AFTER_GR (and no policy) | order → goods receipt → invoice → payment |
+| THREE_WAY_BEFORE_GR | order before goods receipt and before invoice; payment after both goods receipt and invoice. The invoice may come before the goods receipt. |
+| TWO_WAY | order → invoice → payment; no goods receipt expected |
+| CONSIGNMENT | order → goods receipt; invoices are periodic settlements, not per item, so they are not checked |
+
+Findings name the policy they were checked against, and the process summary counts cases per policy. On the real BPI
+2019 log (E8 in [EXPERIMENTS.md](EXPERIMENTS.md)) this took the share of flags that are violations of the item's own
+policy from 3.1 % (one reference process for every item) to 91.7 %, with all 11 real violations still found.

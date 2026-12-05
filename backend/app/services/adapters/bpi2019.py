@@ -5,7 +5,9 @@ order item. Vendors, users and companies are anonymised in the source.
 
 Mapping
 * event_log <- every event: case_id = purchase order item (``<document>_<item>``), activity, timestamp (with the
-               source's UTC offset), resource, process P2P, object_type ``purchase_order_item``.
+               source's UTC offset), resource, process P2P, object_type ``purchase_order_item``, and
+               matching_policy from the case's item category (``POLICY``), so C1 checks each item against the
+               matching policy it was bought under.
 * extras/cases.csv <- case attributes (vendor id, company, document type, item category, spend area, goods-receipt
                flag) for reference; not a template.
 
@@ -37,6 +39,11 @@ FILE = "BPI_Challenge_2019.xes"
 CASE_ATTRS = {"Vendor": "vendor", "Company": "company", "Document Type": "document_type",
               "Item Category": "item_category", "Spend area text": "spend_area", "Item Type": "item_type",
               "Goods Receipt": "goods_receipt", "GR-Based Inv. Verif.": "gr_based_invoice_verification"}
+
+# BPI 2019 item category -> NexusIQ matching policy (event-log template field ``matching_policy``)
+POLICY = {"3-way match, invoice after GR": "THREE_WAY_AFTER_GR",
+          "3-way match, invoice before GR": "THREE_WAY_BEFORE_GR",
+          "2-way match": "TWO_WAY", "Consignment": "CONSIGNMENT"}
 
 
 def sources(src: Path) -> list[Path]:
@@ -92,14 +99,16 @@ def convert(stream: BinaryIO, *, every: int = 50, max_cases: int | None = None) 
             if keep:
                 cid = case.get("concept:name")
                 cases.append({"case_id": cid, **{v: case.get(k) for k, v in CASE_ATTRS.items()}})
+                policy = POLICY.get(case.get("Item Category") or "")
                 for i, e in enumerate(trace_events):
                     events.append({"case_id": cid, "activity": e.get("concept:name"),
                                    "timestamp": e.get("time:timestamp"), "event_id": f"{cid}:{i:04d}",
                                    "process": "P2P", "resource": e.get("org:resource") or e.get("User"),
-                                   "object_type": "purchase_order_item", "object_id": cid})
+                                   "object_type": "purchase_order_item", "object_id": cid,
+                                   "matching_policy": policy})
             el.clear()
     conv.add("event_log", ["case_id", "activity", "timestamp", "event_id", "process", "resource", "object_type",
-                           "object_id"], events)
+                           "object_id", "matching_policy"], events)
     conv.extras["cases"] = (["case_id", *CASE_ATTRS.values()], cases)
     conv.drop("case_not_in_sample", n_cases - len(cases))
     conv.stats.update({"source_cases": n_cases, "source_events": n_events_total, "cases": len(cases),

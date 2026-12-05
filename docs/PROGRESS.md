@@ -184,6 +184,29 @@ No decision requests were created in the demo organization during the check; the
 
 **CI.** GitHub Actions run 47276746419 on commit 5835f96: backend ✅ (PostgreSQL 16, migrations up/down/up), frontend ✅.
 
+## Policy-aware P2P conformance (2026-12-05)
+
+C1 used one reference process for every purchase-order item, so on the real BPI 2019 log it flagged items whose
+policy allows the invoice before the goods receipt: only 3.1 % of its 354 flagged items were real violations (E8).
+
+* **Event log:** new optional field `matching_policy` (THREE_WAY_AFTER_GR, THREE_WAY_BEFORE_GR, TWO_WAY,
+  CONSIGNMENT); migration `0009_c1_matching_policy`. Blank keeps the previous behaviour.
+* **C1:** each P2P case is checked against the order its policy requires (`POLICY_PRECEDENCE` in
+  `app/services/c1/process.py`, table in [RECONCILIATION.md](RECONCILIATION.md)). Findings name the policy; the
+  process summary counts cases per policy, and the Processes tab lists them.
+* **BPI adapter:** maps each item category to the policy. The converted sample was regenerated (same 5,035 items).
+* **E8, rerun on the real log:** policy-aware, 12 items flagged, 11 of them real violations (precision 91.7 %
+  [64.6, 98.5], recall 11/11); the ablation without the policy reproduces the previous 354 flags and 3.1 %. On the
+  two rules the policies define, precision and recall are both 11/11. This gain is largely by construction: the
+  policy rules and E8's reference encode the same reading of the item categories, so it shows that C1 applies a
+  stated policy correctly on real data, not that the reading is right.
+* **Tests:** one case per policy (allowed and violating orders, plus a case without a policy); the adapter test
+  checks the mapped policy. All backend and frontend tests, lint and type checks pass.
+* **Checked in the app** (dev database): the BPI sample was loaded as a new organization, "BPI Challenge 2019
+  purchasing log (real, every 50th item)", under the demo owner (0 rows rejected, ledger balanced). The Processes tab
+  shows 12 cases violating order and the cases per policy (4,400 invoice before receipt, 314 invoice after receipt,
+  300 consignment, 21 two-way).
+
 ## Data label for real sales with rebuilt finance (2026-12-05)
 
 Organizations loaded from a completed public dataset used to show a bare "Synthetic data" badge, which hid that their
@@ -500,7 +523,7 @@ order). Run it with `python -m app.services.adapters <dataset>`. Rules and resul
 ## Known limitations and technical debt
 
 * Reconstructed finance (suppliers, purchasing, stock, invoices, payments, cash) for the public retail datasets is an assumption; organizations built on it are labelled "Real sales + rebuilt finance" (reports: `REAL_SALES_REBUILT_FINANCE`). The organization's data mix is read when the user signs in or the page reloads, so a badge can lag behind an upload made in the same session until the next reload.
-* C1 conformance uses one reference process per flow; it does not read per-item policies such as SAP item categories, so it over-flags allowed variants (E8: 3.1 % precision on BPI 2019).
+* C1 P2P conformance reads a case's matching policy only when the event log provides it (`matching_policy`); a log without it is checked against the single reference process and over-flags allowed variants (E8 ablation: 3.1 % precision on BPI 2019). Policy rules are order-only: amounts, tolerances and quantity matching per policy are not checked from the event log.
 * C3's automatic checks cannot detect reverse causation such as volume-tier pricing (E9); the analyst's confirmation step is the only guard.
 * Memory: a 240,000-row reconciliation peaked at 2.6 GB in the experiment process (E10), beyond Render's free tier.
 * DAR chain anchors live in the same database as the trails: an attacker who deletes the newest entry and also moves the anchor back is not detected inside the database (M8 E6, 0/10). Only an exported DAR copy, which prints the anchors, shows it.

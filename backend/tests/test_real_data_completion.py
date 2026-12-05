@@ -105,6 +105,36 @@ def test_data_mix_classification():
     assert classify({"products"}, {"sales_orders", "payments"}) == "mixed"  # sales not real
 
 
+def _p2p(case_id, policy, steps):
+    from datetime import UTC, datetime
+    from types import SimpleNamespace as NS
+
+    t = datetime(2018, 1, 1, tzinfo=UTC)
+    return [NS(case_id=case_id, activity=a, timestamp=t + timedelta(days=i), event_id=f"{case_id}:{i}",
+               process="P2P", matching_policy=policy) for i, a in enumerate(steps)]
+
+
+def test_p2p_conformance_follows_each_case_matching_policy():
+    po, gr, inv, pay = "Create Purchase Order Item", "Record Goods Receipt", "Record Invoice Receipt", "Clear Invoice"
+    ev = (_p2p("after_ok", "THREE_WAY_AFTER_GR", [po, gr, inv, pay])
+          + _p2p("after_bad", "THREE_WAY_AFTER_GR", [po, inv, gr, pay])     # invoice before GR: not allowed
+          + _p2p("before_ok", "THREE_WAY_BEFORE_GR", [po, inv, gr, pay])   # invoice first is allowed
+          + _p2p("before_bad", "THREE_WAY_BEFORE_GR", [po, inv, pay, gr])  # paid before the goods arrived
+          + _p2p("two_way_ok", "TWO_WAY", [po, inv, pay])                  # no goods receipt expected
+          + _p2p("consignment_ok", "CONSIGNMENT", [po, gr])
+          + _p2p("no_policy", None, [po, inv, gr, pay]))                   # reference process, as before
+    from types import SimpleNamespace as NS
+    mined, findings = process.mine(NS(events=ev))
+    flagged = {(f.object_key, f.details["earlier"], f.details["later"]) for f in findings}
+    assert flagged == {("after_bad", "Record Goods Receipt", "Receive Supplier Invoice"),
+                       ("before_bad", "Record Goods Receipt", "Pay Supplier Invoice"),
+                       ("no_policy", "Record Goods Receipt", "Receive Supplier Invoice")}
+    conf = mined["processes"]["P2P"]["conformance"]
+    assert conf["cases_with_violations"] == 3
+    assert conf["policies"] == {"THREE_WAY_AFTER_GR": 2, "THREE_WAY_BEFORE_GR": 2, "TWO_WAY": 1, "CONSIGNMENT": 1,
+                                "REFERENCE": 1}
+
+
 def test_erp_activity_names_are_recognised():
     from datetime import UTC, datetime
     from types import SimpleNamespace as NS
