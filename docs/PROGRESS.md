@@ -205,6 +205,8 @@ label.
   the reconciliation run; the `inventory_position` report says `REAL_SALES_REBUILT_FINANCE` for both and `SYNTHETIC`
   for the ABC Retail demo.
 
+**CI.** GitHub Actions run 47513590150 on commit 0735394: backend ✅, frontend ✅.
+
 ## Real data: filling the gaps and evaluating on it (after M8, 2026-12-05)
 
 The public retail datasets lack suppliers, purchasing, stock, invoices, payments and cash. NexusIQ now reconstructs
