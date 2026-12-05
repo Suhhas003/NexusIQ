@@ -4,6 +4,7 @@ services:
   - type: web
     name: nexusiq-api
     runtime: python
+    region: ohio          # next to the Neon database (aws-us-east-2)
     rootDir: backend
     plan: free
     buildCommand: pip install --upgrade pip && pip install -r requirements.txt
