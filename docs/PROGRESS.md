@@ -184,6 +184,17 @@ No decision requests were created in the demo organization during the check; the
 
 **CI.** GitHub Actions run 47276746419 on commit 5835f96: backend ✅ (PostgreSQL 16, migrations up/down/up), frontend ✅.
 
+## Deployment and Next.js security upgrade (2026-12-06)
+
+* **Deployed:** database on Neon (PostgreSQL 18, US East Ohio), API on Render (`render.yaml`, region Ohio), web app on
+  Vercel (root directory `frontend`). On first start the API ran all migrations on Neon (schema `0009`) and `/health`
+  reports the database connected. The first request after the free instance sleeps took about 90 s.
+* **Security upgrade:** Vercel blocked the first production deployment because Next.js 15.5.4 is affected by
+  CVE-2025-66478. Next.js is now 15.5.29 (latest 15.5 patch), React and react-dom 19.1.10, eslint-config-next
+  15.5.29; `npm audit fix` updated sharp. Lint, unit tests, production build and type check pass; the app was
+  checked in the browser.
+* **CI.** GitHub Actions run 47626314455 on commit 2878196: backend ✅, frontend ✅.
+
 ## Policy-aware P2P conformance (2026-12-05)
 
 C1 used one reference process for every purchase-order item, so on the real BPI 2019 log it flagged items whose
@@ -524,6 +535,8 @@ order). Run it with `python -m app.services.adapters <dataset>`. Rules and resul
 * The dependency graph is rebuilt per data fingerprint and cached in process memory, so it is not shared across workers.
 
 ## Known limitations and technical debt
+
+* `npm audit` still reports findings that need major upgrades: ECharts below 6.1 (moderate, XSS in chart rendering; chart data comes from the app's own API) and the PostCSS bundled inside Next.js 15 (build-time only), fixed in Next.js 16.
 
 * Reconstructed finance (suppliers, purchasing, stock, invoices, payments, cash) for the public retail datasets is an assumption; organizations built on it are labelled "Real sales + rebuilt finance" (reports: `REAL_SALES_REBUILT_FINANCE`). The organization's data mix is read when the user signs in or the page reloads, so a badge can lag behind an upload made in the same session until the next reload.
 * C1 P2P conformance reads a case's matching policy only when the event log provides it (`matching_policy`); a log without it is checked against the single reference process and over-flags allowed variants (E8 ablation: 3.1 % precision on BPI 2019). Policy rules are order-only: amounts, tolerances and quantity matching per policy are not checked from the event log.
