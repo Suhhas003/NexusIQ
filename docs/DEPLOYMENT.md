@@ -51,7 +51,9 @@ The app refuses to start with `ENVIRONMENT=production` if `JWT_SECRET` is the de
 
 ## 4. Connect the two
 
-1. In Render, set `CORS_ORIGINS` to the Vercel production URL. To allow several origins, separate them with commas
+1. Set `CORS_ORIGINS` to the Vercel production URL. It is not a secret, so it is kept in `render.yaml`
+   (currently `https://nexus-iq-rouge.vercel.app`) and applied by the blueprint on push; you can also set it in the
+   Render dashboard. To allow several origins, separate them with commas
    and no spaces in the values. Save, and the service redeploys.
 2. Open the Vercel URL, register, create an organization and load the synthetic ABC Retail demo from the Data Hub.
 

@@ -21,8 +21,8 @@ services:
         sync: false
       - key: JWT_SECRET          # generated once by Render, never committed
         generateValue: true
-      - key: CORS_ORIGINS        # the Vercel URL, e.g. https://nexusiq.vercel.app
-        sync: false
+      - key: CORS_ORIGINS        # the Vercel production URL (not a secret); comma-separated for several
+        value: https://nexus-iq-rouge.vercel.app
       - key: ACCESS_TOKEN_MINUTES
         value: "60"
       - key: MAX_UPLOAD_MB
