@@ -194,6 +194,12 @@ No decision requests were created in the demo organization during the check; the
   15.5.29; `npm audit fix` updated sharp. Lint, unit tests, production build and type check pass; the app was
   checked in the browser.
 * **CI.** GitHub Actions run 47626314455 on commit 2878196: backend ✅, frontend ✅.
+* **Real data on the live site:** the three real-data organizations were loaded into Neon from a developer machine
+  with `python -m app.services.adapters load` (owner: the live account), not through the web upload: BPI 2019 (30,693
+  events, 126 s), M5 CA_1 FOODS_3 (26,257 rows, 12 files, 243 s) and Online Retail II (135,574 rows, 12 files, 683 s).
+  0 rows rejected; each first reconciliation balanced with 0 errors and 0 warnings for M5 and Online Retail II. The
+  database is 283 MB of the plan's 1 GB. Re-running reconciliation or planning on the Online Retail II organization may
+  exceed the 512 MB of Render's free instance; this was not tested.
 
 ## Policy-aware P2P conformance (2026-12-05)
 
