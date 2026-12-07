@@ -1,5 +1,8 @@
 # NexusIQ team guide
 
+New to the project or to business software? Read [BEGINNERS_GUIDE.md](BEGINNERS_GUIDE.md) first: it explains
+the business ideas and each part from zero.
+
 This guide is for the five people working on NexusIQ. It explains how to run the project, what each part does and
 where its code is, how to make a change, and who owns what. The task split is in [TEAM_TASKS.md](TEAM_TASKS.md).
 
