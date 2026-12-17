@@ -7,6 +7,10 @@ Each run replays the horizon day by day as a discrete-event simulation:
   around the forecast, shifted by the scenario) is served from stock, sales are booked for collection after the
   collection lag (plus any scenario delay) and the day's cash movements are applied.
 
+Contribution is counted as the plan's evaluator counts it: orders that were already open before the plan are
+committed, so their cost is paid in cash but is not charged against the plan. One that is due inside the horizon but
+still in transit at its end is valued at cost, so a delay is not mistaken for a loss of the goods.
+
 Disruptions (``Scenario``): supplier delay, partial delivery, an order rejected by the supplier, late customer
 collections and a demand shift. Both arms of a run (plan as made / with replanning) see the same random demand
 (common random numbers), so their difference is due to replanning only.
@@ -216,12 +220,15 @@ def _run(p: Problem, orders: list[dict], st: Settings, sc: Scenario, demand: dic
 
     end_value = sum(max(v, 0.0) * items[k].cost for k, v in inv.items())
     later = sum(v for d, v in sched.items() if d >= H)
+    # Every arrival was booked in stats["purchases"]. Adding back the open orders due inside the horizon makes them
+    # cost-free when they arrive and worth their cost when they are late; later ones never enter the prediction.
+    committed = sum(q * it.cost for it in p.items for day, q in it.pipeline if day < H)
     breach = [t for t, c in enumerate(cash_path) if c < floor - 0.5]
     tot_d, tot_s = sum(dem_total.values()), sum(sold_total.values())
     first_replan = replans[0]["day"] if replans else None
     return {
-        "profit": stats["revenue"] - stats["purchases"] + end_value - stats["holding"] - stats["order_lines"]
-        * st.order_cost,
+        "profit": stats["revenue"] - (stats["purchases"] - committed) + end_value - stats["holding"]
+        - stats["order_lines"] * st.order_cost,
         "revenue": stats["revenue"], "lowest_cash": min(cash_path), "end_cash": cash_path[-1],
         "terminal_liquidity": cash_path[-1] + later, "terminal_breach": cash_path[-1] + later < floor - 0.5,
         "breach_days": len(breach),

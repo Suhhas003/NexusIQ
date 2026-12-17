@@ -5,7 +5,7 @@ respects supplier lead times, capacity and payment terms. It then **stress-tests
 discrete-event simulation of late or short deliveries, rejected orders, late customer payments and demand shifts,
 and **replans** from the realised state when a disruption makes the rest of the plan break a constraint.
 
-Engine `c4-planner-1`. Code: `backend/app/services/planner/` (`problem.py`, `cpsat.py`, `evaluate.py`,
+Engine `c4-planner-2`. Code: `backend/app/services/planner/` (`problem.py`, `cpsat.py`, `evaluate.py`,
 `simulate.py`, `engine.py`). Screen: **Planner & Scenarios** (`/app/planner`).
 
 ## Inputs (from committed data, with provenance)
@@ -120,7 +120,8 @@ the lateness seen so far. It rescales the demand forecast by realised ÷ forecas
 
 **Reported per scenario and arm:**
 
-* contribution: mean, 5th percentile and worst;
+* contribution: mean, 5th percentile and worst. It is counted as in the plan: purchase orders already open before the
+  plan are committed, so their cost is paid in cash but is not charged against the plan (since `c4-planner-2`);
 * fill rate: mean and worst;
 * share of runs that went below the reserve during the horizon, or at its end;
 * lowest cash;

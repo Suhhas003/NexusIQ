@@ -126,14 +126,16 @@ An approved decision moves to `executing` when its first event is recorded. The 
 
 ## 4. Outcome evaluations
 
-Outcome evaluations run as background jobs (`c5_outcome`), engine version `c5-outcomes-1`. Each result is hashed.
+Outcome evaluations run as background jobs (`c5_outcome`), engine version `c5-outcomes-2`. Each result is hashed.
 
 ### SIMULATED
 
 The decision as executed is replayed with common random numbers against the reorder-point baseline. The run count
 and seed are user-set and the result is reproducible by seed. Reported:
 
-* realised metrics vs the plan's prediction: contribution, fill rate, lost units, lowest cash and breach days;
+* realised metrics vs the plan's prediction: contribution, fill rate, lost units, lowest cash and breach days. Both
+  sides leave out the cost of purchase orders that were already open before the plan (since `c5-outcomes-2`; version 1
+  charged it to the replay only, so a plan with open orders could wrongly read `BELOW_PREDICTION`);
 * the paired difference vs the baseline, with a 95 % normal confidence interval.
 
 The verdict is one of `MET_PREDICTION`, `BELOW_PREDICTION` or `CASH_RESERVE_BREACHED`.

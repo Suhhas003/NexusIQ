@@ -184,6 +184,23 @@ No decision requests were created in the demo organization during the check; the
 
 **CI.** GitHub Actions run 47276746419 on commit 5835f96: backend ✅ (PostgreSQL 16, migrations up/down/up), frontend ✅.
 
+## Fix: open purchase orders in replayed contribution (2026-12-17)
+
+* **Bug.** The plan's contribution left out the cost of purchase orders that were already open before the plan, but the
+  SimPy replay (stress test and simulated outcomes) charged it. With open orders, a plan looked worse than predicted.
+  Found on the M5 Walmart data: a four-product decision read `BELOW_PREDICTION` by USD 4,499, of which USD 4,460 was
+  this cost.
+* **Fix.** The replay now treats those orders as committed, as the prediction does: they are still paid in cash, and one
+  due inside the horizon but still late at its end is valued at cost. Engine versions `c4-planner-2` and
+  `c5-outcomes-2`. Plans, cash paths and the differences between policies do not change.
+* **Check on the same saved decision** (local copy): now `MET_PREDICTION`, USD 15,346 against USD 15,385; the lead over
+  the reorder-point rule is unchanged at USD 26 [13, 39]. The record's integrity checks still pass.
+* **Not affected:** ABC Retail (no open orders at the plan start) and the published experiments (their planning
+  problems have no open orders).
+* **Old results stay as they were made.** Re-run a stress test or an outcome to get the corrected figures.
+* **Tests.** 5 new cases in `tests/test_replanning.py`; the two with an open order arriving in the horizon fail on the
+  old code. Full backend suite: **172 passed**.
+
 ## Deployment and Next.js security upgrade (2026-12-06)
 
 * **Deployed:** database on Neon (PostgreSQL 18, US East Ohio), API on Render (`render.yaml`, region Ohio), web app on

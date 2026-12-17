@@ -33,7 +33,7 @@ from app.services.planner.evaluate import evaluate, reorder_point_orders
 from app.services.planner.problem import Problem, Settings
 from app.services.planner.simulate import SCENARIOS, _draws, _run
 
-ENGINE_VERSION = "c5-outcomes-1"
+ENGINE_VERSION = "c5-outcomes-2"
 CAVEAT = ("A difference between predicted and realised outcomes is not the causal effect of the decision alone. The "
           "parts shown are separated by replaying the model; whatever the model cannot explain is reported as "
           "unexplained.")

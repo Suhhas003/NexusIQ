@@ -12,7 +12,7 @@ from app.services.planner import cpsat, simulate
 from app.services.planner.evaluate import evaluate, floor_cash, reorder_point_orders
 from app.services.planner.problem import Item, Problem, Settings, Supplier, round_demand
 
-ENGINE_VERSION = "c4-planner-1"
+ENGINE_VERSION = "c4-planner-2"
 DEFAULT_SCENARIOS = ["base", "supplier_delay", "partial_delivery", "late_collection", "demand_surge", "combined"]
 
 ALTERNATIVES = {
