@@ -200,6 +200,7 @@ No decision requests were created in the demo organization during the check; the
 * **Old results stay as they were made.** Re-run a stress test or an outcome to get the corrected figures.
 * **Tests.** 5 new cases in `tests/test_replanning.py`; the two with an open order arriving in the horizon fail on the
   old code. Full backend suite: **172 passed**.
+* **CI.** GitHub Actions run 50035614271 on commit 3790331: backend ✅, frontend ✅.
 
 ## Deployment and Next.js security upgrade (2026-12-06)
 
