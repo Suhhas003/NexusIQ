@@ -124,8 +124,8 @@ Rules:
   adding nullable columns over renaming or deleting, because live data exists.
 * **Keep the honesty rules of the project:** label synthetic and assumed data, never report a result that was not
   measured, and record negative results. Update `docs/PROGRESS.md` with what you changed and how you tested it.
-* **Record your work honestly.** Commit from your own GitHub account. Earlier commits carry
-  `Co-Authored-By: Claude`, because they were written with an AI assistant; if you use one, say so in the same way.
+* **Record your work honestly.** Commit from your own GitHub account. The project was built with help
+  from an AI assistant; if you use one for your part, tell the team.
   Check the college's rules on AI use and tell the guide what was built with it.
 
 ## 5. The live site
